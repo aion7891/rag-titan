@@ -6,6 +6,50 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.16.1] - 2026-12-01
+
+Evaluate any RAG with one call: rag-titan asks your system the golden questions, finds what
+it returned in your documents, and gives the same report and analysis as for its own
+pipelines. No chunk ids, no data file to build, and nothing new to install.
+
+### Added
+- **`evaluate_any(rag, golden, files=... or documents=...)`** (`rag_titan.evaluation`): `rag` is
+  a function that answers one question, a `RagAdapter`, or a rag-titan pipeline. A function
+  returns the answer text, or a dict with `answer` and what it found: `retrieved`, `reranked`,
+  `context` (passages as `{"text", "doc_id"}`, `{"id", "text"}` or plain text), `abstained`,
+  `citations`, latencies, `cost_usd`, `total_tokens`. Every stage it returns is scored; the
+  others are skipped and listed as not checked. A misspelt key is an error that lists the
+  right names.
+  - Returned text is **found in your documents** (spacing may differ), so systems without
+    stable chunk ids are scored exactly: on the offline test pipeline, texts only give the
+    same failure codes, task success and recall as the pipeline's own chunk ids.
+  - **Stand-in gold chunks** for evidence no returned passage holds, so a missed question
+    counts as recall 0 instead of "not measured".
+  - **Chunking** is scored when the adapter's `chunks(doc_ids)` gives the system's chunks of
+    the gold documents (asked once, for those only); otherwise it is skipped, never guessed.
+  - `documents=` may be a function `doc_id -> text`, called only for the documents that
+    matter, for collections too big to load. `workers=` asks several questions at once.
+    A question where the system raises is recorded in `report["errors"]`; the run goes on.
+  - A rag-titan pipeline gives exactly the report of `evaluate_stages()`, with the analysis.
+- **`FunctionRag(function, chunks=None)`** and **`RagAdapter`** (`rag_titan.evaluation`).
+- **Logs:** `runs_from_jsonl(path, rename=...)` and `evaluate_logs()`
+  (`rag_titan.evaluation.adapters`), and **`rag-titan evaluate --runs logs.jsonl --golden
+  golden.json --files docs/ --rename query=question response=answer`**. Runs are matched to
+  golden questions by id or question text; a log keeps only the timings it recorded.
+- **Compare two setups:** `compare_reports(a, b, names=[...])` (`rag_titan.evaluation.analysis`)
+  and **`rag-titan compare a.json b.json --names A B`**. Each metric is compared question by
+  question; the verdict names the better setup only beyond noise, task success also gets
+  McNemar's test, latency and cost show their direction.
+- The analysis lists every question as passed, failed or unknown (`outcomes`).
+- Docs: [Evaluate your own RAG](https://aion7891.github.io/rag-titan/cookbook/any-rag/)
+  rewritten around `evaluate_any`, with a runnable starter-kit folder (`any-rag/`) and its
+  real output; the [analysis reference](https://aion7891.github.io/rag-titan/analysis-reference/)
+  has the exact rules; the command line page covers `--runs` and `compare`.
+
+### Changed
+- `build_dataset()`'s joining of runs with golden questions is the public `join_runs()`, and
+  its review check `check_reviewed()`; `build_dataset()` behaves exactly as before.
+
 ## [0.16.0] - 2026-12-01
 
 Evaluation you can act on: every number gets an error range, every failed question
