@@ -42,7 +42,11 @@ def wilson_interval(successes, n, confidence=0.95):
     scale = 1 + z * z / n
     center = (rate + z * z / (2 * n)) / scale
     half = z * (rate * (1 - rate) / n + z * z / (4 * n * n)) ** 0.5 / scale
-    return [max(0.0, center - half), min(1.0, center + half)]
+    # with no pass the low end is exactly 0, with all passing the high end exactly 1;
+    # rounding can leave 2.8e-17 instead, so the range would not hold the rate itself
+    low = 0.0 if successes == 0 else min(rate, max(0.0, center - half))
+    high = 1.0 if successes == n else max(rate, min(1.0, center + half))
+    return [low, high]
 
 
 def bootstrap_interval(values, confidence=0.95, resamples=1000, seed=0):

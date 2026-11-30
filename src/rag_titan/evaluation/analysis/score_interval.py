@@ -137,7 +137,10 @@ def _draws(tables, counts):
             continue
         weights = counts[:, table["rows"]].astype(float)
         present = np.isfinite(table["values"])
-        with np.errstate(invalid="ignore", divide="ignore"):
+        # inputs are bounded scores and counts; numpy on Apple's Accelerate BLAS warns
+        # "overflow/divide by zero in matmul" for them anyway, so floating-point warnings
+        # are off here. A question-less column gives NaN, which _redrawn() skips.
+        with np.errstate(all="ignore"):
             averages[stage] = (weights @ np.where(present, table["values"], 0.0)) / \
                 (weights @ present.astype(float))
     for draw in range(counts.shape[0]):

@@ -10,6 +10,7 @@ If a change is meant to alter a score, rebuild the snapshot and review the diff:
 """
 
 import json
+import math
 import os
 from pathlib import Path
 
@@ -25,6 +26,10 @@ COOKBOOK = ROOT / "docs" / "assets" / "cookbook"
 # the source package on PyPI has the tests but not examples/ and docs/
 pytestmark = pytest.mark.skipif(not COOKBOOK.is_dir(),
                                 reason="the example data is only in the repository")
+
+# Python 3.12 made sum() of floats more exact: older versions differ in the last bit
+# (about 1e-16). A real change of a score is far bigger than this.
+REL_TOL = 1e-9
 
 DATA_FILES = {
     "cookbook-sample": (COOKBOOK / "sample.json", 3),
@@ -68,8 +73,32 @@ def test_scores_and_golden_checks_match_the_snapshot():
 
     assert set(results["reports"]) == set(saved["reports"])
     for name in saved["reports"]:
-        assert results["reports"][name] == saved["reports"][name], f"report {name} changed"
-    assert results["golden_checks"] == saved["golden_checks"]
+        assert_same(results["reports"][name], saved["reports"][name], name)
+    assert_same(results["golden_checks"], saved["golden_checks"], "golden_checks")
+
+
+def assert_same(now, before, path):
+    """Equal structure, texts and counts; floats equal up to the last-bit noise of REL_TOL."""
+    if isinstance(before, dict):
+        assert isinstance(now, dict) and set(now) == set(before), f"{path}: keys changed"
+        for key in before:
+            assert_same(now[key], before[key], f"{path}.{key}")
+    elif isinstance(before, list):
+        assert isinstance(now, list) and len(now) == len(before), f"{path}: length changed"
+        for number, (item, old) in enumerate(zip(now, before)):
+            assert_same(item, old, f"{path}[{number}]")
+    elif isinstance(before, float) and isinstance(now, (int, float)) and not isinstance(now, bool):
+        assert math.isclose(now, before, rel_tol=REL_TOL, abs_tol=1e-12), \
+            f"{path} changed: {before} -> {now}"
+    else:
+        assert now == before, f"{path} changed: {before!r} -> {now!r}"
+
+
+def test_the_comparison_ignores_last_bit_noise_but_not_a_real_change():
+    assert_same({"a": [0.3783526059500429]}, {"a": [0.37835260595004294]}, "x")
+    for changed in ({"a": [0.3784]}, {"a": [1]}, {"a": ["text"]}, {"b": [0.37]}, {"a": []}):
+        with pytest.raises(AssertionError):
+            assert_same(changed, {"a": [0.3783526059500429]}, "x")
 
 
 def test_reports_without_an_analysis_render_exactly_as_before():

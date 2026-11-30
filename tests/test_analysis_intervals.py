@@ -22,6 +22,12 @@ def test_wilson_matches_published_values(successes, n, low, high):
     assert got_high == pytest.approx(high, abs=0.0001)
 
 
+def test_wilson_ends_are_exact_when_nothing_or_everything_passed():
+    # rounding once gave 2.8e-17 instead of 0 on Linux, so the range missed the rate 0
+    for n in range(1, 60):
+        assert wilson_interval(0, n)[0] == 0.0 and wilson_interval(n, n)[1] == 1.0
+
+
 def test_wilson_is_mirrored_for_successes_and_failures():
     low, high = wilson_interval(3, 40)
     mirror_low, mirror_high = wilson_interval(37, 40)
