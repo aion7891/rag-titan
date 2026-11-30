@@ -76,11 +76,10 @@ def _observed(record, stage):
 
 
 def _add_if_perfect(rows):
-    """Add the end-to-end success rate you would get if each stage never lost a question."""
-    rates = [row["rate"] for row in rows if row["rate"] is not None]
-    total = 1.0
-    for rate in rates:
-        total *= rate
+    """Add the success rate you would get if a stage never lost a question (the others as is)."""
     for row in rows:
-        rate = row["rate"]
-        row["if_perfect"] = min(1.0, total / rate) if rate else None
+        others = 1.0
+        for other in rows:
+            if other is not row and other["rate"] is not None:
+                others *= other["rate"]
+        row["if_perfect"] = others if row["rate"] is not None else None

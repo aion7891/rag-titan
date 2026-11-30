@@ -16,6 +16,7 @@ from pathlib import Path
 import pytest
 
 from rag_titan.evaluation import RAGEvaluator, check_golden
+from rag_titan.evaluation.reports import to_markdown
 
 ROOT = Path(__file__).parent.parent
 SNAPSHOT = Path(__file__).parent / "fixtures" / "eval_snapshot.json"
@@ -44,11 +45,12 @@ GOLDEN_FILES = {
 
 def current_results():
     """Score every data file and check every golden file, as plain JSON values."""
-    results = {"reports": {}, "golden_checks": {}}
+    results = {"reports": {}, "golden_checks": {}, "markdown": {}}
     for name, (path, k) in DATA_FILES.items():
         data = json.loads(path.read_text(encoding="utf-8"))
         report = RAGEvaluator(k=k).evaluate(**data)
         results["reports"][name] = json.loads(json.dumps(report))
+        results["markdown"][name] = to_markdown(report, generated="2026-01-01T00:00:00+00:00")
     for name, (path, files) in GOLDEN_FILES.items():
         documents = None
         if files:
@@ -68,6 +70,15 @@ def test_scores_and_golden_checks_match_the_snapshot():
     for name in saved["reports"]:
         assert results["reports"][name] == saved["reports"][name], f"report {name} changed"
     assert results["golden_checks"] == saved["golden_checks"]
+
+
+def test_reports_without_an_analysis_render_exactly_as_before():
+    """The Markdown report of every shipped data file is the one 0.15.3 wrote."""
+    saved = json.loads(SNAPSHOT.read_text(encoding="utf-8"))["markdown"]
+    for name, (path, k) in DATA_FILES.items():
+        report = RAGEvaluator(k=k).evaluate(**json.loads(path.read_text(encoding="utf-8")))
+        text = to_markdown(report, generated="2026-01-01T00:00:00+00:00")
+        assert text == saved[name], f"markdown of {name} changed"
 
 
 def test_every_shipped_data_file_is_in_the_snapshot():

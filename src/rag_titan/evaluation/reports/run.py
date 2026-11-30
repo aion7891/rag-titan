@@ -12,6 +12,7 @@ The data file is a JSON object with the inputs of RAGEvaluator.evaluate():
 import json
 from pathlib import Path
 
+from rag_titan.evaluation.analysis import analyze
 from rag_titan.evaluation.rag_evaluator import RAGEvaluator
 from rag_titan.evaluation.reports.hints import not_measured, queries_to_look_at
 from rag_titan.evaluation.reports.manager import ReportManager
@@ -31,7 +32,7 @@ def load_dataset(path):
     return dataset
 
 
-def evaluate_file(input_path, output_path="rag_report.json", k=5, baseline=None):
+def evaluate_file(input_path, output_path="rag_report.json", k=5, baseline=None, golden=None):
     """
     Evaluate a data file and save the report as JSON and Markdown.
 
@@ -41,19 +42,32 @@ def evaluate_file(input_path, output_path="rag_report.json", k=5, baseline=None)
             the same name ending in .md.
         k: how many results to score in the ranking metrics.
         baseline: path of an earlier JSON report; the metrics that got worse
-            are added to the report as "regressions".
+            are added to the report as "regressions". With 20 or more questions in
+            both reports only changes beyond noise count; "within_noise" lists the rest.
+        golden: the golden questions (path or list): adds the "analysis" (failure codes,
+            funnel, slices, weakness map, error ranges) to the report.
 
     Returns:
         The report dict.
     """
     manager = ReportManager()
-    report = RAGEvaluator(k=k).evaluate(**load_dataset(input_path))
+    dataset = load_dataset(input_path)
+    report = RAGEvaluator(k=k).evaluate(**dataset)
+    if golden:
+        report["analysis"] = analyze(report, dataset, golden, k=k)
     if baseline:
-        report["regressions"] = manager.regressions(report, manager.load_json(baseline))
+        add_baseline(report, manager.compare_with_baseline(report, manager.load_json(baseline)))
 
     manager.save_json(report, output_path)
     manager.save_markdown(report, Path(output_path).with_suffix(".md"))
     return report
+
+
+def add_baseline(report, comparison):
+    """Put the regressions of a comparison in the report (and what moved within noise)."""
+    report["regressions"] = comparison["regressions"]
+    if comparison["within_noise"]:
+        report["within_noise"] = comparison["within_noise"]
 
 
 def summary_text(report):
@@ -74,6 +88,9 @@ def summary_text(report):
     if "regressions" in report:
         names = ", ".join(item["metric"] for item in report["regressions"]) or "none"
         lines.append(f"Regressions against the baseline: {names}")
+    if report.get("within_noise"):
+        names = ", ".join(item["metric"] for item in report["within_noise"])
+        lines.append(f"Moved, but within the noise of these questions: {names}")
     lines += _section("Not measured (null in the report) - to measure it:", not_measured(report))
     return "\n".join(lines)
 

@@ -22,6 +22,7 @@ from rag_titan.evaluation.reports.compare import (
 )
 from rag_titan.evaluation.reports.failures import failed_queries
 from rag_titan.evaluation.reports.markdown import to_markdown
+from rag_titan.evaluation.reports.noise import compare_with_baseline
 
 
 class ReportManager:
@@ -66,6 +67,13 @@ class ReportManager:
                     latency_min_ms=LATENCY_MIN_MS):
         """List the metrics that got worse than in the baseline (see find_regressions)."""
         return find_regressions(report, baseline, tolerance, latency_share, latency_min_ms)
+
+    def compare_with_baseline(self, report, baseline, **options):
+        """
+        Return {"regressions", "within_noise"}: what got worse beyond the noise of the
+        shared questions, and what moved but within it (see compare_with_baseline).
+        """
+        return compare_with_baseline(report, baseline, **options)
 
     def trends(self, reports):
         """Return the first-to-last change of every metric over reports, oldest first."""

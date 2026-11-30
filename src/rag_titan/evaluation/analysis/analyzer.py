@@ -23,7 +23,9 @@ from rag_titan.evaluation.analysis.intervals import (
 )
 from rag_titan.evaluation.analysis.score_interval import ROW_STAGES, scorecard_intervals
 from rag_titan.evaluation.analysis.slices import build_slices, known, question_metadata
+from rag_titan.evaluation.analysis.text import summarize
 from rag_titan.evaluation.analysis.weakness import weakness_map
+from rag_titan.evaluation.golden import load_golden
 
 # per-question columns that are not scores
 SKIP_COLUMNS = {"query_id", "latency_ms", "context_tokens"}
@@ -48,26 +50,29 @@ def analyze(report, data, golden=None, k=5, scorer=None, keys=None, confidence=0
     check_resampling(resamples, seed)
     queries = data.get("queries") or []
     records = attribute_failures(report, data, k)
+    golden = load_golden(golden) if golden else None
     metadata = question_metadata(golden, queries)
     ranges, note = scorecard_intervals(report, scorer, confidence, resamples, seed)
     intervals = {**metric_intervals(report, confidence, resamples, seed), **ranges}
 
-    return {
+    analysis = {
         "questions": _counts(records),
         "task_success": _task_success(records, confidence),
         "basis": _basis(records),
         "intervals": intervals,
         "codes": _codes(records),
-        "failures": [{"id": r["id"], "code": r["code"], "stage": r["stage"]}
-                     for r in records if r["code"]],
+        "failures": _failures(records, queries),
         "funnel": build_funnel(records),
         "unanswerable": _unanswerable(records, confidence),
         "slices": build_slices(records, metadata, keys, confidence),
         "weakness_map": weakness_map(records, metadata, keys),
         "coarser": _coarser(records),
+        "labels": _labels(golden),
         "notes": [note] if note else [],
         "settings": {"confidence": confidence, "resamples": resamples, "seed": seed, "k": k},
     }
+    analysis["summary"] = summarize(report, analysis)
+    return analysis
 
 
 def metric_intervals(report, confidence=0.95, resamples=1000, seed=0):
@@ -132,6 +137,45 @@ def _unanswerable(records, confidence):
     answered = sum(record["outcome"] is False for record in rows)
     return {"n": len(rows), "answered": answered, "rate": answered / len(rows),
             "interval": wilson_interval(answered, len(rows), confidence)}
+
+
+def _failures(records, queries):
+    """The failed questions with what a person needs to see: question, expected, actual."""
+    by_id = {query["id"]: query for query in queries}
+    failures = []
+    for record in records:
+        if not record["code"]:
+            continue
+        query = by_id.get(record["id"], {})
+        failures.append({"id": record["id"], "code": record["code"], "stage": record["stage"],
+                         "question": _short(query.get("text")),
+                         "expected": _short(query.get("expected_answer")),
+                         "answer": _short(query.get("answer")),
+                         "evidence": [_short(item) for item in _quotes(query)]})
+    return failures
+
+
+def _quotes(query):
+    """The gold evidence of a query as text, at most two items."""
+    items = query.get("expected_evidence") or []
+    return [item if isinstance(item, str) else item.get("quote") for item in items[:2]
+            if isinstance(item, str) or item.get("quote")]
+
+
+def _short(value, size=160):
+    """A value as text of at most `size` characters, or None."""
+    if value is None:
+        return None
+    text = " ".join(str(value).split())
+    return text if len(text) <= size else text[:size - 3] + "..."
+
+
+def _labels(golden):
+    """How many golden questions a person has checked, or None without a golden set."""
+    if not golden:
+        return None
+    return {"questions": len(golden),
+            "validated": sum(record.get("validated") is True for record in golden)}
 
 
 def _coarser(records):

@@ -106,7 +106,7 @@ def _links(report, tables):
         result = report.get(stage)
         values = (result.get("summary", result) if isinstance(result, dict) else {})
         for key, value in values.items():
-            source, column = _source(stage, key)
+            source, column = source_column(stage, key)
             table = tables.get(source)
             if table is None or column not in table["columns"]:
                 continue
@@ -118,7 +118,7 @@ def _links(report, tables):
     return links
 
 
-def _source(stage, key):
+def source_column(stage, key):
     """Return (stage, column) holding the per-question values of a summary metric."""
     if stage == "reranking":
         return stage, RERANKING_COLUMNS.get(key, key)
