@@ -5,6 +5,7 @@ analyze(): everything the evaluation can say about a report beyond its averages.
 
 It reads the report and the evaluator's input and never changes a score. It adds:
     task_success     the pass rate of all questions with an error range
+    outcomes         passed, failed or unknown for every question (compare_reports() pairs them)
     intervals        an error range for every averaged metric and for the scorecard
     codes, failures  a failure code for every failed question
     funnel           where the answerable questions stop, stage by stage
@@ -32,7 +33,7 @@ SKIP_COLUMNS = {"query_id", "latency_ms", "context_tokens"}
 
 
 def analyze(report, data, golden=None, k=5, scorer=None, keys=None, confidence=0.95,
-            resamples=1000, seed=0):
+            resamples=1000, seed=0, complete_chunks=True):
     """
     Return the analysis of a report.
 
@@ -47,11 +48,13 @@ def analyze(report, data, golden=None, k=5, scorer=None, keys=None, confidence=0
         confidence: how sure the error ranges should be (see bootstrap_interval()).
         resamples: how many times the questions are drawn again for a range.
         seed: the random seed, for repeatable ranges.
+        complete_chunks: False when data["chunks"] are only the chunks the pipeline returned:
+            the chunking check is then skipped (see attribute_failures()).
     """
     check_confidence(confidence)
     check_resampling(resamples, seed)
     queries = data.get("queries") or []
-    records = attribute_failures(report, data, k)
+    records = attribute_failures(report, data, k, complete_chunks)
     golden = load_golden(golden) if golden else None
     metadata = question_metadata(golden, queries)
     ranges, note = scorecard_intervals(report, scorer, confidence, resamples, seed)
@@ -70,6 +73,9 @@ def analyze(report, data, golden=None, k=5, scorer=None, keys=None, confidence=0
         "weakness_map": weakness_map(records, metadata, keys),
         "coarser": _coarser(records),
         "labels": _labels(golden),
+        # per question: passed (True), failed (False) or unknown (None), to compare two runs
+        "outcomes": [{"id": r["id"], "passed": False if r["code"] else r["outcome"]}
+                     for r in records],
         "notes": [note] if note else [],
         "settings": {"confidence": confidence, "resamples": resamples, "seed": seed, "k": k},
     }

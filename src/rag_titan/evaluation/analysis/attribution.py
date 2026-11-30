@@ -39,7 +39,7 @@ CODE_STAGES = {
 }
 
 
-def attribute_failures(report, data, k=5):
+def attribute_failures(report, data, k=5, complete_chunks=True):
     """
     Return one record per query: {"id", "answerable", "outcome", "basis", "code", "stage",
     "evidence_lost", "skipped"}.
@@ -53,6 +53,9 @@ def attribute_failures(report, data, k=5):
         data: the input given to RAGEvaluator ("queries", "chunks", "documents" or
             "document_text", and "embeddings" when you have them).
         k: how many retrieved results count (the k of the evaluation).
+        complete_chunks: False when data["chunks"] holds only the chunks the pipeline
+            returned (evaluate_any() of an outside system): whether a boundary cut the
+            evidence cannot be told then, so the chunking check is skipped.
     """
     documents = as_documents(data.get("document_text"), data.get("documents"))
     items, _ = normalize_chunks(data.get("chunks") or [], documents)
@@ -62,6 +65,8 @@ def attribute_failures(report, data, k=5):
     records = []
     for query in data.get("queries") or []:
         found = evidence_groups(query, items, documents)
+        if not complete_chunks:
+            found["whole"] = None
         trace = trace_evidence(query, found, k)
         records.append(attribute_question(query, found, trace, scores.get(query["id"], {}),
                                           exact.get(query["id"])))

@@ -60,7 +60,8 @@ def regressions_beyond_noise(report, baseline, **options):
 def _paired_verdict(report, baseline, name, confidence, resamples, seed):
     """Return {"worse", "interval"} for one "stage.metric", or None when it cannot be paired."""
     stage, _, key = name.partition(".")
-    now, before = _column(report, stage, key), _column(baseline, stage, key)
+    now = per_question_values(report, stage, key)
+    before = per_question_values(baseline, stage, key)
     if now is None or before is None:
         return None
     shared = sorted(set(now) & set(before), key=str)
@@ -73,7 +74,7 @@ def _paired_verdict(report, baseline, name, confidence, resamples, seed):
     return {"worse": result["verdict"] == worse_verdict, "interval": result["interval"]}
 
 
-def _column(report, stage, key):
+def per_question_values(report, stage, key):
     """
     Return {question id: value} behind a metric, or None when the metric is not
     the average of per-question values in this report.

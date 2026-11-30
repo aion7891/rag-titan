@@ -113,3 +113,31 @@ def test_the_weakness_kit_makes_the_same_data_every_time(tmp_path, monkeypatch):
     second = module.run_pipeline(documents, golden)
     assert first == second
     assert len(golden) == 222 and first["queries"][0]["id"] == "f0-0"
+
+
+def test_the_any_rag_recipe_quotes_only_lines_of_the_real_run():
+    """Every output line shown in "Evaluate your own RAG" is a line the real command printed."""
+    real = set((ROOT / "docs/assets/cookbook/any-rag/expected/run.txt")
+               .read_text(encoding="utf-8").split("\n"))
+    blocks = text_blocks((COOKBOOK / "any-rag.md").read_text(encoding="utf-8"))
+
+    assert len(blocks) >= 4
+    for block in blocks:
+        for line in block.split("\n"):
+            assert line == "..." or line in real, f"not in the real run: {line!r}"
+
+
+def test_the_any_rag_kit_scores_the_log_like_the_live_run():
+    """The recipe says a log gets exactly the live score: the saved run must show it."""
+    lines = (ROOT / "docs/assets/cookbook/any-rag/expected/run.txt").read_text(
+        encoding="utf-8").split("\n")
+
+    def result_after(command):
+        start = next(i for i, line in enumerate(lines) if line.startswith(command))
+        first = next(i for i in range(start, len(lines)) if lines[i].startswith("Overall "))
+        end = next(i for i in range(first, len(lines)) if lines[i].startswith("Not checked"))
+        return lines[first:end + 1]
+
+    live = result_after("$ python evaluate_my_rag.py --top-k 3")
+    logged = result_after("$ rag-titan evaluate --runs")
+    assert live == logged and live[1].startswith("Task success 1.00")

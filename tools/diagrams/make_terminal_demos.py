@@ -86,10 +86,21 @@ DEMOS = {
          "# Score it: where are answers lost, and which kind of question fails?",
          "rag-titan evaluate --input data.json --golden golden.json --output report.json --k 5"],
     ),
+    "any-rag": (
+        "Evaluate your own RAG in one call",
+        "A stand-in RAG that returns plain text is evaluated with evaluate_any() twice, with one"
+        " and with three passages; rag-titan compare says which is better and by how much.",
+        ["# Your RAG, one setup: only the best passage",
+         "python evaluate_my_rag.py --top-k 1 --output top1.json",
+         "# Another setup, then compare them question by question",
+         "python evaluate_my_rag.py --top-k 3 --output top3.json",
+         "rag-titan compare top1.json top3.json --names top-1 top-3"],
+    ),
 }
 
 # demos that run in a kit folder instead of the starter data
-KIT = {"complete-guide": DATA / "your-rag", "weakness-map": DATA / "weakness-map"}
+KIT = {"complete-guide": DATA / "your-rag", "weakness-map": DATA / "weakness-map",
+       "any-rag": DATA / "any-rag"}
 
 # demos that call Ollama: answers change between runs, so they are only
 # redrawn with --live and never compared by --check

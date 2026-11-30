@@ -8,6 +8,7 @@ Two ways to use it:
         score the logged outputs of any RAG system: data in, report out.
 """
 
+from rag_titan.evaluation.adapters import FunctionRag, RagAdapter, evaluate_any
 from rag_titan.evaluation.analysis import analyze
 from rag_titan.evaluation.benchmark import compare_retrievers, evaluate_retriever, format_report
 from rag_titan.evaluation.collect import collect_dataset
@@ -40,7 +41,10 @@ from rag_titan.evaluation.stages import (
 )
 
 __all__ = [
+    "FunctionRag",
+    "RagAdapter",
     "analyze",
+    "evaluate_any",
     "AugmentationEvaluator",
     "ChunkEvaluator",
     "EmbeddingEvaluator",

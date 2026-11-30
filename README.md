@@ -190,6 +190,22 @@ Weakest areas
 
 Real output of a recipe with a planted fault: **[Find where it fails →](https://aion7891.github.io/rag-titan/cookbook/weakness-map/)**
 
+**Your own RAG, in one call.** Give a function that answers a question and returns what it
+found (text is enough, no chunk ids), or its logs:
+
+```python
+from rag_titan.evaluation import evaluate_any
+
+report = evaluate_any(my_rag, "golden.json", files=["docs/"])   # LangChain, LlamaIndex, HTTP, ...
+```
+
+```bash
+rag-titan evaluate --runs logs.jsonl --golden golden.json --files docs/   # or score its logs
+rag-titan compare top1.json top3.json --names top-1 top-3               # better, or noise?
+```
+
+See **[Evaluate your own RAG →](https://aion7891.github.io/rag-titan/cookbook/any-rag/)**.
+
 Using rag-titan itself? `rag.evaluate_stages(files, "golden.json")` collects the data for you.
 Your own RAG? `rag-titan golden` drafts your golden questions and `build_dataset()` turns your
 logs into the data file, see **[Evaluate your own RAG →](https://aion7891.github.io/rag-titan/cookbook/any-rag/)**.

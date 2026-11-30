@@ -111,6 +111,30 @@ setup with an earlier report and lists the metrics that got worse beyond the noi
 questions; `--fail-on-regression` then exits with code 1. `--golden` cannot be combined with
 `--questions` or `--retrieval-only`.
 
+### Any RAG's logs
+
+```bash
+rag-titan evaluate --runs logs.jsonl --golden golden.json --files docs/ \
+    --rename query=question response=answer docs=retrieved
+```
+
+Scores a log of **any** RAG system: one JSON object per line, with the question's `id` or
+`question` text and what the system produced (`answer`, `retrieved`, `context`, ...).
+`--rename` maps your own field names. `--files` are the source documents: they are read to
+place the returned text, not indexed. `--baseline` and `--fail-on-regression` work as above.
+See [Evaluate your own RAG](cookbook/any-rag.md#5-only-have-logs).
+
+## Compare two reports
+
+```bash
+rag-titan compare dense.json hybrid.json --names dense hybrid --output comparison.json
+```
+
+Compares two saved reports of the same golden questions, metric by metric, **question by
+question**. The verdict names the better setup only when the difference is beyond noise;
+task success also gets McNemar's test. See
+[Compare two setups](cookbook/any-rag.md#6-compare-two-setups).
+
 ## Write golden questions
 
 ```bash

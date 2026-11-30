@@ -1,0 +1,1100 @@
+[
+ {
+  "id": "f0-0",
+  "question": "What is the vacation days for Berlin office?",
+  "expected_answer": "The vacation days for Berlin office is 14 days.",
+  "required_facts": [
+   "14 days"
+  ],
+  "expected_evidence": [
+   "The vacation days for Berlin office is 14 days."
+  ],
+  "answerable": true,
+  "task_type": "fact",
+  "topic": "Berlin office",
+  "validated": true
+ },
+ {
+  "id": "f0-1",
+  "question": "Tell me the vacation days for Berlin office.",
+  "expected_answer": "The vacation days for Berlin office is 14 days.",
+  "required_facts": [
+   "14 days"
+  ],
+  "expected_evidence": [
+   "The vacation days for Berlin office is 14 days."
+  ],
+  "answerable": true,
+  "task_type": "fact",
+  "topic": "Berlin office",
+  "validated": true
+ },
+ {
+  "id": "f1-0",
+  "question": "What is the travel budget for Berlin office?",
+  "expected_answer": "The travel budget for Berlin office is 500 euros.",
+  "required_facts": [
+   "500 euros"
+  ],
+  "expected_evidence": [
+   "The travel budget for Berlin office is 500 euros."
+  ],
+  "answerable": true,
+  "task_type": "fact",
+  "topic": "Berlin office",
+  "validated": true
+ },
+ {
+  "id": "f1-1",
+  "question": "Tell me the travel budget for Berlin office.",
+  "expected_answer": "The travel budget for Berlin office is 500 euros.",
+  "required_facts": [
+   "500 euros"
+  ],
+  "expected_evidence": [
+   "The travel budget for Berlin office is 500 euros."
+  ],
+  "answerable": true,
+  "task_type": "fact",
+  "topic": "Berlin office",
+  "validated": true
+ },
+ {
+  "id": "f2-0",
+  "question": "What is the notice period for Berlin office?",
+  "expected_answer": "The notice period for Berlin office is 30 weeks.",
+  "required_facts": [
+   "30 weeks"
+  ],
+  "expected_evidence": [
+   "The notice period for Berlin office is 30 weeks."
+  ],
+  "answerable": true,
+  "task_type": "fact",
+  "topic": "Berlin office",
+  "validated": true
+ },
+ {
+  "id": "f2-1",
+  "question": "Tell me the notice period for Berlin office.",
+  "expected_answer": "The notice period for Berlin office is 30 weeks.",
+  "required_facts": [
+   "30 weeks"
+  ],
+  "expected_evidence": [
+   "The notice period for Berlin office is 30 weeks."
+  ],
+  "answerable": true,
+  "task_type": "fact",
+  "topic": "Berlin office",
+  "validated": true
+ },
+ {
+  "id": "f3-0",
+  "question": "What is the vacation days for Paris office?",
+  "expected_answer": "The vacation days for Paris office is 15 days.",
+  "required_facts": [
+   "15 days"
+  ],
+  "expected_evidence": [
+   "The vacation days for Paris office is 15 days."
+  ],
+  "answerable": true,
+  "task_type": "fact",
+  "topic": "Paris office",
+  "validated": true
+ },
+ {
+  "id": "f3-1",
+  "question": "Tell me the vacation days for Paris office.",
+  "expected_answer": "The vacation days for Paris office is 15 days.",
+  "required_facts": [
+   "15 days"
+  ],
+  "expected_evidence": [
+   "The vacation days for Paris office is 15 days."
+  ],
+  "answerable": true,
+  "task_type": "fact",
+  "topic": "Paris office",
+  "validated": true
+ },
+ {
+  "id": "f4-0",
+  "question": "What is the travel budget for Paris office?",
+  "expected_answer": "The travel budget for Paris office is 550 euros.",
+  "required_facts": [
+   "550 euros"
+  ],
+  "expected_evidence": [
+   "The travel budget for Paris office is 550 euros."
+  ],
+  "answerable": true,
+  "task_type": "fact",
+  "topic": "Paris office",
+  "validated": true
+ },
+ {
+  "id": "f4-1",
+  "question": "Tell me the travel budget for Paris office.",
+  "expected_answer": "The travel budget for Paris office is 550 euros.",
+  "required_facts": [
+   "550 euros"
+  ],
+  "expected_evidence": [
+   "The travel budget for Paris office is 550 euros."
+  ],
+  "answerable": true,
+  "task_type": "fact",
+  "topic": "Paris office",
+  "validated": true
+ },
+ {
+  "id": "f5-0",
+  "question": "What is the notice period for Paris office?",
+  "expected_answer": "The notice period for Paris office is 35 weeks.",
+  "required_facts": [
+   "35 weeks"
+  ],
+  "expected_evidence": [
+   "The notice period for Paris office is 35 weeks."
+  ],
+  "answerable": true,
+  "task_type": "fact",
+  "topic": "Paris office",
+  "validated": true
+ },
+ {
+  "id": "f5-1",
+  "question": "Tell me the notice period for Paris office.",
+  "expected_answer": "The notice period for Paris office is 35 weeks.",
+  "required_facts": [
+   "35 weeks"
+  ],
+  "expected_evidence": [
+   "The notice period for Paris office is 35 weeks."
+  ],
+  "answerable": true,
+  "task_type": "fact",
+  "topic": "Paris office",
+  "validated": true
+ },
+ {
+  "id": "f6-0",
+  "question": "What is the vacation days for Madrid office?",
+  "expected_answer": "The vacation days for Madrid office is 16 days.",
+  "required_facts": [
+   "16 days"
+  ],
+  "expected_evidence": [
+   "The vacation days for Madrid office is 16 days."
+  ],
+  "answerable": true,
+  "task_type": "fact",
+  "topic": "Madrid office",
+  "validated": true
+ },
+ {
+  "id": "f6-1",
+  "question": "Tell me the vacation days for Madrid office.",
+  "expected_answer": "The vacation days for Madrid office is 16 days.",
+  "required_facts": [
+   "16 days"
+  ],
+  "expected_evidence": [
+   "The vacation days for Madrid office is 16 days."
+  ],
+  "answerable": true,
+  "task_type": "fact",
+  "topic": "Madrid office",
+  "validated": true
+ },
+ {
+  "id": "f7-0",
+  "question": "What is the travel budget for Madrid office?",
+  "expected_answer": "The travel budget for Madrid office is 600 euros.",
+  "required_facts": [
+   "600 euros"
+  ],
+  "expected_evidence": [
+   "The travel budget for Madrid office is 600 euros."
+  ],
+  "answerable": true,
+  "task_type": "fact",
+  "topic": "Madrid office",
+  "validated": true
+ },
+ {
+  "id": "f7-1",
+  "question": "Tell me the travel budget for Madrid office.",
+  "expected_answer": "The travel budget for Madrid office is 600 euros.",
+  "required_facts": [
+   "600 euros"
+  ],
+  "expected_evidence": [
+   "The travel budget for Madrid office is 600 euros."
+  ],
+  "answerable": true,
+  "task_type": "fact",
+  "topic": "Madrid office",
+  "validated": true
+ },
+ {
+  "id": "f8-0",
+  "question": "What is the notice period for Madrid office?",
+  "expected_answer": "The notice period for Madrid office is 40 weeks.",
+  "required_facts": [
+   "40 weeks"
+  ],
+  "expected_evidence": [
+   "The notice period for Madrid office is 40 weeks."
+  ],
+  "answerable": true,
+  "task_type": "fact",
+  "topic": "Madrid office",
+  "validated": true
+ },
+ {
+  "id": "f8-1",
+  "question": "Tell me the notice period for Madrid office.",
+  "expected_answer": "The notice period for Madrid office is 40 weeks.",
+  "required_facts": [
+   "40 weeks"
+  ],
+  "expected_evidence": [
+   "The notice period for Madrid office is 40 weeks."
+  ],
+  "answerable": true,
+  "task_type": "fact",
+  "topic": "Madrid office",
+  "validated": true
+ },
+ {
+  "id": "f9-0",
+  "question": "What is the vacation days for Rome office?",
+  "expected_answer": "The vacation days for Rome office is 17 days.",
+  "required_facts": [
+   "17 days"
+  ],
+  "expected_evidence": [
+   "The vacation days for Rome office is 17 days."
+  ],
+  "answerable": true,
+  "task_type": "fact",
+  "topic": "Rome office",
+  "validated": true
+ },
+ {
+  "id": "f9-1",
+  "question": "Tell me the vacation days for Rome office.",
+  "expected_answer": "The vacation days for Rome office is 17 days.",
+  "required_facts": [
+   "17 days"
+  ],
+  "expected_evidence": [
+   "The vacation days for Rome office is 17 days."
+  ],
+  "answerable": true,
+  "task_type": "fact",
+  "topic": "Rome office",
+  "validated": true
+ },
+ {
+  "id": "f10-0",
+  "question": "What is the travel budget for Rome office?",
+  "expected_answer": "The travel budget for Rome office is 650 euros.",
+  "required_facts": [
+   "650 euros"
+  ],
+  "expected_evidence": [
+   "The travel budget for Rome office is 650 euros."
+  ],
+  "answerable": true,
+  "task_type": "fact",
+  "topic": "Rome office",
+  "validated": true
+ },
+ {
+  "id": "f10-1",
+  "question": "Tell me the travel budget for Rome office.",
+  "expected_answer": "The travel budget for Rome office is 650 euros.",
+  "required_facts": [
+   "650 euros"
+  ],
+  "expected_evidence": [
+   "The travel budget for Rome office is 650 euros."
+  ],
+  "answerable": true,
+  "task_type": "fact",
+  "topic": "Rome office",
+  "validated": true
+ },
+ {
+  "id": "f11-0",
+  "question": "What is the notice period for Rome office?",
+  "expected_answer": "The notice period for Rome office is 45 weeks.",
+  "required_facts": [
+   "45 weeks"
+  ],
+  "expected_evidence": [
+   "The notice period for Rome office is 45 weeks."
+  ],
+  "answerable": true,
+  "task_type": "fact",
+  "topic": "Rome office",
+  "validated": true
+ },
+ {
+  "id": "f11-1",
+  "question": "Tell me the notice period for Rome office.",
+  "expected_answer": "The notice period for Rome office is 45 weeks.",
+  "required_facts": [
+   "45 weeks"
+  ],
+  "expected_evidence": [
+   "The notice period for Rome office is 45 weeks."
+  ],
+  "answerable": true,
+  "task_type": "fact",
+  "topic": "Rome office",
+  "validated": true
+ },
+ {
+  "id": "f12-0",
+  "question": "What is the vacation days for Oslo office?",
+  "expected_answer": "The vacation days for Oslo office is 18 days.",
+  "required_facts": [
+   "18 days"
+  ],
+  "expected_evidence": [
+   "The vacation days for Oslo office is 18 days."
+  ],
+  "answerable": true,
+  "task_type": "fact",
+  "topic": "Oslo office",
+  "validated": true
+ },
+ {
+  "id": "f12-1",
+  "question": "Tell me the vacation days for Oslo office.",
+  "expected_answer": "The vacation days for Oslo office is 18 days.",
+  "required_facts": [
+   "18 days"
+  ],
+  "expected_evidence": [
+   "The vacation days for Oslo office is 18 days."
+  ],
+  "answerable": true,
+  "task_type": "fact",
+  "topic": "Oslo office",
+  "validated": true
+ },
+ {
+  "id": "f13-0",
+  "question": "What is the travel budget for Oslo office?",
+  "expected_answer": "The travel budget for Oslo office is 700 euros.",
+  "required_facts": [
+   "700 euros"
+  ],
+  "expected_evidence": [
+   "The travel budget for Oslo office is 700 euros."
+  ],
+  "answerable": true,
+  "task_type": "fact",
+  "topic": "Oslo office",
+  "validated": true
+ },
+ {
+  "id": "f13-1",
+  "question": "Tell me the travel budget for Oslo office.",
+  "expected_answer": "The travel budget for Oslo office is 700 euros.",
+  "required_facts": [
+   "700 euros"
+  ],
+  "expected_evidence": [
+   "The travel budget for Oslo office is 700 euros."
+  ],
+  "answerable": true,
+  "task_type": "fact",
+  "topic": "Oslo office",
+  "validated": true
+ },
+ {
+  "id": "f14-0",
+  "question": "What is the notice period for Oslo office?",
+  "expected_answer": "The notice period for Oslo office is 50 weeks.",
+  "required_facts": [
+   "50 weeks"
+  ],
+  "expected_evidence": [
+   "The notice period for Oslo office is 50 weeks."
+  ],
+  "answerable": true,
+  "task_type": "fact",
+  "topic": "Oslo office",
+  "validated": true
+ },
+ {
+  "id": "f14-1",
+  "question": "Tell me the notice period for Oslo office.",
+  "expected_answer": "The notice period for Oslo office is 50 weeks.",
+  "required_facts": [
+   "50 weeks"
+  ],
+  "expected_evidence": [
+   "The notice period for Oslo office is 50 weeks."
+  ],
+  "answerable": true,
+  "task_type": "fact",
+  "topic": "Oslo office",
+  "validated": true
+ },
+ {
+  "id": "f15-0",
+  "question": "What is the vacation days for Vienna office?",
+  "expected_answer": "The vacation days for Vienna office is 19 days.",
+  "required_facts": [
+   "19 days"
+  ],
+  "expected_evidence": [
+   "The vacation days for Vienna office is 19 days."
+  ],
+  "answerable": true,
+  "task_type": "fact",
+  "topic": "Vienna office",
+  "validated": true
+ },
+ {
+  "id": "f15-1",
+  "question": "Tell me the vacation days for Vienna office.",
+  "expected_answer": "The vacation days for Vienna office is 19 days.",
+  "required_facts": [
+   "19 days"
+  ],
+  "expected_evidence": [
+   "The vacation days for Vienna office is 19 days."
+  ],
+  "answerable": true,
+  "task_type": "fact",
+  "topic": "Vienna office",
+  "validated": true
+ },
+ {
+  "id": "f16-0",
+  "question": "What is the travel budget for Vienna office?",
+  "expected_answer": "The travel budget for Vienna office is 750 euros.",
+  "required_facts": [
+   "750 euros"
+  ],
+  "expected_evidence": [
+   "The travel budget for Vienna office is 750 euros."
+  ],
+  "answerable": true,
+  "task_type": "fact",
+  "topic": "Vienna office",
+  "validated": true
+ },
+ {
+  "id": "f16-1",
+  "question": "Tell me the travel budget for Vienna office.",
+  "expected_answer": "The travel budget for Vienna office is 750 euros.",
+  "required_facts": [
+   "750 euros"
+  ],
+  "expected_evidence": [
+   "The travel budget for Vienna office is 750 euros."
+  ],
+  "answerable": true,
+  "task_type": "fact",
+  "topic": "Vienna office",
+  "validated": true
+ },
+ {
+  "id": "f17-0",
+  "question": "What is the notice period for Vienna office?",
+  "expected_answer": "The notice period for Vienna office is 55 weeks.",
+  "required_facts": [
+   "55 weeks"
+  ],
+  "expected_evidence": [
+   "The notice period for Vienna office is 55 weeks."
+  ],
+  "answerable": true,
+  "task_type": "fact",
+  "topic": "Vienna office",
+  "validated": true
+ },
+ {
+  "id": "f17-1",
+  "question": "Tell me the notice period for Vienna office.",
+  "expected_answer": "The notice period for Vienna office is 55 weeks.",
+  "required_facts": [
+   "55 weeks"
+  ],
+  "expected_evidence": [
+   "The notice period for Vienna office is 55 weeks."
+  ],
+  "answerable": true,
+  "task_type": "fact",
+  "topic": "Vienna office",
+  "validated": true
+ },
+ {
+  "id": "m0",
+  "question": "Compare the vacation days for Berlin office and Paris office",
+  "expected_answer": "The vacation days for Berlin office is 14 days. The vacation days for Paris office is 15 days.",
+  "required_facts": [
+   "14 days",
+   "15 days"
+  ],
+  "expected_evidence": [
+   "The vacation days for Berlin office is 14 days.",
+   "The vacation days for Paris office is 15 days."
+  ],
+  "answerable": true,
+  "task_type": "multi_hop",
+  "topic": "Berlin office",
+  "validated": true
+ },
+ {
+  "id": "m1",
+  "question": "Compare the vacation days for Berlin office and Madrid office",
+  "expected_answer": "The vacation days for Berlin office is 14 days. The vacation days for Madrid office is 16 days.",
+  "required_facts": [
+   "14 days",
+   "16 days"
+  ],
+  "expected_evidence": [
+   "The vacation days for Berlin office is 14 days.",
+   "The vacation days for Madrid office is 16 days."
+  ],
+  "answerable": true,
+  "task_type": "multi_hop",
+  "topic": "Berlin office",
+  "validated": true
+ },
+ {
+  "id": "m2",
+  "question": "Compare the vacation days for Berlin office and Rome office",
+  "expected_answer": "The vacation days for Berlin office is 14 days. The vacation days for Rome office is 17 days.",
+  "required_facts": [
+   "14 days",
+   "17 days"
+  ],
+  "expected_evidence": [
+   "The vacation days for Berlin office is 14 days.",
+   "The vacation days for Rome office is 17 days."
+  ],
+  "answerable": true,
+  "task_type": "multi_hop",
+  "topic": "Berlin office",
+  "validated": true
+ },
+ {
+  "id": "m3",
+  "question": "Compare the vacation days for Berlin office and Oslo office",
+  "expected_answer": "The vacation days for Berlin office is 14 days. The vacation days for Oslo office is 18 days.",
+  "required_facts": [
+   "14 days",
+   "18 days"
+  ],
+  "expected_evidence": [
+   "The vacation days for Berlin office is 14 days.",
+   "The vacation days for Oslo office is 18 days."
+  ],
+  "answerable": true,
+  "task_type": "multi_hop",
+  "topic": "Berlin office",
+  "validated": true
+ },
+ {
+  "id": "m4",
+  "question": "Compare the vacation days for Berlin office and Vienna office",
+  "expected_answer": "The vacation days for Berlin office is 14 days. The vacation days for Vienna office is 19 days.",
+  "required_facts": [
+   "14 days",
+   "19 days"
+  ],
+  "expected_evidence": [
+   "The vacation days for Berlin office is 14 days.",
+   "The vacation days for Vienna office is 19 days."
+  ],
+  "answerable": true,
+  "task_type": "multi_hop",
+  "topic": "Berlin office",
+  "validated": true
+ },
+ {
+  "id": "m5",
+  "question": "Compare the vacation days for Paris office and Madrid office",
+  "expected_answer": "The vacation days for Paris office is 15 days. The vacation days for Madrid office is 16 days.",
+  "required_facts": [
+   "15 days",
+   "16 days"
+  ],
+  "expected_evidence": [
+   "The vacation days for Paris office is 15 days.",
+   "The vacation days for Madrid office is 16 days."
+  ],
+  "answerable": true,
+  "task_type": "multi_hop",
+  "topic": "Paris office",
+  "validated": true
+ },
+ {
+  "id": "m6",
+  "question": "Compare the vacation days for Paris office and Rome office",
+  "expected_answer": "The vacation days for Paris office is 15 days. The vacation days for Rome office is 17 days.",
+  "required_facts": [
+   "15 days",
+   "17 days"
+  ],
+  "expected_evidence": [
+   "The vacation days for Paris office is 15 days.",
+   "The vacation days for Rome office is 17 days."
+  ],
+  "answerable": true,
+  "task_type": "multi_hop",
+  "topic": "Paris office",
+  "validated": true
+ },
+ {
+  "id": "m7",
+  "question": "Compare the vacation days for Paris office and Oslo office",
+  "expected_answer": "The vacation days for Paris office is 15 days. The vacation days for Oslo office is 18 days.",
+  "required_facts": [
+   "15 days",
+   "18 days"
+  ],
+  "expected_evidence": [
+   "The vacation days for Paris office is 15 days.",
+   "The vacation days for Oslo office is 18 days."
+  ],
+  "answerable": true,
+  "task_type": "multi_hop",
+  "topic": "Paris office",
+  "validated": true
+ },
+ {
+  "id": "m8",
+  "question": "Compare the vacation days for Paris office and Vienna office",
+  "expected_answer": "The vacation days for Paris office is 15 days. The vacation days for Vienna office is 19 days.",
+  "required_facts": [
+   "15 days",
+   "19 days"
+  ],
+  "expected_evidence": [
+   "The vacation days for Paris office is 15 days.",
+   "The vacation days for Vienna office is 19 days."
+  ],
+  "answerable": true,
+  "task_type": "multi_hop",
+  "topic": "Paris office",
+  "validated": true
+ },
+ {
+  "id": "m9",
+  "question": "Compare the vacation days for Madrid office and Rome office",
+  "expected_answer": "The vacation days for Madrid office is 16 days. The vacation days for Rome office is 17 days.",
+  "required_facts": [
+   "16 days",
+   "17 days"
+  ],
+  "expected_evidence": [
+   "The vacation days for Madrid office is 16 days.",
+   "The vacation days for Rome office is 17 days."
+  ],
+  "answerable": true,
+  "task_type": "multi_hop",
+  "topic": "Madrid office",
+  "validated": true
+ },
+ {
+  "id": "m10",
+  "question": "Compare the vacation days for Madrid office and Oslo office",
+  "expected_answer": "The vacation days for Madrid office is 16 days. The vacation days for Oslo office is 18 days.",
+  "required_facts": [
+   "16 days",
+   "18 days"
+  ],
+  "expected_evidence": [
+   "The vacation days for Madrid office is 16 days.",
+   "The vacation days for Oslo office is 18 days."
+  ],
+  "answerable": true,
+  "task_type": "multi_hop",
+  "topic": "Madrid office",
+  "validated": true
+ },
+ {
+  "id": "m11",
+  "question": "Compare the vacation days for Madrid office and Vienna office",
+  "expected_answer": "The vacation days for Madrid office is 16 days. The vacation days for Vienna office is 19 days.",
+  "required_facts": [
+   "16 days",
+   "19 days"
+  ],
+  "expected_evidence": [
+   "The vacation days for Madrid office is 16 days.",
+   "The vacation days for Vienna office is 19 days."
+  ],
+  "answerable": true,
+  "task_type": "multi_hop",
+  "topic": "Madrid office",
+  "validated": true
+ },
+ {
+  "id": "m12",
+  "question": "Compare the vacation days for Rome office and Oslo office",
+  "expected_answer": "The vacation days for Rome office is 17 days. The vacation days for Oslo office is 18 days.",
+  "required_facts": [
+   "17 days",
+   "18 days"
+  ],
+  "expected_evidence": [
+   "The vacation days for Rome office is 17 days.",
+   "The vacation days for Oslo office is 18 days."
+  ],
+  "answerable": true,
+  "task_type": "multi_hop",
+  "topic": "Rome office",
+  "validated": true
+ },
+ {
+  "id": "m13",
+  "question": "Compare the vacation days for Rome office and Vienna office",
+  "expected_answer": "The vacation days for Rome office is 17 days. The vacation days for Vienna office is 19 days.",
+  "required_facts": [
+   "17 days",
+   "19 days"
+  ],
+  "expected_evidence": [
+   "The vacation days for Rome office is 17 days.",
+   "The vacation days for Vienna office is 19 days."
+  ],
+  "answerable": true,
+  "task_type": "multi_hop",
+  "topic": "Rome office",
+  "validated": true
+ },
+ {
+  "id": "m14",
+  "question": "Compare the vacation days for Oslo office and Vienna office",
+  "expected_answer": "The vacation days for Oslo office is 18 days. The vacation days for Vienna office is 19 days.",
+  "required_facts": [
+   "18 days",
+   "19 days"
+  ],
+  "expected_evidence": [
+   "The vacation days for Oslo office is 18 days.",
+   "The vacation days for Vienna office is 19 days."
+  ],
+  "answerable": true,
+  "task_type": "multi_hop",
+  "topic": "Oslo office",
+  "validated": true
+ },
+ {
+  "id": "m15",
+  "question": "Compare the travel budget for Berlin office and Paris office",
+  "expected_answer": "The travel budget for Berlin office is 500 euros. The travel budget for Paris office is 550 euros.",
+  "required_facts": [
+   "500 euros",
+   "550 euros"
+  ],
+  "expected_evidence": [
+   "The travel budget for Berlin office is 500 euros.",
+   "The travel budget for Paris office is 550 euros."
+  ],
+  "answerable": true,
+  "task_type": "multi_hop",
+  "topic": "Berlin office",
+  "validated": true
+ },
+ {
+  "id": "m16",
+  "question": "Compare the travel budget for Berlin office and Madrid office",
+  "expected_answer": "The travel budget for Berlin office is 500 euros. The travel budget for Madrid office is 600 euros.",
+  "required_facts": [
+   "500 euros",
+   "600 euros"
+  ],
+  "expected_evidence": [
+   "The travel budget for Berlin office is 500 euros.",
+   "The travel budget for Madrid office is 600 euros."
+  ],
+  "answerable": true,
+  "task_type": "multi_hop",
+  "topic": "Berlin office",
+  "validated": true
+ },
+ {
+  "id": "m17",
+  "question": "Compare the travel budget for Berlin office and Rome office",
+  "expected_answer": "The travel budget for Berlin office is 500 euros. The travel budget for Rome office is 650 euros.",
+  "required_facts": [
+   "500 euros",
+   "650 euros"
+  ],
+  "expected_evidence": [
+   "The travel budget for Berlin office is 500 euros.",
+   "The travel budget for Rome office is 650 euros."
+  ],
+  "answerable": true,
+  "task_type": "multi_hop",
+  "topic": "Berlin office",
+  "validated": true
+ },
+ {
+  "id": "m18",
+  "question": "Compare the travel budget for Berlin office and Oslo office",
+  "expected_answer": "The travel budget for Berlin office is 500 euros. The travel budget for Oslo office is 700 euros.",
+  "required_facts": [
+   "500 euros",
+   "700 euros"
+  ],
+  "expected_evidence": [
+   "The travel budget for Berlin office is 500 euros.",
+   "The travel budget for Oslo office is 700 euros."
+  ],
+  "answerable": true,
+  "task_type": "multi_hop",
+  "topic": "Berlin office",
+  "validated": true
+ },
+ {
+  "id": "m19",
+  "question": "Compare the travel budget for Berlin office and Vienna office",
+  "expected_answer": "The travel budget for Berlin office is 500 euros. The travel budget for Vienna office is 750 euros.",
+  "required_facts": [
+   "500 euros",
+   "750 euros"
+  ],
+  "expected_evidence": [
+   "The travel budget for Berlin office is 500 euros.",
+   "The travel budget for Vienna office is 750 euros."
+  ],
+  "answerable": true,
+  "task_type": "multi_hop",
+  "topic": "Berlin office",
+  "validated": true
+ },
+ {
+  "id": "m20",
+  "question": "Compare the travel budget for Paris office and Madrid office",
+  "expected_answer": "The travel budget for Paris office is 550 euros. The travel budget for Madrid office is 600 euros.",
+  "required_facts": [
+   "550 euros",
+   "600 euros"
+  ],
+  "expected_evidence": [
+   "The travel budget for Paris office is 550 euros.",
+   "The travel budget for Madrid office is 600 euros."
+  ],
+  "answerable": true,
+  "task_type": "multi_hop",
+  "topic": "Paris office",
+  "validated": true
+ },
+ {
+  "id": "m21",
+  "question": "Compare the travel budget for Paris office and Rome office",
+  "expected_answer": "The travel budget for Paris office is 550 euros. The travel budget for Rome office is 650 euros.",
+  "required_facts": [
+   "550 euros",
+   "650 euros"
+  ],
+  "expected_evidence": [
+   "The travel budget for Paris office is 550 euros.",
+   "The travel budget for Rome office is 650 euros."
+  ],
+  "answerable": true,
+  "task_type": "multi_hop",
+  "topic": "Paris office",
+  "validated": true
+ },
+ {
+  "id": "m22",
+  "question": "Compare the travel budget for Paris office and Oslo office",
+  "expected_answer": "The travel budget for Paris office is 550 euros. The travel budget for Oslo office is 700 euros.",
+  "required_facts": [
+   "550 euros",
+   "700 euros"
+  ],
+  "expected_evidence": [
+   "The travel budget for Paris office is 550 euros.",
+   "The travel budget for Oslo office is 700 euros."
+  ],
+  "answerable": true,
+  "task_type": "multi_hop",
+  "topic": "Paris office",
+  "validated": true
+ },
+ {
+  "id": "m23",
+  "question": "Compare the travel budget for Paris office and Vienna office",
+  "expected_answer": "The travel budget for Paris office is 550 euros. The travel budget for Vienna office is 750 euros.",
+  "required_facts": [
+   "550 euros",
+   "750 euros"
+  ],
+  "expected_evidence": [
+   "The travel budget for Paris office is 550 euros.",
+   "The travel budget for Vienna office is 750 euros."
+  ],
+  "answerable": true,
+  "task_type": "multi_hop",
+  "topic": "Paris office",
+  "validated": true
+ },
+ {
+  "id": "m24",
+  "question": "Compare the travel budget for Madrid office and Rome office",
+  "expected_answer": "The travel budget for Madrid office is 600 euros. The travel budget for Rome office is 650 euros.",
+  "required_facts": [
+   "600 euros",
+   "650 euros"
+  ],
+  "expected_evidence": [
+   "The travel budget for Madrid office is 600 euros.",
+   "The travel budget for Rome office is 650 euros."
+  ],
+  "answerable": true,
+  "task_type": "multi_hop",
+  "topic": "Madrid office",
+  "validated": true
+ },
+ {
+  "id": "m25",
+  "question": "Compare the travel budget for Madrid office and Oslo office",
+  "expected_answer": "The travel budget for Madrid office is 600 euros. The travel budget for Oslo office is 700 euros.",
+  "required_facts": [
+   "600 euros",
+   "700 euros"
+  ],
+  "expected_evidence": [
+   "The travel budget for Madrid office is 600 euros.",
+   "The travel budget for Oslo office is 700 euros."
+  ],
+  "answerable": true,
+  "task_type": "multi_hop",
+  "topic": "Madrid office",
+  "validated": true
+ },
+ {
+  "id": "m26",
+  "question": "Compare the travel budget for Madrid office and Vienna office",
+  "expected_answer": "The travel budget for Madrid office is 600 euros. The travel budget for Vienna office is 750 euros.",
+  "required_facts": [
+   "600 euros",
+   "750 euros"
+  ],
+  "expected_evidence": [
+   "The travel budget for Madrid office is 600 euros.",
+   "The travel budget for Vienna office is 750 euros."
+  ],
+  "answerable": true,
+  "task_type": "multi_hop",
+  "topic": "Madrid office",
+  "validated": true
+ },
+ {
+  "id": "m27",
+  "question": "Compare the travel budget for Rome office and Oslo office",
+  "expected_answer": "The travel budget for Rome office is 650 euros. The travel budget for Oslo office is 700 euros.",
+  "required_facts": [
+   "650 euros",
+   "700 euros"
+  ],
+  "expected_evidence": [
+   "The travel budget for Rome office is 650 euros.",
+   "The travel budget for Oslo office is 700 euros."
+  ],
+  "answerable": true,
+  "task_type": "multi_hop",
+  "topic": "Rome office",
+  "validated": true
+ },
+ {
+  "id": "m28",
+  "question": "Compare the travel budget for Rome office and Vienna office",
+  "expected_answer": "The travel budget for Rome office is 650 euros. The travel budget for Vienna office is 750 euros.",
+  "required_facts": [
+   "650 euros",
+   "750 euros"
+  ],
+  "expected_evidence": [
+   "The travel budget for Rome office is 650 euros.",
+   "The travel budget for Vienna office is 750 euros."
+  ],
+  "answerable": true,
+  "task_type": "multi_hop",
+  "topic": "Rome office",
+  "validated": true
+ },
+ {
+  "id": "m29",
+  "question": "Compare the travel budget for Oslo office and Vienna office",
+  "expected_answer": "The travel budget for Oslo office is 700 euros. The travel budget for Vienna office is 750 euros.",
+  "required_facts": [
+   "700 euros",
+   "750 euros"
+  ],
+  "expected_evidence": [
+   "The travel budget for Oslo office is 700 euros.",
+   "The travel budget for Vienna office is 750 euros."
+  ],
+  "answerable": true,
+  "task_type": "multi_hop",
+  "topic": "Oslo office",
+  "validated": true
+ },
+ {
+  "id": "u0",
+  "question": "What is the parking spaces for Berlin office?",
+  "answerable": false,
+  "task_type": "unanswerable",
+  "topic": "Berlin office",
+  "validated": true
+ },
+ {
+  "id": "u1",
+  "question": "What is the parking spaces for Paris office?",
+  "answerable": false,
+  "task_type": "unanswerable",
+  "topic": "Paris office",
+  "validated": true
+ },
+ {
+  "id": "u2",
+  "question": "What is the parking spaces for Madrid office?",
+  "answerable": false,
+  "task_type": "unanswerable",
+  "topic": "Madrid office",
+  "validated": true
+ },
+ {
+  "id": "u3",
+  "question": "What is the parking spaces for Rome office?",
+  "answerable": false,
+  "task_type": "unanswerable",
+  "topic": "Rome office",
+  "validated": true
+ },
+ {
+  "id": "u4",
+  "question": "What is the parking spaces for Oslo office?",
+  "answerable": false,
+  "task_type": "unanswerable",
+  "topic": "Oslo office",
+  "validated": true
+ },
+ {
+  "id": "u5",
+  "question": "What is the parking spaces for Vienna office?",
+  "answerable": false,
+  "task_type": "unanswerable",
+  "topic": "Vienna office",
+  "validated": true
+ }
+]
