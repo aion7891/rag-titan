@@ -9,6 +9,7 @@ questions, or score the logged data of any RAG system.
         --retriever dense bm25 hybrid --retrieval-only          # fast, no LLM
     rag-titan evaluate --input data.json --output report.json --baseline last_report.json
     rag-titan evaluate --files *.md --golden golden.json    # every stage, with the analysis
+    rag-titan evaluate --runs logs.jsonl --golden golden.json --files docs/   # any RAG's logs
 """
 
 import itertools
@@ -20,6 +21,7 @@ from rag_titan.cli_evaluate_golden import (
     check_golden_options,
     run_evaluate_golden,
 )
+from rag_titan.cli_evaluate_runs import add_runs_options, run_evaluate_runs
 from rag_titan.cli_options import add_tuning_options, tuning_settings
 from rag_titan.evaluation import (
     compare_setups,
@@ -55,6 +57,7 @@ def add_evaluate_command(commands):
     add_tuning_options(evaluate)       # --top-k, --top-n, ... for every setup
     add_data_options(evaluate)
     add_golden_option(evaluate)
+    add_runs_options(evaluate)
 
 
 def add_data_options(evaluate):
@@ -105,6 +108,9 @@ def build_setups(args):
 
 def run_evaluate(args):
     """Print the report for `rag-titan evaluate`, then the questions that went wrong."""
+    if args.runs:
+        run_evaluate_runs(args)
+        return
     if args.golden:
         check_golden_options(args)
     if args.input:

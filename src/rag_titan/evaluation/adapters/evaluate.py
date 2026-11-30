@@ -66,7 +66,7 @@ def evaluate_any(rag, golden, files=None, documents=None, k=5, workers=1,
         previous = baseline if isinstance(baseline, dict) else manager.load_json(baseline)
         add_baseline(report, manager.compare_with_baseline(report, previous))
     if show:
-        print(_shown(report))
+        print(shown_text(report))
     return report
 
 
@@ -143,7 +143,7 @@ def _without_chunking(evaluator, report):
     return report
 
 
-def _shown(report):
+def shown_text(report):
     """The summary, then the questions where the system raised and the placement warnings."""
     lines = [report["analysis"]["summary"]]
     if report["errors"]:

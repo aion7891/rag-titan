@@ -17,8 +17,9 @@ from rag_titan.evaluation.adapters.base import (
 from rag_titan.evaluation.adapters.documents import DocumentSource
 from rag_titan.evaluation.adapters.evaluate import evaluate_any
 from rag_titan.evaluation.adapters.items import ChunkRegistry, item_id, run_record
+from rag_titan.evaluation.adapters.logs import LoggedRag, evaluate_logs, runs_from_jsonl
 from rag_titan.evaluation.adapters.run import run_golden
 
-__all__ = ["OUTPUT_KEYS", "ChunkRegistry", "DocumentSource", "FunctionRag", "RagAdapter",
-           "as_adapter", "evaluate_any", "item_id", "normalize_output", "run_golden",
-           "run_record"]
+__all__ = ["OUTPUT_KEYS", "ChunkRegistry", "DocumentSource", "FunctionRag", "LoggedRag",
+           "RagAdapter", "as_adapter", "evaluate_any", "evaluate_logs", "item_id",
+           "normalize_output", "run_golden", "run_record", "runs_from_jsonl"]

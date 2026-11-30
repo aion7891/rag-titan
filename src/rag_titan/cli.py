@@ -13,6 +13,7 @@ Examples:
         --rag-type simple adaptive --chunker word paragraph --retriever dense hybrid
     rag-titan evaluate --input data.json --output report.json --baseline last_report.json
     rag-titan evaluate --files *.md --golden golden.json
+    rag-titan evaluate --runs logs.jsonl --golden golden.json --files docs/
     rag-titan golden --questions questions.txt --files policy.md --output golden.json
     rag-titan okf validate path/to/bundle
     rag-titan --version

@@ -62,6 +62,7 @@ def _ask(adapter, record):
         return None, f"{type(error).__name__}: {error}"
     if isinstance(output, str):
         output = {"answer": output}
-    if isinstance(output, dict) and output.get("latency_ms") is None:
+    timed = getattr(adapter, "measures_time", True)     # logs keep only what they recorded
+    if timed and isinstance(output, dict) and output.get("latency_ms") is None:
         output = {**output, "latency_ms": (time.perf_counter() - started) * 1000}
     return output, None
