@@ -15,6 +15,12 @@ these a question has:
     "required_evidence_ids"               file or page labels such as "hr.pdf#p4":
                                           EVERY chunk of that file or page
 
+A quote may also be given as a span, {"doc_id": "hr.md", "start": 120, "end": 178,
+"quote": "..."}. The offsets are what scoring uses; the quote is kept so a person
+can read the record and check_golden() can tell when the document has changed.
+
+Optional metadata (task_type, difficulty, topic, ...) is described in golden_metadata.py.
+
 With file labels a big file has many gold chunks, so Recall@K and citation
 recall look low: nobody retrieves a whole file. Hit@K, MRR and Precision@K
 stay meaningful. Use quotes when you need exact recall.
@@ -23,6 +29,7 @@ stay meaningful. Use quotes when you need exact recall.
 import json
 from pathlib import Path
 
+from rag_titan.evaluation.golden_metadata import check_metadata
 from rag_titan.evaluation.metrics import matches_evidence
 from rag_titan.evaluation.stages.queries import check_queries
 from rag_titan.evaluation.stages.spans import evidence_spans
@@ -49,6 +56,7 @@ def load_golden(questions):
     for record in questions:
         if not isinstance(record.get("question"), str) or not record["question"].strip():
             raise ValueError(f"Question {record['id']!r}: 'question' must be a non-empty text")
+        check_metadata(record)
     return questions
 
 
@@ -136,8 +144,29 @@ def _record_problems(record, documents):
             problems.append(f"required fact {fact!r} is not in the expected_answer")
 
     for quote in (record.get("expected_evidence") or []) if documents else []:
-        try:
-            evidence_spans([quote], documents)
-        except ValueError:
-            problems.append(f"quote {str(quote)[:40]!r} is not found exactly once")
+        problems += _evidence_problems(quote, documents)
     return problems
+
+
+def _evidence_problems(evidence, documents):
+    """Return the problems of one gold evidence item (a quote, or a span with a quote)."""
+    try:
+        spans = evidence_spans([evidence], documents)
+    except ValueError:
+        if isinstance(evidence, dict):
+            return [f"evidence span {_short(evidence)} does not fit inside its document"]
+        return [f"quote {str(evidence)[:40]!r} is not found exactly once"]
+
+    saved = evidence.get("quote") if isinstance(evidence, dict) else None
+    if saved is None:
+        return []
+    doc_id, start, end = spans[0]
+    if documents[doc_id][start:end] != saved:
+        return [f"evidence quote {saved[:40]!r} does not match the text of {doc_id} at "
+                f"{start}:{end}; the document changed or the offsets are wrong"]
+    return []
+
+
+def _short(evidence):
+    """Return the position of a span dict as text, without its quote."""
+    return f"{evidence.get('doc_id')}@{evidence.get('start')}:{evidence.get('end')}"
