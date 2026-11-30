@@ -32,7 +32,7 @@ SKIP_COLUMNS = {"query_id", "latency_ms", "context_tokens"}
 
 
 def analyze(report, data, golden=None, k=5, scorer=None, keys=None, confidence=0.95,
-            resamples=1000, seed=0):
+            resamples=1000, seed=0, complete_chunks=True):
     """
     Return the analysis of a report.
 
@@ -47,11 +47,13 @@ def analyze(report, data, golden=None, k=5, scorer=None, keys=None, confidence=0
         confidence: how sure the error ranges should be (see bootstrap_interval()).
         resamples: how many times the questions are drawn again for a range.
         seed: the random seed, for repeatable ranges.
+        complete_chunks: False when data["chunks"] are only the chunks the pipeline returned:
+            the chunking check is then skipped (see attribute_failures()).
     """
     check_confidence(confidence)
     check_resampling(resamples, seed)
     queries = data.get("queries") or []
-    records = attribute_failures(report, data, k)
+    records = attribute_failures(report, data, k, complete_chunks)
     golden = load_golden(golden) if golden else None
     metadata = question_metadata(golden, queries)
     ranges, note = scorecard_intervals(report, scorer, confidence, resamples, seed)

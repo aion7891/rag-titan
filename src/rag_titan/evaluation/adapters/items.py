@@ -66,11 +66,11 @@ def _item(item, where):
 
 def item_id(text):
     """A stable id for a passage without one, made from its words (spacing does not matter)."""
-    digest = hashlib.sha1(_words(text).encode("utf-8")).hexdigest()
+    digest = hashlib.sha1(words(text).encode("utf-8")).hexdigest()
     return f"t-{digest[:12]}"
 
 
-def _words(text):
+def words(text):
     """The text with every run of spaces and line breaks made one space."""
     return " ".join(text.split())
 
@@ -90,7 +90,7 @@ class ChunkRegistry:
         chunk_id = item["id"] or item_id(item["text"])
         known = self.chunks.setdefault(chunk_id, {"id": chunk_id, "text": None, "doc_id": None})
         if item["text"] is not None:
-            if known["text"] is not None and _words(known["text"]) != _words(item["text"]):
+            if known["text"] is not None and words(known["text"]) != words(item["text"]):
                 raise ValueError(f"Chunk id {chunk_id!r} came back with two different texts: "
                                  f"{known['text'][:40]!r} and {item['text'][:40]!r}")
             known["text"] = known["text"] or item["text"]       # the first spelling is kept
