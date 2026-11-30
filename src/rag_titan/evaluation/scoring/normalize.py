@@ -50,18 +50,20 @@ def normalize(value, direction, target=None):
 
     if direction == "target":
         return target_score(value, target)
+    # each formula runs only for its own direction: "ratio" would divide by zero for a
+    # "gain" value of -1 (a reranker that pushed every relevant chunk out)
     formulas = {
-        "high": value,
-        "low": 1 - value,
-        "ratio": 1 / (1 + value),
-        "fragmentation": 1 / max(1, value),
-        "cos_high": (1 + value) / 2,
-        "cos_low": (1 - value) / 2,
-        "cos_distance": value / 2,
-        "margin": clamp(0.5 + value),      # +0.5 or more is a perfect separation
-        "gain": (1 + value) / 2,
+        "high": lambda: value,
+        "low": lambda: 1 - value,
+        "ratio": lambda: 1 / (1 + value),
+        "fragmentation": lambda: 1 / max(1, value),
+        "cos_high": lambda: (1 + value) / 2,
+        "cos_low": lambda: (1 - value) / 2,
+        "cos_distance": lambda: value / 2,
+        "margin": lambda: clamp(0.5 + value),      # +0.5 or more is a perfect separation
+        "gain": lambda: (1 + value) / 2,
     }
-    return formulas[direction]
+    return formulas[direction]()
 
 
 def target_score(value, target):
