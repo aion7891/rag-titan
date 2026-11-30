@@ -26,7 +26,14 @@ ATTRIBUTES = {"vacation days": lambda i: f"{14 + i} days",
 MISSING = "parking spaces"      # no document says anything about it
 FILLER = ("Staff at {entity} are welcome to ask the local team for more details about how "
           "things work here and the team keeps a friendly record of every request.")
-STOP = {"what", "is", "the", "for", "and", "compare", "which", "are", "of"}
+STOP = {"what", "is", "the", "for", "and", "compare", "which", "are", "of", "tell", "me",
+        "please", "give", "i", "need", "to", "find", "out", "can", "you", "show", "state", "do",
+        "know"}
+PHRASINGS = ["What is the {a} for {e}?", "Tell me the {a} for {e}.",
+             "Please give me the {a} for {e}.", "For {e}, what is the {a}?",
+             "I need to find out the {a} for {e}.", "Can you tell me the {a} for {e}?",
+             "Show me the {a} for {e}.", "State the {a} for {e}.",
+             "Do you know the {a} for {e}?", "What is the {a} of {e}?"]
 FAULTS = ["healthy", "small_chunks", "random_embeddings", "random_retrieval", "single_shot",
           "reverse_rerank", "truncated_context", "ignores_context", "always_refuses",
           "never_abstains"]
@@ -63,8 +70,24 @@ def golden(facts):
     return records
 
 
-def run_pipeline(fault="healthy", seed=0):
-    """Run every golden question through the pipeline and return RAGEvaluator's input."""
+def many_golden(facts):
+    """240 single-fact questions: every fact asked 10 ways, tagged with its topic (the office)."""
+    return [{"id": f"p{number}-{way}", "question": template.format(a=attribute, e=entity),
+             "expected_answer": sentence, "required_facts": [value], "answerable": True,
+             "expected_evidence": [sentence], "topic": entity, "task_type": "fact"}
+            for number, (entity, attribute, value, sentence) in enumerate(facts)
+            for way, template in enumerate(PHRASINGS)]
+
+
+def run_pipeline(fault="healthy", seed=0, records=None, blind=()):
+    """
+    Run every golden question through the pipeline and return RAGEvaluator's input.
+
+    Args:
+        fault: one of FAULTS.
+        records: the golden questions (default: golden()).
+        blind: documents the retriever cannot see: their chunks are never returned.
+    """
     documents, facts = corpus()
     size = 7 if fault == "small_chunks" else 60
     sources = [{"source": name, "text": text} for name, text in documents.items()]
@@ -72,10 +95,11 @@ def run_pipeline(fault="healthy", seed=0):
               for c in WordChunker(chunk_size=size, overlap=0).chunk(sources)]
     embedder = HashEmbedder()
     vectors = _vectors(chunks, embedder, fault, seed)
-    records = golden(facts)
+    records = records or golden(facts)
     query_vectors = {r["id"]: _embed(r["question"], embedder, fault, seed) for r in records}
     rng = random.Random(seed)
-    runs = [_answer(r, chunks, vectors, query_vectors[r["id"]], fault, rng) for r in records]
+    runs = [_answer(r, chunks, vectors, query_vectors[r["id"]], (fault, blind), rng)
+            for r in records]
 
     data = build_dataset(chunks, runs, records, documents, require_validated=False)
     data["embeddings"] = {"vectors": {c["id"]: v.tolist() for c, v in zip(chunks, vectors)},
@@ -94,12 +118,14 @@ def _vectors(chunks, embedder, fault, seed):
     return [_embed(chunk["text"], embedder, fault, seed) for chunk in chunks]
 
 
-def _answer(record, chunks, vectors, query_vector, fault, rng):
+def _answer(record, chunks, vectors, query_vector, setup, rng):
     """Retrieve, rerank, pack the context and answer one question."""
+    fault, blind = setup
     top_k = 1 if fault == "single_shot" else 5
     scores = [float(v @ query_vector / (np.linalg.norm(v) * np.linalg.norm(query_vector) or 1))
               for v in vectors]
-    order = [chunks[i]["id"] for i in np.argsort(scores)[::-1]]
+    order = [chunks[i]["id"] for i in np.argsort(scores)[::-1]
+             if chunks[i]["doc_id"] not in blind]
     retrieved = order[:top_k]
     if fault == "random_retrieval":
         retrieved = rng.sample([c["id"] for c in chunks], top_k)

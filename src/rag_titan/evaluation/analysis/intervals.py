@@ -67,11 +67,7 @@ def bootstrap_interval(values, confidence=0.95, resamples=1000, seed=0):
 
 def resampled_means(numbers, resamples, seed):
     """Return the average of `resamples` redraws of the numbers, as a numpy array."""
-    if not _is_count(resamples) or resamples < 100:
-        raise ValueError(f"resamples must be a whole number of at least 100, got {resamples!r}")
-    if not _is_count(seed):
-        raise ValueError(f"seed must be a whole number of at least 0, got {seed!r}")
-
+    check_resampling(resamples, seed)
     generator = np.random.default_rng(seed)
     size = len(numbers)
     block = max(1, BLOCK // size)
@@ -83,6 +79,14 @@ def resampled_means(numbers, resamples, seed):
         parts.append(numbers[picks].mean(axis=1))
         left -= take
     return np.concatenate(parts)
+
+
+def check_resampling(resamples, seed):
+    """Raise a ValueError unless resamples is at least 100 and seed a whole number."""
+    if not _is_count(resamples) or resamples < 100:
+        raise ValueError(f"resamples must be a whole number of at least 100, got {resamples!r}")
+    if not _is_count(seed):
+        raise ValueError(f"seed must be a whole number of at least 0, got {seed!r}")
 
 
 def percentile_range(means, confidence):
