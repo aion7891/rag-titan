@@ -1,0 +1,172 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 1194"
+     width="960" height="1194" role="img" aria-labelledby="title desc">
+  <title id="title">rag-titan: Find where a RAG fails</title>
+  <desc id="desc">A stand-in RAG answers 222 golden questions; rag-titan finds that one office's policy never reached the index, and that multi-hop questions need more than one search.</desc>
+  <defs>
+    <style>
+.t { font: 14px ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre; }
+.bar { font: 600 12px system-ui, -apple-system, "Segoe UI", sans-serif;
+       fill: #94a3b8; text-anchor: middle; }
+@media (prefers-reduced-motion: reduce) {
+  .t { animation: none !important; opacity: 1; }
+  .cover { display: none; }
+}
+@keyframes l0 { 0%, 1.24% { opacity: 0; } 1.86%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l0 { animation: l0 32.2s infinite; }
+@keyframes c0 { 0%, 1.24% { transform: translateX(0); } 6.20%, 100% { transform: translateX(570px); } }
+.c0 { animation: c0 32.2s infinite steps(66, end); }
+@keyframes l1 { 0%, 6.20% { opacity: 0; } 6.82%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l1 { animation: l1 32.2s infinite; }
+@keyframes c1 { 0%, 6.20% { transform: translateX(0); } 11.16%, 100% { transform: translateX(173px); } }
+.c1 { animation: c1 32.2s infinite steps(19, end); }
+@keyframes l2 { 0%, 13.95% { opacity: 0; } 14.57%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l2 { animation: l2 32.2s infinite; }
+@keyframes l3 { 0%, 15.35% { opacity: 0; } 15.97%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l3 { animation: l3 32.2s infinite; }
+@keyframes l4 { 0%, 16.74% { opacity: 0; } 17.36%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l4 { animation: l4 32.2s infinite; }
+@keyframes l5 { 0%, 18.14% { opacity: 0; } 18.76%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l5 { animation: l5 32.2s infinite; }
+@keyframes l6 { 0%, 19.53% { opacity: 0; } 20.16%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l6 { animation: l6 32.2s infinite; }
+@keyframes l7 { 0%, 22.79% { opacity: 0; } 23.41%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l7 { animation: l7 32.2s infinite; }
+@keyframes c7 { 0%, 22.79% { transform: translateX(0); } 27.75%, 100% { transform: translateX(595px); } }
+.c7 { animation: c7 32.2s infinite steps(69, end); }
+@keyframes l8 { 0%, 27.75% { opacity: 0; } 28.37%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l8 { animation: l8 32.2s infinite; }
+@keyframes c8 { 0%, 27.75% { transform: translateX(0); } 32.71%, 100% { transform: translateX(722px); } }
+.c8 { animation: c8 32.2s infinite steps(84, end); }
+@keyframes l9 { 0%, 35.50% { opacity: 0; } 36.12%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l9 { animation: l9 32.2s infinite; }
+@keyframes l10 { 0%, 36.90% { opacity: 0; } 37.52%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l10 { animation: l10 32.2s infinite; }
+@keyframes l11 { 0%, 38.29% { opacity: 0; } 38.91%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l11 { animation: l11 32.2s infinite; }
+@keyframes l12 { 0%, 39.69% { opacity: 0; } 40.31%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l12 { animation: l12 32.2s infinite; }
+@keyframes l13 { 0%, 41.09% { opacity: 0; } 41.71%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l13 { animation: l13 32.2s infinite; }
+@keyframes l14 { 0%, 42.48% { opacity: 0; } 43.10%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l14 { animation: l14 32.2s infinite; }
+@keyframes l15 { 0%, 43.88% { opacity: 0; } 44.50%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l15 { animation: l15 32.2s infinite; }
+@keyframes l16 { 0%, 45.27% { opacity: 0; } 45.89%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l16 { animation: l16 32.2s infinite; }
+@keyframes l17 { 0%, 46.67% { opacity: 0; } 47.29%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l17 { animation: l17 32.2s infinite; }
+@keyframes l18 { 0%, 48.06% { opacity: 0; } 48.68%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l18 { animation: l18 32.2s infinite; }
+@keyframes l19 { 0%, 49.46% { opacity: 0; } 50.08%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l19 { animation: l19 32.2s infinite; }
+@keyframes l20 { 0%, 50.85% { opacity: 0; } 51.47%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l20 { animation: l20 32.2s infinite; }
+@keyframes l21 { 0%, 52.25% { opacity: 0; } 52.87%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l21 { animation: l21 32.2s infinite; }
+@keyframes l22 { 0%, 53.64% { opacity: 0; } 54.26%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l22 { animation: l22 32.2s infinite; }
+@keyframes l23 { 0%, 55.04% { opacity: 0; } 55.66%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l23 { animation: l23 32.2s infinite; }
+@keyframes l24 { 0%, 56.43% { opacity: 0; } 57.05%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l24 { animation: l24 32.2s infinite; }
+@keyframes l25 { 0%, 57.83% { opacity: 0; } 58.45%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l25 { animation: l25 32.2s infinite; }
+@keyframes l26 { 0%, 59.22% { opacity: 0; } 59.84%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l26 { animation: l26 32.2s infinite; }
+@keyframes l27 { 0%, 60.62% { opacity: 0; } 61.24%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l27 { animation: l27 32.2s infinite; }
+@keyframes l28 { 0%, 62.02% { opacity: 0; } 62.64%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l28 { animation: l28 32.2s infinite; }
+@keyframes l29 { 0%, 63.41% { opacity: 0; } 64.03%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l29 { animation: l29 32.2s infinite; }
+@keyframes l30 { 0%, 64.81% { opacity: 0; } 65.43%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l30 { animation: l30 32.2s infinite; }
+@keyframes l31 { 0%, 66.20% { opacity: 0; } 66.82%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l31 { animation: l31 32.2s infinite; }
+@keyframes l32 { 0%, 67.60% { opacity: 0; } 68.22%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l32 { animation: l32 32.2s infinite; }
+@keyframes l33 { 0%, 68.99% { opacity: 0; } 69.61%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l33 { animation: l33 32.2s infinite; }
+@keyframes l34 { 0%, 70.39% { opacity: 0; } 71.01%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l34 { animation: l34 32.2s infinite; }
+@keyframes l35 { 0%, 71.78% { opacity: 0; } 72.40%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l35 { animation: l35 32.2s infinite; }
+@keyframes l36 { 0%, 73.18% { opacity: 0; } 73.80%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l36 { animation: l36 32.2s infinite; }
+@keyframes l37 { 0%, 74.57% { opacity: 0; } 75.19%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l37 { animation: l37 32.2s infinite; }
+@keyframes l38 { 0%, 75.97% { opacity: 0; } 76.59%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l38 { animation: l38 32.2s infinite; }
+@keyframes l39 { 0%, 77.36% { opacity: 0; } 77.98%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l39 { animation: l39 32.2s infinite; }
+@keyframes l40 { 0%, 78.76% { opacity: 0; } 79.38%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l40 { animation: l40 32.2s infinite; }
+@keyframes l41 { 0%, 80.16% { opacity: 0; } 80.78%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l41 { animation: l41 32.2s infinite; }
+@keyframes l42 { 0%, 81.55% { opacity: 0; } 82.17%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l42 { animation: l42 32.2s infinite; }
+@keyframes l43 { 0%, 82.95% { opacity: 0; } 83.57%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l43 { animation: l43 32.2s infinite; }
+@keyframes l44 { 0%, 84.34% { opacity: 0; } 84.96%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l44 { animation: l44 32.2s infinite; }
+    </style>
+    <clipPath id="screen"><rect x="0" y="0" width="960" height="1194"/></clipPath>
+  </defs>
+  <rect x="0.5" y="0.5" width="959" height="1193" rx="14"
+        fill="#0f172a" stroke="#1e293b"/>
+  <rect x="0.5" y="0.5" width="959" height="40" rx="14" fill="#1e293b"/>
+  <rect x="0.5" y="26" width="959" height="15" fill="#1e293b"/>
+  <circle cx="26" cy="21" r="6" fill="#f87171"/>
+  <circle cx="46" cy="21" r="6" fill="#fbbf24"/>
+  <circle cx="66" cy="21" r="6" fill="#4ade80"/>
+  <text class="bar" x="480" y="25">rag-titan — terminal</text>
+  <text class="t l0" x="44" y="90" fill="#7dd3fc"># A stand-in RAG answers the golden questions and logs what it did</text>
+<g clip-path="url(#screen)"><rect class="cover c0" x="44.0" y="73" width="570" height="24" fill="#0f172a"/></g>
+  <text class="t l1" x="44" y="114" fill="#e2e8f0"><tspan fill="#f472b6">$ </tspan>python make_data.py</text>
+<g clip-path="url(#screen)"><rect class="cover c1" x="60.9" y="97" width="173" height="24" fill="#0f172a"/></g>
+  <text class="t l2" x="44" y="138" fill="#94a3b8">wrote golden.json</text>
+  <text class="t l3" x="44" y="162" fill="#94a3b8">wrote data.json</text>
+  <text class="t l4" x="44" y="186" fill="#94a3b8">wrote data-fixed.json</text>
+  <text class="t l5" x="44" y="210" fill="#94a3b8">wrote data-small.json</text>
+  <text class="t l6" x="44" y="234" fill="#94a3b8">wrote data-small-wobble.json</text>
+  <text class="t l7" x="44" y="272" fill="#7dd3fc"># Score it: where are answers lost, and which kind of question fails?</text>
+<g clip-path="url(#screen)"><rect class="cover c7" x="44.0" y="255" width="595" height="24" fill="#0f172a"/></g>
+  <text class="t l8" x="44" y="296" fill="#e2e8f0"><tspan fill="#f472b6">$ </tspan>rag-titan evaluate --input data.json --golden golden.json --output report.json --k 5</text>
+<g clip-path="url(#screen)"><rect class="cover c8" x="60.9" y="279" width="722" height="24" fill="#0f172a"/></g>
+  <text class="t l9" x="44" y="320" fill="#94a3b8">Reports saved: report.json and report.md</text>
+  <text class="t l10" x="44" y="344" fill="#fdba74">Overall score: 67.0/100 (Average)</text>
+  <text class="t l11" x="44" y="368" fill="#94a3b8">Status: Action Required | Measurement coverage: 68%</text>
+  <text class="t l12" x="44" y="392" fill="#fdba74">First failing stage: augmentation</text>
+  <text class="t l13" x="44" y="416" fill="#94a3b8">Queries to look at:</text>
+  <text class="t l14" x="44" y="440" fill="#94a3b8">  - f2-4 (retrieval): no relevant chunk in the top K</text>
+  <text class="t l15" x="44" y="464" fill="#94a3b8">  - f3-0 (retrieval): no relevant chunk in the top K</text>
+  <text class="t l16" x="44" y="488" fill="#94a3b8">  - f3-1 (retrieval): no relevant chunk in the top K</text>
+  <text class="t l17" x="44" y="512" fill="#94a3b8">  - f3-2 (retrieval): no relevant chunk in the top K</text>
+  <text class="t l18" x="44" y="536" fill="#94a3b8">  - f3-3 (retrieval): no relevant chunk in the top K</text>
+  <text class="t l19" x="44" y="560" fill="#94a3b8">  - ... and 40 more (see the .md report)</text>
+  <text class="t l20" x="44" y="584" fill="#94a3b8">Not measured (null in the report) - to measure it:</text>
+  <text class="t l21" x="44" y="608" fill="#94a3b8">  - semantic indexing: add "embeddings" (chunk and query vectors)</text>
+  <text class="t l22" x="44" y="632" fill="#94a3b8">  - task success: add "task_success" per query (a person's yes/no)</text>
+  <text class="t l23" x="44" y="656" fill="#94a3b8">  - end-to-end time and cost: add "latency_ms", "cost_usd", "total_tokens"</text>
+  <text class="t l24" x="44" y="680" fill="#94a3b8"></text>
+  <text class="t l25" x="44" y="704" fill="#94a3b8">Overall 67 / 100 (Average)  [64 to 70]      222 questions</text>
+  <text class="t l26" x="44" y="728" fill="#94a3b8">Task success 0.80 [0.74 to 0.84]  (177 of 222)</text>
+  <text class="t l27" x="44" y="752" fill="#94a3b8"></text>
+  <text class="t l28" x="44" y="776" fill="#94a3b8">Where answers are lost (210 answerable questions)</text>
+  <text class="t l29" x="44" y="800" fill="#94a3b8">  chunking 1.00 -&gt; retrieval 0.79 -&gt; reranking 1.00 -&gt; context 1.00 -&gt; generation 1.00</text>
+  <text class="t l30" x="44" y="824" fill="#94a3b8">  most lost at retrieval: 45 of 45 lost questions; a perfect retrieval would lift</text>
+  <text class="t l31" x="44" y="848" fill="#94a3b8">      success to 1.00</text>
+  <text class="t l32" x="44" y="872" fill="#94a3b8"></text>
+  <text class="t l33" x="44" y="896" fill="#94a3b8">Weakest areas</text>
+  <text class="t l34" x="44" y="920" fill="#94a3b8">  1. topic=Paris office: 30 of 40 fail as RETRIEVAL_MISS (also accounts for the</text>
+  <text class="t l35" x="44" y="944" fill="#94a3b8">      RETRIEVAL_MISS failures of task_type=fact)</text>
+  <text class="t l36" x="44" y="968" fill="#94a3b8">       try: check that the documents of this topic were parsed and indexed: search finds</text>
+  <text class="t l37" x="44" y="992" fill="#94a3b8">           nothing of it; then try keyword search (rag-titan index --files &lt;the</text>
+  <text class="t l38" x="44" y="1016" fill="#94a3b8">           documents of this topic&gt;, then retriever="hybrid")</text>
+  <text class="t l39" x="44" y="1040" fill="#94a3b8">  2. task_type=multi_hop: 10 of 30 fail as RETRIEVAL_PARTIAL (also accounts for the</text>
+  <text class="t l40" x="44" y="1064" fill="#94a3b8">      RETRIEVAL_PARTIAL failures of topic=Paris office)</text>
+  <text class="t l41" x="44" y="1088" fill="#94a3b8">       try: search more than once, or search several rewrites of the question</text>
+  <text class="t l42" x="44" y="1112" fill="#94a3b8">           (rag_type="iterative" or "rag_fusion")</text>
+  <text class="t l43" x="44" y="1136" fill="#94a3b8"></text>
+  <text class="t l44" x="44" y="1160" fill="#94a3b8">Right or wrong was decided by word matching for 210 of 222 questions (no judge model).</text>
+</svg>

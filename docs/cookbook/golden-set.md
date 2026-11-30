@@ -141,6 +141,20 @@ current chunker. That is useful when chunk IDs change between configurations.
 Check quote boundaries carefully: a quote split across chunks can label multiple
 chunks as evidence.
 
+Evidence may also be given as an **offset span** that keeps its quote beside it (0.16.0):
+
+```json
+"expected_evidence": [
+  {"doc_id": "handbook.md", "start": 61, "end": 100,
+   "quote": "Employees get 25 days of annual leave."}
+]
+```
+
+The offsets are what scoring uses; the quote is there for the person reading the file.
+`check_golden()` compares it with the document text at those offsets, so a document that
+changed after you wrote the question is caught: "the document changed or the offsets are
+wrong".
+
 You may provide explicit `expected_chunk_ids` when evaluating a fixed, known index.
 A broad file label such as `required_evidence_ids: ["handbook.md"]` instead marks
 **every chunk of that file** as gold in the stage bridge. That can make Recall@K
@@ -185,6 +199,38 @@ Dataset helpers such as `profile_documents()` and `sample_documents()` can help
 find empty/duplicate documents and select review samples. Their API is documented
 in [Evaluating every stage](../stage-evaluation.md); they do not create verified
 answers for you.
+
+## Optional labels that make slices
+
+An overall score hides that one kind of question fails. Add any of these keys to a golden
+question and the [analysis](weakness-map.md) can show the pass rate of each kind, and flag the
+one that fails more than the rest:
+
+```json
+{
+  "id": "q7",
+  "question": "How many leave days does Paris get?",
+  "task_type": "fact",
+  "topic": "Paris office",
+  "difficulty": "easy",
+  "style": "natural"
+}
+```
+
+| Key | Meaning | Allowed values |
+|---|---|---|
+| `task_type` | the kind of question | any text: `fact`, `numeric`, `procedural`, `multi_hop`, `unanswerable` |
+| `topic` | what it is about | any text |
+| `difficulty` | how hard it is | `easy`, `medium`, `hard` |
+| `style` | how it is worded | any text: `natural`, `paraphrase`, `keyword`, `noisy` |
+| `hops` | how many passages the answer needs | a whole number from 1 |
+
+All are optional, and unknown keys are ignored, so old files still load. A wrong value (say
+`"difficulty": "Hard"`) is refused with a message that names the question, because it would put
+the question in the wrong slice without any error.
+
+Plan for about **30 questions per slice** you want to read: a slice of 30 has an error range of
+roughly ±18 points. That is enough to see a broken slice, not to rank two close ones.
 
 **Next:** [run your reviewed set on a live pipeline](live-pipeline.md), then
 [save a baseline](regressions.md).

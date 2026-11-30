@@ -6,6 +6,80 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-01
+
+Evaluation you can act on: every number gets an error range, every failed question
+gets a cause, and the report says which kind of question fails and where. No model
+is called and nothing new is installed. Existing reports, golden files and scripts
+behave exactly as before (a snapshot test of every shipped report, and of its
+Markdown, checks it).
+
+### Added
+- **The analysis** (`rag_titan.evaluation.analysis`; `analyze(report, data, golden)`,
+  also in `rag_titan.evaluation`), stored in `report["analysis"]`:
+  - a **failure code for every failed question**, from the first stage that lost its
+    evidence: `CHUNKING_SPLIT`, `EMBEDDING_MISS` (an exact vector search over your
+    vectors also misses it), `RETRIEVAL_MISS`, `RETRIEVAL_PARTIAL`, `RERANK_DROP`,
+    `CONTEXT_DROP`, `OVER_REFUSAL`, `HALLUCINATION`, `INCOMPLETE`, `WRONG_ANSWER` and
+    `FALSE_ANSWER`. A stage the pipeline gave no data for is skipped and listed, never
+    guessed;
+  - the **funnel**: how many answerable questions each stage kept, and the success you
+    would get if that stage were perfect;
+  - **slices** by golden metadata (`task_type`, `difficulty`, `topic`, `style`, `hops`,
+    and whether the documents can answer the question), each with a Wilson range;
+  - the **weakness map**: the (slice, failure code) cells that fail clearly more than
+    the rest (z above 2.6, at least 5 failures, at least 30 questions in the slice and
+    in the rest), largest excess first, with what to try. A broad cell whose failures
+    are mostly those of a more concentrated one is folded into it;
+  - **error ranges**: Wilson for pass rates, a bootstrap for every per-question
+    metric, and a range for the overall score and for each stage score (the same
+    questions drawn again through the scorecard, about 0.1 s);
+  - `paired_bootstrap()` and `mcnemar()` to compare two runs on the same questions
+    (exact p-value up to 1000 disagreements);
+  - a short text `summary`, plain ASCII, wrapped at 88 columns.
+- **`rag-titan evaluate --golden golden.json`.** With `--files`: indexes your
+  documents, asks every golden question, scores every stage (embeddings too) and
+  analyses the result; several `--rag-type`, `--chunker`, `--retriever` or `--reranker`
+  values give a report each and a comparison table. With `--input`: adds the analysis
+  to your own logged data, the golden file giving the question metadata.
+  `evaluate_file(..., golden=)` does the same in Python.
+- **Markdown report sections** when a report has an analysis: summary, confidence,
+  where answers are lost, a table per slice, weakest areas, failed questions grouped
+  by cause (with what was asked, expected and answered) and caveats. A report without
+  an analysis is written exactly as before.
+- **Optional golden metadata** (`task_type`, `difficulty`, `difficulty_score`, `topic`,
+  `hops`, `style`, `weight`, `smoke`, `validation`), checked when the file is loaded.
+  Evidence given as a span may keep its `quote`; `check_golden()` compares it with the
+  document text at those offsets and says when the document changed.
+- `ReportManager().compare_with_baseline()` and `regressions_beyond_noise()` (in
+  `rag_titan.evaluation.reports`).
+- Docs: recipe 7, [Find where it fails](https://aion7891.github.io/rag-titan/cookbook/weakness-map/),
+  with a runnable starter-kit folder (`weakness-map/`, a stand-in RAG with a planted
+  fault) and its real output; the
+  [analysis reference](https://aion7891.github.io/rag-titan/analysis-reference/) (every
+  rule, formula and limit); a section on telling a real change from noise in
+  [Catch regressions](https://aion7891.github.io/rag-titan/cookbook/regressions/); the
+  optional labels in [Build a golden set](https://aion7891.github.io/rag-titan/cookbook/golden-set/).
+
+### Changed
+- **Regressions beyond noise.** With `--baseline` (and `evaluate_file(baseline=)`), when
+  both reports keep the per-question values behind a metric and share at least 20
+  questions, a metric counts as a regression only if it is worse by more than the
+  tolerance **and** a paired bootstrap on the shared questions puts the whole change on
+  the worse side. Changes beyond the tolerance but within the noise are listed apart
+  (`within_noise`) and do not fail `--fail-on-regression`. Anything else (latency,
+  chunking and embedding numbers, fewer than 20 shared questions) uses the fixed
+  tolerance as before. `find_regressions()` and `ReportManager().regressions()` are
+  unchanged.
+- `load_golden()` now refuses a metadata key with a wrong value (for example
+  `"difficulty": "Hard"` or `"weight": 0`), naming the question. Files without these
+  keys load as before.
+
+### Fixed
+- The scorecard no longer crashes with `ZeroDivisionError` when a reranker pushes every
+  relevant chunk out of the list (`ndcg_gain` of -1): the whole evaluation failed for
+  exactly the pipeline that most needed a report.
+
 ## [0.15.3] - 2026-11-27
 
 Open Knowledge Format (OKF) bundles: check them, and index them so answers come

@@ -77,10 +77,19 @@ DEMOS = {
          "# Score every stage",
          EVALUATE.format("eval-data.json", "baseline.json", 3)],
     ),
+    "weakness-map": (
+        "Find where a RAG fails",
+        "A stand-in RAG answers 222 golden questions; rag-titan finds that one office's policy"
+        " never reached the index, and that multi-hop questions need more than one search.",
+        ["# A stand-in RAG answers the golden questions and logs what it did",
+         "python make_data.py",
+         "# Score it: where are answers lost, and which kind of question fails?",
+         "rag-titan evaluate --input data.json --golden golden.json --output report.json --k 5"],
+    ),
 }
 
-# demos that run in the complete guide's kit folder instead of the starter data
-KIT = {"complete-guide": DATA / "your-rag"}
+# demos that run in a kit folder instead of the starter data
+KIT = {"complete-guide": DATA / "your-rag", "weakness-map": DATA / "weakness-map"}
 
 # demos that call Ollama: answers change between runs, so they are only
 # redrawn with --live and never compared by --check

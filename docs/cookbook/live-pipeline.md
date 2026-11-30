@@ -140,7 +140,9 @@ ReportManager().save_markdown(report, "my-live-report.md")
 
 This shorter API saves the report. Use `collect_dataset()` as in the downloadable
 script when you also want the input data. The CLI's `--files --questions` mode
-compares setups; it does **not** provide a `--stages` option in 0.15.3.
+compares setups. To score every stage from the command line, use
+`rag-titan evaluate --files ... --golden golden.json`: it also adds the analysis of
+[recipe 7](weakness-map.md).
 
 ## Common live-run problems
 

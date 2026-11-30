@@ -55,3 +55,61 @@ def test_recipe_summaries_match_the_expected_reports():
             encoding="utf-8"), re.M))
 
     assert quoted and quoted <= real
+
+
+KIT = ROOT / "docs" / "assets" / "cookbook" / "weakness-map" / "expected"
+
+
+def text_blocks(page):
+    """The fenced ```text blocks of a Markdown page."""
+    return re.findall(r"```text\n(.*?)\n```", page, re.S)
+
+
+def test_the_weakness_recipe_quotes_only_lines_of_the_real_run():
+    """Every output line shown in the recipe is a line the real command printed."""
+    real = set((KIT / "run.txt").read_text(encoding="utf-8").split("\n"))
+    page = (COOKBOOK / "weakness-map.md").read_text(encoding="utf-8")
+    blocks = text_blocks(page)
+
+    assert len(blocks) >= 3
+    for block in blocks:
+        for line in block.split("\n"):
+            assert line == "..." or line in real, f"not in the real run: {line!r}"
+
+
+def test_the_weakness_recipe_quotes_only_rows_of_the_real_report():
+    """The tables and bullets shown from report.md are lines of the saved report."""
+    real = set((KIT / "report.md").read_text(encoding="utf-8").split("\n"))
+    page = (COOKBOOK / "weakness-map.md").read_text(encoding="utf-8")
+    rows = [line for line in page.split("\n") if line.startswith(("| ", "- `f", "  - "))]
+    quoted = [line for line in rows if line in real]
+
+    assert len(quoted) >= 15                  # the funnel, weakest areas, slices, a failure
+    assert "| Paris office | 40 | 0.05 | [0.01 to 0.17] |" in quoted
+
+
+def test_the_noise_section_of_the_regressions_recipe_quotes_the_real_run():
+    real = set((KIT / "run.txt").read_text(encoding="utf-8").split("\n"))
+    page = (COOKBOOK / "regressions.md").read_text(encoding="utf-8")
+    block = next(b for b in text_blocks(page)
+                 if b.startswith("$ rag-titan evaluate --input data-small-wobble.json"))
+
+    assert all(line in real for line in block.split("\n"))
+    assert "Regressions against the baseline: none" in block
+    assert "Moved, but within the noise of these questions: " in block
+
+
+def test_the_weakness_kit_makes_the_same_data_every_time(tmp_path, monkeypatch):
+    """Same questions and same logs on every run and machine: ties are broken by chunk order."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "make_data", KIT.parent / "make_data.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    documents, facts = module.write_documents()
+    golden = module.write_golden(facts)
+
+    first = module.run_pipeline(documents, golden)
+    second = module.run_pipeline(documents, golden)
+    assert first == second
+    assert len(golden) == 222 and first["queries"][0]["id"] == "f0-0"

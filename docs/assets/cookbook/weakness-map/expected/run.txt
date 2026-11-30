@@ -1,0 +1,113 @@
+# 1. A stand-in RAG answers 222 golden questions and logs what it did
+$ python make_data.py
+wrote golden.json
+wrote data.json
+wrote data-fixed.json
+wrote data-small.json
+wrote data-small-wobble.json
+
+# 2. Score it and read the weakness map
+$ rag-titan evaluate --input data.json --golden golden.json --output report.json --k 5
+Reports saved: report.json and report.md
+Overall score: 67.0/100 (Average)
+Status: Action Required | Measurement coverage: 68%
+First failing stage: augmentation
+Queries to look at:
+  - f2-4 (retrieval): no relevant chunk in the top K
+  - f3-0 (retrieval): no relevant chunk in the top K
+  - f3-1 (retrieval): no relevant chunk in the top K
+  - f3-2 (retrieval): no relevant chunk in the top K
+  - f3-3 (retrieval): no relevant chunk in the top K
+  - ... and 40 more (see the .md report)
+Not measured (null in the report) - to measure it:
+  - semantic indexing: add "embeddings" (chunk and query vectors)
+  - task success: add "task_success" per query (a person's yes/no)
+  - end-to-end time and cost: add "latency_ms", "cost_usd", "total_tokens"
+
+Overall 67 / 100 (Average)  [64 to 70]      222 questions
+Task success 0.80 [0.74 to 0.84]  (177 of 222)
+
+Where answers are lost (210 answerable questions)
+  chunking 1.00 -> retrieval 0.79 -> reranking 1.00 -> context 1.00 -> generation 1.00
+  most lost at retrieval: 45 of 45 lost questions; a perfect retrieval would lift
+      success to 1.00
+
+Weakest areas
+  1. topic=Paris office: 30 of 40 fail as RETRIEVAL_MISS (also accounts for the
+      RETRIEVAL_MISS failures of task_type=fact)
+       try: check that the documents of this topic were parsed and indexed: search finds
+           nothing of it; then try keyword search (rag-titan index --files <the
+           documents of this topic>, then retriever="hybrid")
+  2. task_type=multi_hop: 10 of 30 fail as RETRIEVAL_PARTIAL (also accounts for the
+      RETRIEVAL_PARTIAL failures of topic=Paris office)
+       try: search more than once, or search several rewrites of the question
+           (rag_type="iterative" or "rag_fusion")
+
+Right or wrong was decided by word matching for 210 of 222 questions (no judge model).
+
+# 3. The Paris policy was never indexed: index it, run again, compare with run 1
+$ rag-titan evaluate --input data-fixed.json --golden golden.json --output fixed.json --k 5 --baseline report.json
+Reports saved: fixed.json and fixed.md
+Overall score: 77.1/100 (Good)
+Status: Provisional | Measurement coverage: 68%
+First failing stage: generation
+Queries to look at:
+  - f2-4 (retrieval): no relevant chunk in the top K
+  - f5-4 (retrieval): no relevant chunk in the top K
+  - f8-4 (retrieval): no relevant chunk in the top K
+  - f11-4 (retrieval): no relevant chunk in the top K
+  - f14-4 (retrieval): no relevant chunk in the top K
+  - ... and 1 more (see the .md report)
+Regressions against the baseline: none
+Not measured (null in the report) - to measure it:
+  - semantic indexing: add "embeddings" (chunk and query vectors)
+  - task success: add "task_success" per query (a person's yes/no)
+  - end-to-end time and cost: add "latency_ms", "cost_usd", "total_tokens"
+
+Overall 77 / 100 (Good)  [75 to 78]      222 questions
+Task success 0.97 [0.94 to 0.99]  (216 of 222)
+
+Where answers are lost (210 answerable questions)
+  chunking 1.00 -> retrieval 0.97 -> reranking 1.00 -> context 1.00 -> generation 1.00
+  most lost at retrieval: 6 of 6 lost questions; a perfect retrieval would lift success
+      to 1.00
+
+Most common failures (no slice stands out)
+  RETRIEVAL_MISS: 6
+    try: add keyword search, rewrite the question, or return more results
+        (retriever="hybrid", rag_type="rag_fusion", or a larger top_k)
+
+Right or wrong was decided by word matching for 210 of 222 questions (no judge model).
+
+# 4. A small test set: is a drop real, or noise?
+$ rag-titan evaluate --input data-small.json --output small.json --k 5
+Reports saved: small.json and small.md
+Overall score: 75.6/100 (Good)
+Status: Provisional | Measurement coverage: 68%
+First failing stage: generation
+Queries to look at:
+  - f2-4 (retrieval): no relevant chunk in the top K
+  - f8-4 (retrieval): no relevant chunk in the top K
+  - f14-4 (retrieval): no relevant chunk in the top K
+Not measured (null in the report) - to measure it:
+  - semantic indexing: add "embeddings" (chunk and query vectors)
+  - task success: add "task_success" per query (a person's yes/no)
+  - end-to-end time and cost: add "latency_ms", "cost_usd", "total_tokens"
+$ rag-titan evaluate --input data-small-wobble.json --output wobble.json --baseline small.json --k 5 --fail-on-regression
+Reports saved: wobble.json and wobble.md
+Overall score: 72.3/100 (Good)
+Status: Provisional | Measurement coverage: 68%
+First failing stage: augmentation
+Queries to look at:
+  - f0-0 (retrieval): no relevant chunk in the top K
+  - f0-4 (retrieval): no relevant chunk in the top K
+  - f0-8 (retrieval): no relevant chunk in the top K
+  - f2-4 (retrieval): no relevant chunk in the top K
+  - f8-4 (retrieval): no relevant chunk in the top K
+  - ... and 1 more (see the .md report)
+Regressions against the baseline: none
+Moved, but within the noise of these questions: retrieval.recall_at_k, retrieval.hit_at_k, retrieval.mrr_at_k, retrieval.ndcg_at_k, retrieval.average_precision_at_k, retrieval.token_recall, retrieval.complete_evidence_recall, reranking.ndcg_at_k, reranking.mrr_at_k, augmentation.context_recall, augmentation.context_sufficient, generation.answer_precision, generation.answer_recall, generation.answer_f1, generation.rouge_l_f1, generation.required_fact_coverage, generation.abstention_accuracy, end_to_end.answer_f1
+Not measured (null in the report) - to measure it:
+  - semantic indexing: add "embeddings" (chunk and query vectors)
+  - task success: add "task_success" per query (a person's yes/no)
+  - end-to-end time and cost: add "latency_ms", "cost_usd", "total_tokens"

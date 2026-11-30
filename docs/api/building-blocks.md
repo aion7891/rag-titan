@@ -28,6 +28,8 @@
 
 ::: rag_titan.evaluation.reports
 
+::: rag_titan.evaluation.analysis
+
 ::: rag_titan.generation
 
 ::: rag_titan.pipelines

@@ -33,6 +33,8 @@ Recorded from a real run with Ollama (`gemma3:4b`, `nomic-embed-text`). Live ans
        and what was not measured.
     5. **Score is low?** Find which stage to fix. → [Diagnose a bad answer](diagnose.md)
     6. **Changed something?** Compare with your last report. → [Catch regressions](regressions.md)
+    7. **Want to know which questions fail, and why?** Add `--golden` for error ranges, a
+       failure code per question and the weakest areas. → [Find where it fails](weakness-map.md)
 
 === "New to evaluation?"
 
@@ -60,9 +62,10 @@ system found the right evidence or used it correctly.
 | “I already have my own RAG.” | [4. Evaluate your own RAG](any-rag.md) | Logged outputs in a portable evaluation format |
 | “I want to run this on real models.” | [5. Evaluate a live rag-titan pipeline](live-pipeline.md) | Actual Ollama outputs, saved data and a stage report |
 | “What should my test questions look like?” | [6. Build a golden question set](golden-set.md) | Reviewed questions, reference answers and evidence labels |
+| “Which kind of question fails, and where?” | [7. Find where it fails](weakness-map.md) | Error ranges, a failure code per question, the funnel and the weakest areas |
 
 Follow recipes **1 → 2 → 3** first. Recipes 4 and 5 are alternative ways to collect
-your own data. Recipe 6 helps you make that data useful.
+your own data. Recipe 6 helps you make that data useful, and recipe 7 shows what to read in the result.
 
 ## Download everything
 
