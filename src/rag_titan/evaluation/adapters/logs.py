@@ -85,7 +85,12 @@ def evaluate_logs(runs, golden, files=None, documents=None, k=5, require_validat
 
     Args:
         runs: the logged runs (runs_from_jsonl() reads them from a file).
-        golden, files, documents, k, require_validated, baseline: as in evaluate_any().
+        golden: path to a golden set, or a list of golden questions.
+        files: file or folder paths of the source documents (as in evaluate_any()).
+        documents: instead of files: {doc_id: text}, or a function doc_id -> text.
+        k: how many retrieved results are scored per question.
+        require_validated: True refuses golden questions no person has checked.
+        baseline: an earlier report (path or dict) to compare with.
         show: print the summary.
     """
     records = load_golden(golden)

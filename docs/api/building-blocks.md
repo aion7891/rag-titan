@@ -30,6 +30,8 @@
 
 ::: rag_titan.evaluation.analysis
 
+::: rag_titan.evaluation.adapters
+
 ::: rag_titan.generation
 
 ::: rag_titan.pipelines

@@ -7,17 +7,17 @@ The text table of compare_reports().
     By task_type (pass rate change, ranked slices): paraphrase +0.21, keyword +0.12
 """
 
-NAME_WIDTH = 36
-VALUE_WIDTH = 12
+VALUE_WIDTH = 10
 
 
 def comparison_text(result):
     """Return the comparison as a small text table."""
     first, second = result["names"]
-    lines = [f"{'':<{NAME_WIDTH}}{first[:VALUE_WIDTH - 1]:>{VALUE_WIDTH}}"
+    width = max([len(row["metric"]) for row in result["rows"]] + [14]) + 2   # the metric column
+    lines = [f"{'':<{width}}{first[:VALUE_WIDTH - 1]:>{VALUE_WIDTH}}"
              f"{second[:VALUE_WIDTH - 1]:>{VALUE_WIDTH}}   difference                 verdict"]
     for row in result["rows"]:
-        lines.append(f"{row['metric'][:NAME_WIDTH - 1]:<{NAME_WIDTH}}{_value(row['a'])}"
+        lines.append(f"{row['metric']:<{width}}{_value(row['a'])}"
                      f"{_value(row['b'])}   {_difference(row):<27}{row['verdict'] or ''}")
     for key, rows in result["slices"].items():
         moved = [row for row in rows if round(row["change"], 2)][:5]

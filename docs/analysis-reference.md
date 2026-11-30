@@ -49,6 +49,7 @@ without one is written exactly as before.
 | `weakness_map` | the [flagged cells](#the-weakness-map), largest excess first, with what to try |
 | `coarser` | the stages the pipeline gave no data for |
 | `labels` | how many golden questions a person checked |
+| `outcomes` | every question as passed, failed or unknown: what [comparing two reports](#comparing-two-reports) pairs |
 
 ## How a question is followed
 
@@ -164,6 +165,36 @@ measured value, so the range shows only the effect of **which questions you aske
 made only of such metrics has no range. If the report was scored with custom weights, pass the
 same `scorer` to `analyze()`; otherwise the scorecard range is skipped, with a note.
 
+## Any RAG: `evaluate_any`
+
+`evaluate_any(rag, golden, files=... or documents=...)` (0.16.1) runs a RAG on the golden
+questions and builds the evaluation input for you. A rag-titan pipeline goes through
+`collect_dataset()`, so its report is exactly that of `evaluate_stages()`. Any other system
+answers through a function or a `RagAdapter`; then:
+
+- **Returned text is placed in the documents**: in its `doc_id`, or else in any document.
+  Spacing and line breaks may differ; the words may not. A passage without an id gets one
+  from its words, so the same passage has the same id wherever it comes back. Text that is
+  in no document is listed in `report["warnings"]` and counts as not gold.
+- **Stand-in gold chunks.** The system shows only the chunks it returned. When no returned
+  chunk holds a piece of gold evidence, the evidence itself becomes a gold chunk
+  (`gold:<doc>:<start>-<end>`). Without it a missed question would have no gold chunk and its
+  recall would be "not measured" instead of 0. With it, retrieval scores match those of a
+  pipeline whose every chunk is known.
+- **Chunking** is scored only when the adapter's `chunks(doc_ids)` gives the system's chunks
+  of the documents that hold gold evidence. It is asked once, for those documents only, and the
+  chunking stage is scored on them alone. Returned passages are matched to the system's own ids
+  by their words. Without `chunks()` the chunking stage and the `CHUNKING_SPLIT` check are
+  skipped and listed as not checked.
+- **Documents from a function** (`documents=fetch`) are fetched only when they hold gold
+  evidence or were named in a returned `doc_id`; evidence must then name its document.
+- A question where the system raises is recorded in `report["errors"]` and counted as failed;
+  `workers=` asks several questions at once, and the results keep the golden order.
+
+`evaluate_logs(runs, golden, ...)` and `rag-titan evaluate --runs` do the same from a log: each
+run is matched to its golden question by `id` or by question text, and keeps only the timings
+it recorded.
+
 ## Comparing two runs
 
 Both runs answered the same questions, so they are compared question by question.
@@ -185,6 +216,23 @@ For small counts the plain $\chi^2 > 3.84$ rule says "real difference" too easil
 gives $p = 0.041$ by chi-square but 0.064 exactly. Example: 384 questions, A right on 300 and B
 on 280, $b = 32$, $c = 12$: $\chi^2 = 9.09$, exact $p = 0.0037$; the two separate ranges
 overlap, yet the difference is real.
+
+### Comparing two reports
+
+`compare_reports(a, b, names=[...])` and `rag-titan compare a.json b.json` put two reports of
+the same golden questions side by side:
+
+| Row | How it is judged |
+|---|---|
+| task success | paired bootstrap on the questions whose result is known in both, and McNemar |
+| a metric that is the average of per-question values (recall, MRR, answer F1, ...) | paired bootstrap on the shared questions, in the metric's own direction (lower context noise is better) |
+| latency, cost | no per-question values: only the direction (`slower`, `faster`) |
+| the overall score | both values, no verdict |
+
+A verdict names the better setup only when the whole range of the difference is on one side
+of zero; otherwise it is `within noise`. Below 20 shared questions there is no verdict. Slices
+ranked (30 or more questions) in both reports are listed with their pass-rate change; that
+change is not tested for noise.
 
 ### Regressions beyond noise
 
@@ -244,5 +292,11 @@ broad cell only repeats the specific one: it is left out and named in the specif
 | `paired_bootstrap(a, b)` | the difference of two runs, with its range and verdict |
 | `mcnemar(a, b)` | pass or fail comparison of two runs |
 | `ReportManager().compare_with_baseline(report, baseline)` | regressions beyond noise |
+| `compare_reports(a, b, names)` | two reports side by side, with verdicts |
+| `evaluate_any(rag, golden, files)` | run any RAG on the golden set and analyse it |
+| `evaluate_logs(runs, golden, files)`, `runs_from_jsonl(path, rename)` | the same from logs |
+| `FunctionRag(function, chunks=None)`, `RagAdapter` | connect a RAG system |
 
-All are in `rag_titan.evaluation.analysis` (`analyze` also in `rag_titan.evaluation`).
+The analysis functions are in `rag_titan.evaluation.analysis`; the adapters, `evaluate_logs`
+and `runs_from_jsonl` in `rag_titan.evaluation.adapters`. `analyze`, `evaluate_any`,
+`FunctionRag` and `RagAdapter` are also in `rag_titan.evaluation`.

@@ -50,6 +50,7 @@ exclude_docs: |
   assets/cookbook/your-rag/documents/
   assets/cookbook/your-rag/expected/scorecard.md
   assets/cookbook/weakness-map/expected/report.md
+  assets/cookbook/any-rag/documents/
 
 nav:
   - Home: index.md

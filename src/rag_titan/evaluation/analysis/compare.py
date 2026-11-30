@@ -27,10 +27,13 @@ def compare_reports(a, b, names=("a", "b"), metrics=None, confidence=0.95, resam
     Return {"names", "rows", "slices", "summary"}: one row per metric found in both reports.
 
     Args:
-        a, b: two reports of the same golden questions (from evaluate_any() or RAGEvaluator).
+        a: the first report (from evaluate_any() or RAGEvaluator).
+        b: the second report, of the same golden questions.
         names: what to call the two setups, e.g. ["dense", "hybrid"].
         metrics: "stage.metric" names to compare; default the usual headline metrics.
-        confidence, resamples, seed: the ranges (see bootstrap_interval()).
+        confidence: how sure the ranges should be (see bootstrap_interval()).
+        resamples: how many times the questions are drawn again.
+        seed: the random seed, for repeatable ranges.
 
     Each row has "metric", "a", "b", "difference" (b - a), "interval" (or None), "shared"
     (questions in both) and "verdict".
