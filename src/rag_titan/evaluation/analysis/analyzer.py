@@ -5,6 +5,7 @@ analyze(): everything the evaluation can say about a report beyond its averages.
 
 It reads the report and the evaluator's input and never changes a score. It adds:
     task_success     the pass rate of all questions with an error range
+    outcomes         passed, failed or unknown for every question (compare_reports() pairs them)
     intervals        an error range for every averaged metric and for the scorecard
     codes, failures  a failure code for every failed question
     funnel           where the answerable questions stop, stage by stage
@@ -72,6 +73,9 @@ def analyze(report, data, golden=None, k=5, scorer=None, keys=None, confidence=0
         "weakness_map": weakness_map(records, metadata, keys),
         "coarser": _coarser(records),
         "labels": _labels(golden),
+        # per question: passed (True), failed (False) or unknown (None), to compare two runs
+        "outcomes": [{"id": r["id"], "passed": False if r["code"] else r["outcome"]}
+                     for r in records],
         "notes": [note] if note else [],
         "settings": {"confidence": confidence, "resamples": resamples, "seed": seed, "k": k},
     }

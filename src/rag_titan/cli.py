@@ -14,6 +14,7 @@ Examples:
     rag-titan evaluate --input data.json --output report.json --baseline last_report.json
     rag-titan evaluate --files *.md --golden golden.json
     rag-titan evaluate --runs logs.jsonl --golden golden.json --files docs/
+    rag-titan compare dense.json hybrid.json --names dense hybrid
     rag-titan golden --questions questions.txt --files policy.md --output golden.json
     rag-titan okf validate path/to/bundle
     rag-titan --version
@@ -22,6 +23,7 @@ Examples:
 import argparse
 
 from rag_titan import __version__
+from rag_titan.cli_compare import add_compare_command, run_compare
 from rag_titan.cli_evaluate import add_evaluate_command, build_setups, run_evaluate  # noqa: F401
 from rag_titan.cli_golden import add_golden_command, run_golden
 from rag_titan.cli_index import add_index_command, add_store_options, prepare_rag, run_index
@@ -59,6 +61,7 @@ def build_parser():
     ask.add_argument("--trace", action="store_true", help="also print every step taken")
 
     add_evaluate_command(commands)
+    add_compare_command(commands)
     add_golden_command(commands)
     add_index_command(commands)
     add_okf_command(commands)
@@ -84,7 +87,7 @@ def main(argv=None):
     setup_logging(args.log_level)
 
     runners = {"evaluate": run_evaluate, "golden": run_golden, "index": run_index,
-               "okf": run_okf}
+               "okf": run_okf, "compare": run_compare}
     if args.command in runners:
         runners[args.command](args)
         return
