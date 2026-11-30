@@ -1,0 +1,20 @@
+"""
+Adapters: evaluate any RAG system, whatever it is built with.
+
+    from rag_titan.evaluation.adapters import FunctionRag, RagAdapter
+
+A RagAdapter answers one question and reports what each stage produced. A function that
+does that is enough: FunctionRag(my_function).
+"""
+
+from rag_titan.evaluation.adapters.base import (
+    OUTPUT_KEYS,
+    FunctionRag,
+    RagAdapter,
+    as_adapter,
+    normalize_output,
+)
+from rag_titan.evaluation.adapters.items import ChunkRegistry, item_id, run_record
+
+__all__ = ["OUTPUT_KEYS", "ChunkRegistry", "FunctionRag", "RagAdapter", "as_adapter",
+           "item_id", "normalize_output", "run_record"]
