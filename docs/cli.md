@@ -91,6 +91,26 @@ it lists the metrics that got worse, and `--fail-on-regression` then exits
 with code 1, for scheduled runs. No model is needed. See
 [Evaluating every stage](stage-evaluation.md).
 
+## Evaluate with the analysis
+
+```bash
+rag-titan evaluate --files docs/*.md --golden golden.json
+rag-titan evaluate --input data.json --golden golden.json --baseline last_report.json
+```
+
+With `--files`, rag-titan indexes your documents, asks every golden question, scores every
+stage (embeddings included) and writes `rag_report.json` and `rag_report.md`. With `--input`,
+it scores your logged data, and `--golden` supplies the question types and topics. Either way
+the report gets the **analysis**: an error range for every number, a failure code for every
+failed question, the funnel, slices and the weakest areas. See
+[Find where it fails](cookbook/weakness-map.md) and the [analysis reference](analysis-reference.md).
+
+Several `--rag-type`, `--chunker`, `--retriever` or `--reranker` values give one report each
+(the setup name is added to the file name) and a comparison table. `--baseline` compares one
+setup with an earlier report and lists the metrics that got worse beyond the noise of the shared
+questions; `--fail-on-regression` then exits with code 1. `--golden` cannot be combined with
+`--questions` or `--retrieval-only`.
+
 ## Write golden questions
 
 ```bash

@@ -14,12 +14,16 @@ The analysis as a few lines of text, for the terminal and the top of a report.
            try: search more than once (rag_type="iterative" or "rag_fusion")
 """
 
+import textwrap
+
 from rag_titan.evaluation.analysis.advice import advice
 
 # the funnel calls the stage "augmentation"; people say "context"
 SHOWN = {"augmentation": "context"}
 WORD_RULES = ("required_facts", "answer_f1")
 MOST_COMMON = 3
+# longer lines are wrapped, so the text reads in a terminal and in a narrow page
+WIDTH = 88
 
 
 def summarize(report, analysis):
@@ -36,7 +40,16 @@ def summarize(report, analysis):
     lines += _weak_lines(analysis)
     caveat_lines = caveats(analysis)
     lines += ([""] + caveat_lines) if caveat_lines else []
-    return "\n".join(line for line in lines if line is not None).rstrip()
+    return "\n".join(_wrap(line) for line in lines if line is not None).rstrip()
+
+
+def _wrap(line):
+    """Wrap one line at WIDTH; the continuation lines are indented by 4 more spaces."""
+    if len(line) <= WIDTH:
+        return line
+    indent = len(line) - len(line.lstrip())
+    return textwrap.fill(line.strip(), width=WIDTH, initial_indent=" " * indent,
+                         subsequent_indent=" " * (indent + 4))
 
 
 def range_text(interval, digits=2):
@@ -95,7 +108,7 @@ def _weak_lines(analysis):
         lines = ["", "Weakest areas"]
         for number, cell in enumerate(cells[:MOST_COMMON], start=1):
             lines.append(f"  {number}. {cell['slice']}: {cell['count']} of {cell['n']} "
-                         f"fail as {cell['code']}")
+                         f"fail as {cell['code']}{_explains(cell)}")
             lines += _try_line(cell["try"], 7)
         return lines
     codes = list(analysis["codes"].items())[:MOST_COMMON]
@@ -105,6 +118,13 @@ def _weak_lines(analysis):
     for code, count in codes:
         lines.append(f"  {code}: {count}")
     return lines + _try_line(advice(codes[0][0], None, None), 4)
+
+
+def _explains(cell):
+    """The note of a cell that also accounts for the failures of broader slices."""
+    if not cell.get("also_explains"):
+        return ""
+    return f" (also accounts for the {cell['code']} failures of {', '.join(cell['also_explains'])})"
 
 
 def _try_line(tip, indent):

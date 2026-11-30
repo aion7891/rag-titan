@@ -34,7 +34,8 @@ def test_a_flagged_slice_is_named_with_what_to_try():
     summary = report["analysis"]["summary"]
     assert "Weakest areas" in summary
     assert "1. topic=Berlin office: 29 of 30 fail as RETRIEVAL_MISS" in summary
-    assert 'try: add keyword search' in summary and 'retriever="hybrid"' in summary
+    assert "try: check that the documents of this topic were parsed and indexed" in summary
+    assert "rag-titan index --files" in summary
 
 
 def test_unanswerable_questions_answered_anyway_are_called_out():
@@ -144,3 +145,19 @@ def test_a_failed_question_shows_at_most_two_evidence_quotes():
     report = RAGEvaluator(k=3).evaluate(queries=queries)
     failure = analyze(report, {"queries": queries}, k=3)["failures"][0]
     assert failure["evidence"] == ["first", "second"]
+
+
+def test_stages_that_do_not_depend_on_the_questions_say_so_in_the_confidence_table():
+    report, _ = make("healthy")
+    text = to_markdown(report)
+    assert "| Score of chunking | | does not depend on the questions |" in text
+    assert "Score of end to end" in text and "end_to_end |" not in text.split("## Confidence")[1]
+
+
+def test_no_line_of_the_summary_is_wider_than_the_terminal_width():
+    from rag_titan.evaluation.analysis.text import WIDTH
+    report, _ = make("healthy", many_golden(FACTS), blind=("berlin.md",))
+    lines = report["analysis"]["summary"].split("\n")
+    assert max(len(line) for line in lines) <= WIDTH
+    tip = next(i for i, line in enumerate(lines) if line.lstrip().startswith("try:"))
+    assert lines[tip + 1].startswith(" " * 11)          # the continuation is indented under it

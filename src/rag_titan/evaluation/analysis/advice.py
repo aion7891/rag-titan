@@ -9,7 +9,8 @@ each code. "general" is for any pipeline; "rag_titan" names the setting that doe
 one line. These are starting points taken from how the failure happens, not guarantees.
 """
 
-# (code, slice key, slice values or None for any, general advice, rag-titan setting)
+# (code, slice key, slice values (None: any value), general advice, rag-titan setting);
+# a rule with no slice key fits every slice
 RULES = [
     ("RETRIEVAL_PARTIAL", "task_type", {"multi_hop", "comparison"},
      "search more than once, or search several rewrites of the question",
@@ -20,6 +21,10 @@ RULES = [
     ("CHUNKING_SPLIT", "task_type", {"procedural", "numeric", "conditional"},
      "chunk by structure so steps, tables and exceptions stay together",
      'chunker="markdown" or "heading", or rag_type="parent_child"'),
+    ("RETRIEVAL_MISS", "topic", None,
+     "check that the documents of this topic were parsed and indexed: search finds nothing "
+     "of it; then try keyword search",
+     'rag-titan index --files <the documents of this topic>, then retriever="hybrid"'),
     ("FALSE_ANSWER", None, None,
      "check the evidence before answering, and tighten the instruction to decline",
      'rag_type="corrective"'),
@@ -68,6 +73,6 @@ def advice(code, key, value):
     for rule_code, rule_key, values, general, titan in RULES:
         if rule_code != code:
             continue
-        if rule_key is None or (rule_key == key and value in values):
+        if rule_key is None or (rule_key == key and (values is None or value in values)):
             return {"general": general, "rag_titan": titan}
     return None

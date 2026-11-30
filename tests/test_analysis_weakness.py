@@ -118,6 +118,12 @@ def test_advice_prefers_the_rule_that_names_the_slice():
     assert "markdown" in advice("CHUNKING_SPLIT", "task_type", "numeric")["rag_titan"]
 
 
+def test_a_topic_that_search_cannot_find_is_first_a_question_of_indexing():
+    tip = advice("RETRIEVAL_MISS", "topic", "Paris office")
+    assert "indexed" in tip["general"] and "rag-titan index" in tip["rag_titan"]
+    assert "indexed" not in advice("RETRIEVAL_MISS", "task_type", "fact")["general"]
+
+
 def test_advice_falls_back_to_the_rule_of_the_code():
     plain = advice("CHUNKING_SPLIT", "topic", "travel")
     assert "chunk_size" in plain["rag_titan"] and plain["general"]
@@ -152,3 +158,50 @@ def test_codes_are_counted_separately_so_a_mix_of_codes_in_the_rest_does_not_hid
                               make("b", 200, RETRIEVAL_MISS=40))
     cells = weakness_map(records, metadata, ["task_type"])
     assert ("task_type=a", "RETRIEVAL_PARTIAL") in [(c["slice"], c["code"]) for c in cells]
+
+
+# ---- overlapping slices ----
+
+def two_keys(groups):
+    """groups: [(task_type, topic, passed, failed code count)] -> records and metadata."""
+    records, metadata = [], {}
+    for number, (task, topic, passed, failures) in enumerate(groups):
+        part = [{"id": f"{number}-ok{n}", "answerable": True, "outcome": True, "code": None}
+                for n in range(passed)]
+        part += [{"id": f"{number}-bad{n}", "answerable": True, "outcome": False, "code": "X"}
+                 for n in range(failures)]
+        records += part
+        metadata.update({r["id"]: {"task_type": task, "topic": topic} for r in part})
+    return records, metadata
+
+
+def test_a_broad_cell_that_only_repeats_a_specific_one_is_folded_into_it():
+    # every Paris question is a fact question: 30 of the 35 failing facts are Paris
+    records, metadata = two_keys([("fact", "Paris", 10, 30), ("fact", "Other", 135, 5),
+                                  ("multi", "Other", 60, 0)])
+    cells = weakness_map(records, metadata)
+
+    assert [c["slice"] for c in cells] == ["topic=Paris"]
+    assert cells[0]["also_explains"] == ["task_type=fact"]
+
+
+def test_a_broad_cell_with_its_own_failures_is_kept_next_to_the_specific_one():
+    # only 15 of the 35 failing facts are Paris: the rest of the failures are elsewhere
+    records, metadata = two_keys([("fact", "Paris", 25, 15), ("fact", "Other", 120, 20),
+                                  ("multi", "Other", 60, 0)])
+    cells = weakness_map(records, metadata)
+    assert {c["slice"] for c in cells} >= {"task_type=fact"}
+    assert all(not c["also_explains"] for c in cells)
+
+
+def test_different_codes_never_explain_each_other():
+    records, metadata = two_keys([("fact", "Paris", 10, 30), ("fact", "Other", 135, 0),
+                                  ("multi", "Other", 60, 0)])
+    for record in records:
+        if record["id"].startswith("0-bad"):
+            record["code"] = "Y"
+    other = [r for r in records if r["id"].startswith("1-")]
+    for record in other[:5]:
+        record.update(code="Z", outcome=False)
+    cells = weakness_map(records, metadata)
+    assert {(c["slice"], c["code"]) for c in cells} >= {("topic=Paris", "Y")}

@@ -24,6 +24,8 @@ from rag_titan.evaluation.analysis.slices import MIN_SLICE, known, slice_keys
 
 FLAG_Z = 2.6
 MIN_FAILURES = 5
+# a cell is explained by a more concentrated one holding this share of its failures
+EXPLAINED_SHARE = 0.8
 
 
 def weakness_map(records, metadata, keys=None, flag_z=FLAG_Z):
@@ -38,10 +40,11 @@ def weakness_map(records, metadata, keys=None, flag_z=FLAG_Z):
     """
     rows = known(records)
     totals = _count(rows)
-    cells = []
+    found = []
     for key in slice_keys(metadata, keys):
         for value, members in _groups(rows, metadata, key).items():
-            cells += _cells(len(rows), totals, members, (key, value), flag_z)
+            found += _cells(len(rows), totals, members, (key, value), flag_z)
+    cells = [cell for cell, _ in _fold_explained(found)]
     return sorted(cells, key=lambda cell: -cell["excess"])
 
 
@@ -76,11 +79,43 @@ def _cells(total, totals, members, name, flag_z):
         outside = totals[code] - count
         z = z_score(count, n1, outside, n2)
         if count >= MIN_FAILURES and z is not None and z > flag_z:
-            cells.append({"slice": f"{key}={value}", "key": key, "value": str(value),
-                          "code": code, "count": count, "n": n1, "z": z,
-                          "excess": n1 * (count / n1 - outside / n2),
-                          "try": advice(code, key, value)})
+            ids = {record["id"] for record in members if record["code"] == code}
+            cells.append(({"slice": f"{key}={value}", "key": key, "value": str(value),
+                           "code": code, "count": count, "n": n1, "z": z,
+                           "excess": n1 * (count / n1 - outside / n2),
+                           "try": advice(code, key, value), "also_explains": []}, ids))
     return cells
+
+
+def _fold_explained(found):
+    """
+    Drop each cell whose failures are mostly those of a more concentrated cell of the same code.
+
+    Args:
+        found: [(cell, set of the ids of its failed questions)].
+    """
+    kept = []
+    for cell, ids in sorted(found, key=lambda pair: -pair[0]["count"] / pair[0]["n"]):
+        owner = _explainer(cell, ids, kept)
+        if owner is None:
+            kept.append((cell, ids))
+        else:
+            owner["also_explains"].append(cell["slice"])
+    return kept
+
+
+def _explainer(cell, ids, kept):
+    """
+    Return the kept cell that holds most of this cell's failures, or None.
+
+    A question has one failure code, so cells of different codes never share a failed question:
+    the overlap test also means "same code".
+    """
+    for other, other_ids in kept:
+        more_concentrated = other["count"] / other["n"] > cell["count"] / cell["n"]
+        if more_concentrated and len(ids & other_ids) >= EXPLAINED_SHARE * len(ids):
+            return other
+    return None
 
 
 def _count(records):

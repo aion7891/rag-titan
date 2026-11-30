@@ -32,8 +32,11 @@ def paired_bootstrap(a, b, confidence=0.95, resamples=1000, seed=0):
     Compare the per-question scores of two pipelines.
 
     Args:
-        a, b: one number per question each, in the same question order.
-        confidence, resamples, seed: as in bootstrap_interval().
+        a: one number per question for the first pipeline.
+        b: the same questions, in the same order, for the second pipeline.
+        confidence: how sure the range should be (see bootstrap_interval()).
+        resamples: how many times to draw again (see bootstrap_interval()).
+        seed: the random seed, for a repeatable range.
 
     Returns:
         {"difference": mean(b) - mean(a), "interval": [low, high], "verdict": ...}
@@ -56,15 +59,14 @@ def mcnemar(a, b):
     Test whether two pipelines pass different questions more than chance explains.
 
     Args:
-        a, b: True or False for every question (did the pipeline get it right),
-            in the same question order.
+        a: True or False for every question: did the first pipeline get it right.
+        b: the same for the second pipeline, in the same question order.
 
     Returns:
-        {"only_a": questions only A got right, "only_b": only B, "statistic": ...,
-         "p_value": ..., "significant": p_value < 0.05, "method": "exact" or "chi-square"}
-        The statistic is (only_a - only_b)^2 / (only_a + only_b); above 3.84 it is
-        significant by the chi-square rule, but the p-value is the exact one
-        (two-sided binomial test) unless there are more than 1000 disagreements.
+        A dict with "only_a" (questions only A got right), "only_b", "statistic",
+        "p_value", "significant" (p_value below 0.05) and "method" ("exact" or "chi-square").
+        The statistic is (only_a - only_b)^2 / (only_a + only_b). The p-value is the
+        exact two-sided binomial one, unless there are more than 1000 disagreements.
     """
     first, second = _passes(a, "a"), _passes(b, "b")
     if len(first) != len(second):

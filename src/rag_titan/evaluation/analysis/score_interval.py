@@ -38,7 +38,9 @@ def scorecard_intervals(report, scorer=None, confidence=0.95, resamples=1000, se
     Args:
         report: a report from RAGEvaluator.
         scorer: the ScoreAggregator the report was scored with (default weights if None).
-        confidence, resamples, seed: as in bootstrap_interval().
+        confidence: how sure the ranges should be (see bootstrap_interval()).
+        resamples: how many times the questions are drawn again.
+        seed: the random seed, for repeatable ranges.
     """
     check_confidence(confidence)
     check_resampling(resamples, seed)

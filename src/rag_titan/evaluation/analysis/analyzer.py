@@ -44,7 +44,9 @@ def analyze(report, data, golden=None, k=5, scorer=None, keys=None, confidence=0
         k: the k the report was made with.
         scorer: the ScoreAggregator the report was scored with, when it is not the default.
         keys: the metadata keys to slice by; default every key the questions have.
-        confidence, resamples, seed: the error ranges (see bootstrap_interval()).
+        confidence: how sure the error ranges should be (see bootstrap_interval()).
+        resamples: how many times the questions are drawn again for a range.
+        seed: the random seed, for repeatable ranges.
     """
     check_confidence(confidence)
     check_resampling(resamples, seed)

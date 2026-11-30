@@ -49,6 +49,7 @@ exclude_docs: |
   assets/cookbook/handbook.md
   assets/cookbook/your-rag/documents/
   assets/cookbook/your-rag/expected/scorecard.md
+  assets/cookbook/weakness-map/expected/report.md
 
 nav:
   - Home: index.md
@@ -65,9 +66,11 @@ nav:
       - Evaluate your own RAG: cookbook/any-rag.md
       - Evaluate a live pipeline: cookbook/live-pipeline.md
       - Build a golden set: cookbook/golden-set.md
+      - Find where it fails: cookbook/weakness-map.md
   - Evaluation reference:
       - Every stage: stage-evaluation.md
       - Metrics: evaluation-metrics.md
+      - Analysis (ranges, failure codes): analysis-reference.md
       - Compare chunkers and RAG types: evaluation.md
   - Build a RAG:
       - RAG types: rag-types.md

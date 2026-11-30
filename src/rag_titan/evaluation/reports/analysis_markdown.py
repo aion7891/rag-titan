@@ -12,6 +12,7 @@ from rag_titan.evaluation.analysis.text import SHOWN, caveats, range_text
 PER_CODE = 5
 # how many slice tables and rows are written before the JSON report has to be read
 MAX_SLICE_ROWS = 12
+FIXED = "does not depend on the questions"
 ANSWERABLE_TITLE = "Can the documents answer the question?"
 ANSWERABLE_VALUES = {"True": "yes", "False": "no (the right reply is to decline)"}
 
@@ -42,8 +43,9 @@ def _confidence_lines(analysis):
     for name, span in analysis["intervals"].items():
         if name.startswith("scorecard."):
             label = name.replace("scorecard.stages.", "Score of ").replace(
-                "scorecard.overall", "Overall score")
-            lines.append(f"| {label} | | {range_text(span, 1)} |")
+                "scorecard.overall", "Overall score").replace("_", " ")
+            shown = range_text(span, 1) if span[0] != span[1] else FIXED
+            lines.append(f"| {label} | | {shown} |")
     for name in ("retrieval.recall_at_k", "retrieval.hit_at_k", "generation.answer_f1"):
         if name in analysis["intervals"]:
             lines.append(f"| {name} | | {range_text(analysis['intervals'][name], 3)} |")
@@ -89,7 +91,9 @@ def _weakness_lines(cells):
     for cell in cells:
         tip = cell["try"]
         text = f"{tip['general']} (`{tip['rag_titan']}`)" if tip else ""
-        lines.append(f"| {cell['slice']} | {cell['code']} | {cell['count']} of {cell['n']} | "
+        also = f" *(also accounts for the {cell['code']} failures of " \
+               f"{', '.join(cell['also_explains'])})*" if cell.get("also_explains") else ""
+        lines.append(f"| {cell['slice']}{also} | {cell['code']} | {cell['count']} of {cell['n']} | "
                      f"{cell['z']:.1f} | {cell['excess']:.1f} | {text} |")
     return lines + [""]
 
