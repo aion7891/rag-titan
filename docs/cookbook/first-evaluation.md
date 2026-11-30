@@ -4,7 +4,7 @@
 metrics. **Requirements:** Python 3.10 or newer and a terminal. Installation needs
 internet access; evaluating the bundled JSON does not need a model or network.
 
-You will use `rag-titan==0.15.3` so the expected numbers match this recipe.
+You will use `rag-titan==0.16.0` so the expected numbers match this recipe.
 
 ## What you will see
 
@@ -30,7 +30,7 @@ characters from other tutorials.
     python3 --version
     python3 -m venv .venv
     source .venv/bin/activate
-    python -m pip install "rag-titan==0.15.3"
+    python -m pip install "rag-titan==0.16.0"
     rag-titan --version
     ```
 
@@ -40,7 +40,7 @@ characters from other tutorials.
     py --version
     py -m venv .venv
     .\.venv\Scripts\Activate.ps1
-    python -m pip install "rag-titan==0.15.3"
+    python -m pip install "rag-titan==0.16.0"
     python -m rag_titan --version
     ```
 
@@ -51,7 +51,7 @@ characters from other tutorials.
     If PowerShell blocks activation, you do not need to change its execution policy:
 
     ```powershell
-    .\.venv\Scripts\python.exe -m pip install "rag-titan==0.15.3"
+    .\.venv\Scripts\python.exe -m pip install "rag-titan==0.16.0"
     .\.venv\Scripts\python.exe -m rag_titan --version
     ```
 

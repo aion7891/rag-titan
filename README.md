@@ -135,7 +135,7 @@ system, uses no LLM judge and needs no extra dependencies:
   <a href="https://aion7891.github.io/rag-titan/cookbook/"><img src="https://cdn.jsdelivr.net/gh/aion7891/rag-titan@main/docs/assets/images/eval-flow.svg" alt="Evaluate any RAG: your logs and golden labels go into rag-titan evaluate, which scores every stage and names the first failing stage" width="100%"></a>
 </p>
 
-**Already have a RAG and only want to evaluate it?** Follow the 6 steps in the
+**Already have a RAG and only want to evaluate it?** Follow the steps in the
 **[Evaluation cookbook →](https://aion7891.github.io/rag-titan/cookbook/#choose-your-path)**
 
 ```python
@@ -169,6 +169,26 @@ rag-titan evaluate --input data.json --baseline last_report.json --fail-on-regre
 <p align="center">
   <a href="https://aion7891.github.io/rag-titan/stage-evaluation/"><img src="https://cdn.jsdelivr.net/gh/aion7891/rag-titan@main/docs/assets/images/evaluation-architecture.svg" alt="Evaluation architecture: your data, RAGEvaluator with one evaluator per stage, the scorecard and the reports" width="100%"></a>
 </p>
+
+**Which questions fail, and why?** Add `--golden` and the report says how sure each number is,
+gives every failed question a cause (`RETRIEVAL_MISS`, `RERANK_DROP`, `HALLUCINATION`, ...), shows
+where answers are lost stage by stage, and flags the kind of question that fails most:
+
+```bash
+rag-titan evaluate --input data.json --golden golden.json     # or --files docs/*.md --golden ...
+```
+
+```text
+Task success 0.80 [0.74 to 0.84]  (177 of 222)
+
+Where answers are lost (210 answerable questions)
+  chunking 1.00 -> retrieval 0.79 -> reranking 1.00 -> context 1.00 -> generation 1.00
+
+Weakest areas
+  1. topic=Paris office: 30 of 40 fail as RETRIEVAL_MISS (...)
+```
+
+Real output of a recipe with a planted fault: **[Find where it fails →](https://aion7891.github.io/rag-titan/cookbook/weakness-map/)**
 
 Using rag-titan itself? `rag.evaluate_stages(files, "golden.json")` collects the data for you.
 Your own RAG? `rag-titan golden` drafts your golden questions and `build_dataset()` turns your
