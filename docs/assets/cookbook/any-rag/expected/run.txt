@@ -1,0 +1,68 @@
+# 1. Evaluate your RAG with one call
+$ python evaluate_my_rag.py --top-k 3 --output top3.json
+Overall 81 / 100 (Very Good)  [79 to 82]      72 questions
+Task success 1.00 [0.95 to 1.00]  (72 of 72)
+
+Where answers are lost (66 answerable questions)
+  retrieval 1.00 -> context 1.00 -> generation 1.00
+
+No question failed.
+
+Right or wrong was decided by word matching for 66 of 72 questions (no judge model).
+Not checked, the pipeline gave no data: chunking, reranking.
+
+Report saved: top3.json
+
+# 2. A second setup: only the best passage
+$ python evaluate_my_rag.py --top-k 1 --output top1.json
+Overall 45 / 100 (Needs Improvement)  [38 to 52]      72 questions
+Task success 0.42 [0.31 to 0.53]  (30 of 72)
+
+Where answers are lost (66 answerable questions)
+  retrieval 0.36 -> context 1.00 -> generation 1.00
+  most lost at retrieval: 42 of 42 lost questions; a perfect retrieval would lift
+      success to 1.00
+
+Weakest areas
+  1. task_type=multi_hop: 30 of 30 fail as RETRIEVAL_PARTIAL
+       try: search more than once, or search several rewrites of the question
+           (rag_type="iterative" or "rag_fusion")
+  2. task_type=fact: 12 of 36 fail as RETRIEVAL_MISS
+       try: add keyword search, rewrite the question, or return more results
+           (retriever="hybrid", rag_type="rag_fusion", or a larger top_k)
+
+Right or wrong was decided by word matching for 66 of 72 questions (no judge model).
+Not checked, the pipeline gave no data: chunking, reranking.
+
+Report saved: top1.json
+
+# 3. Which is better, or is it noise?
+$ rag-titan compare top1.json top3.json --names top-1 top-3
+                                        top-1     top-3   difference                 verdict
+task_success                            0.417     1.000   +0.583 [+0.458 to +0.694]  top-3 better
+overall_score                            45.5      80.7   +35.2                      
+retrieval.recall_at_k                   0.591     1.000   +0.409 [+0.326 to +0.485]  top-3 better
+retrieval.mrr_at_k                      0.818     0.909   +0.091 [+0.045 to +0.144]  top-3 better
+augmentation.context_recall             0.591     1.000   +0.409 [+0.326 to +0.485]  top-3 better
+generation.answer_f1                    0.368     0.853   +0.485 [+0.364 to +0.597]  top-3 better
+generation.required_fact_coverage       0.364     1.000   +0.636 [+0.515 to +0.742]  top-3 better
+end_to_end.p95_latency_ms                55.0      85.0   +30.0                      slower
+By answerable (pass rate change, slices of 30+ questions): answerable +0.64
+By task_type (pass rate change, slices of 30+ questions): multi_hop +1.00, fact +0.33
+Task success, McNemar on 72 shared questions: p < 0.001
+
+# 4. Only logs? Score them the same way
+$ python my_rag.py --log logs.jsonl
+wrote logs.jsonl: 72 questions
+$ rag-titan evaluate --runs logs.jsonl --golden golden.json --files documents --rename query=question response=answer docs=retrieved --output logs-report.json --k 3
+Reports saved: logs-report.json and logs-report.md
+Overall 81 / 100 (Very Good)  [79 to 82]      72 questions
+Task success 1.00 [0.95 to 1.00]  (72 of 72)
+
+Where answers are lost (66 answerable questions)
+  retrieval 1.00 -> context 1.00 -> generation 1.00
+
+No question failed.
+
+Right or wrong was decided by word matching for 66 of 72 questions (no judge model).
+Not checked, the pipeline gave no data: chunking, reranking.

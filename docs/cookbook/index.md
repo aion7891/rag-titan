@@ -26,13 +26,17 @@ Recorded from a real run with Ollama (`gemma3:4b`, `nomic-embed-text`). Live ans
     1. **Install:** `pip install rag-titan`
     2. **Write golden questions:** `rag-titan golden --questions questions.txt --files your-docs.md`
        writes a draft; you review it. → [Build a golden set](golden-set.md#prepare-golden-data-step-by-step)
-    3. **Turn your RAG's logs into one data file** with `build_dataset()`.
-       → [Evaluate your own RAG](any-rag.md#3-build-the-data-file-with-build_dataset)
-    4. **Score it:** `rag-titan evaluate --input my-data.json --output report.json --k 3`.
-       You get a 0 to 100 score, the first failing stage, the queries to look at
-       and what was not measured.
+    3. **Score it with one call:** `evaluate_any(my_rag, "golden.json", files=["docs/"])`,
+       where `my_rag` answers one question and returns what it found (or score its logs:
+       `rag-titan evaluate --runs logs.jsonl --golden golden.json --files docs/`).
+       → [Evaluate your own RAG](any-rag.md#1-one-call-evaluate_any)
+    4. **Or build a data file yourself** with `build_dataset()` and
+       `rag-titan evaluate --input my-data.json --output report.json --k 3`, for full control.
+       → [The data-file route](any-rag.md#build-the-data-file-with-build_dataset)
     5. **Score is low?** Find which stage to fix. → [Diagnose a bad answer](diagnose.md)
     6. **Changed something?** Compare with your last report. → [Catch regressions](regressions.md)
+    7. **Want to know which questions fail, and why?** Add `--golden` for error ranges, a
+       failure code per question and the weakest areas. → [Find where it fails](weakness-map.md)
 
 === "New to evaluation?"
 
@@ -57,12 +61,13 @@ system found the right evidence or used it correctly.
 | “I have never evaluated a RAG.” | [1. Your first evaluation](first-evaluation.md) | A JSON report and a readable Markdown report |
 | “The answer is wrong. Where do I look?” | [2. Diagnose a bad answer](diagnose.md) | A stage to investigate and a concrete next experiment |
 | “I changed something. Is it better?” | [3. Catch regressions](regressions.md) | A baseline comparison and a command that fails on regression |
-| “I already have my own RAG.” | [4. Evaluate your own RAG](any-rag.md) | Logged outputs in a portable evaluation format |
+| “I already have my own RAG.” | [4. Evaluate your own RAG](any-rag.md) | Your RAG scored with one call, two setups compared, or its logs scored |
 | “I want to run this on real models.” | [5. Evaluate a live rag-titan pipeline](live-pipeline.md) | Actual Ollama outputs, saved data and a stage report |
 | “What should my test questions look like?” | [6. Build a golden question set](golden-set.md) | Reviewed questions, reference answers and evidence labels |
+| “Which kind of question fails, and where?” | [7. Find where it fails](weakness-map.md) | Error ranges, a failure code per question, the funnel and the weakest areas |
 
 Follow recipes **1 → 2 → 3** first. Recipes 4 and 5 are alternative ways to collect
-your own data. Recipe 6 helps you make that data useful.
+your own data. Recipe 6 helps you make that data useful, and recipe 7 shows what to read in the result.
 
 ## Download everything
 

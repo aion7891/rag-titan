@@ -45,14 +45,8 @@ def build_dataset(chunks, runs, golden, documents, require_validated=True):
     """
     documents = as_documents(documents=documents)
     placed = place_chunks(chunks, documents)
-    golden = _check_reviewed(load_golden(golden), require_validated)
-    by_id = {record["id"]: record for record in golden}
-    by_question = {record["question"].strip(): record for record in golden}
-
-    if not isinstance(runs, list) or not runs:
-        raise ValueError("runs must be a non-empty list of dicts")
-    queries = [_query(run, number, by_id, by_question, placed, documents)
-               for number, run in enumerate(runs, start=1)]
+    golden = check_reviewed(load_golden(golden), require_validated)
+    queries = join_runs(runs, golden, placed, documents)
     # every quote once, so chunking can check that no boundary cuts the evidence
     quotes = list(dict.fromkeys(quote for query in queries
                                 for quote in query.get("expected_evidence") or []))
@@ -60,6 +54,24 @@ def build_dataset(chunks, runs, golden, documents, require_validated=True):
     if quotes:
         data["expected_evidence"] = quotes
     return data
+
+
+def join_runs(runs, golden, placed, documents):
+    """
+    Join every run with its golden question: outputs from the run, labels from golden.
+
+    Args:
+        runs: one dict per answered question (see RUN_KEYS).
+        golden: the loaded golden questions (a list of dicts).
+        placed: chunks with "doc_id", "start" and "end" (see place_chunks()).
+        documents: {doc_id: text}; when empty, gold chunk ids are not derived from quotes.
+    """
+    if not isinstance(runs, list) or not runs:
+        raise ValueError("runs must be a non-empty list of dicts")
+    by_id = {record["id"]: record for record in golden}
+    by_question = {record["question"].strip(): record for record in golden}
+    return [_query(run, number, by_id, by_question, placed, documents)
+            for number, run in enumerate(runs, start=1)]
 
 
 def place_chunks(chunks, documents):
@@ -101,7 +113,7 @@ def _doc_of(chunk, documents):
                      f"{len(holding)} documents")
 
 
-def _check_reviewed(golden, require_validated):
+def check_reviewed(golden, require_validated):
     """Refuse unreviewed golden questions: a score is only as good as its labels."""
     waiting = [record["id"] for record in golden if record.get("validated") is not True]
     if require_validated and waiting:
@@ -134,6 +146,8 @@ def _query(run, number, by_id, by_question, placed, documents):
 def _add_gold_ids(query, placed, documents):
     """Gold chunk ids = the chunks that hold (part of) an evidence quote."""
     if "expected_chunk_ids" in query or "relevance" in query or not query.get("expected_evidence"):
+        return
+    if not documents:      # quotes cannot be placed without the documents
         return
     spans = evidence_spans(query["expected_evidence"], documents)
     query["expected_chunk_ids"] = [chunk["id"] for chunk in placed if any(

@@ -7,6 +7,7 @@ Write a report as Markdown: scorecard first, then the numbers behind it.
 
 from datetime import datetime, timezone
 
+from rag_titan.evaluation.reports.analysis_markdown import analysis_lines
 from rag_titan.evaluation.reports.failures import failed_queries
 from rag_titan.evaluation.scoring.policy import STAGE_NAMES, STAGE_WEIGHTS
 from rag_titan.evaluation.stages.text import is_number
@@ -36,11 +37,14 @@ def to_markdown(report, title="RAG Pipeline Evaluation", generated=None):
     if report.get("scorecard"):
         lines += _scorecard_lines(report["scorecard"])
     if "regressions" in report:
-        lines += _regression_lines(report["regressions"])
+        lines += _regression_lines(report["regressions"], report.get("within_noise"))
+    if report.get("analysis"):
+        lines += analysis_lines(report["analysis"])
     for stage in STAGE_WEIGHTS:
         if isinstance(report.get(stage), dict):
             lines += _stage_lines(stage, report[stage])
-    lines += _failure_lines(failed_queries(report))
+    if not report.get("analysis"):          # the analysis lists failures by cause instead
+        lines += _failure_lines(failed_queries(report))
     lines += _hint_lines(report.get("root_causes") or {})
     return "\n".join(lines) + "\n"
 
@@ -83,17 +87,33 @@ def _stage_lines(stage, result):
     return lines + [""]
 
 
-def _regression_lines(regressions):
-    """Metrics that got worse than the baseline report."""
+def _regression_lines(regressions, within_noise=None):
+    """Metrics that got worse than the baseline report (and what moved within the noise)."""
     lines = ["## Regressions against the baseline", ""]
     if not regressions:
-        return lines + ["No metric got worse than the baseline.", ""]
+        lines += ["No metric got worse than the baseline.", ""]
+    else:
+        checked = any("basis" in item for item in regressions)
+        lines += ["| Metric | Baseline | Current | Change |" + (" Check |" if checked else ""),
+                  "|---|---:|---:|---:|" + ("---|" if checked else "")]
+        for item in regressions:
+            row = (f"| {item['metric']} | {item['baseline']:.4f} | {item['current']:.4f} | "
+                   f"{item['delta']:+.4f} |")
+            lines.append(row + (f" {_check(item)} |" if checked else ""))
+        lines.append("")
+    if within_noise:
+        names = ", ".join(item["metric"] for item in within_noise)
+        lines += [f"Moved by more than the tolerance, but within the noise of these questions "
+                  f"(not counted): {names}.", ""]
+    return lines
 
-    lines += ["| Metric | Baseline | Current | Change |", "|---|---:|---:|---:|"]
-    for item in regressions:
-        lines.append(f"| {item['metric']} | {item['baseline']:.4f} | {item['current']:.4f} | "
-                     f"{item['delta']:+.4f} |")
-    return lines + [""]
+
+def _check(item):
+    """How a regression was confirmed: beyond noise on the same questions, or by tolerance."""
+    if item.get("basis") == "paired":
+        low, high = item["interval"]
+        return f"beyond noise (change {low:+.3f} to {high:+.3f})"
+    return "by tolerance (fewer than 20 shared questions)"
 
 
 def _failure_lines(failures):

@@ -7,9 +7,12 @@
 - [x] Simple RAG (`"simple"`), available since 0.1.0
 - [x] Adaptive RAG (`"adaptive"`), available since 0.1.0
 - [x] Parent-Child RAG (`"parent_child"`): search small chunks, answer with their sections, available since 0.12.0
-- [ ] Corrective RAG (CRAG): grade chunks, fall back to web search
 - [x] HyDE RAG (`"hyde"`): search with a made-up answer and the question, available since 0.13.0
 - [x] RAG-Fusion (`"rag_fusion"`): search several rewordings, fuse with RRF, available since 0.13.0
+- [x] Corrective RAG (`"corrective"`): grade every chunk, search again when the evidence is weak, keep the key sentences, available since 0.14.0
+- [x] Iterative RAG (`"iterative"`): search, think about what is missing, search again, available since 0.14.0
+- [x] Adaptive RAG's retries on the shared loop limit, with `result["loop"]`, available since 0.15.0
+- [ ] Corrective RAG with a built-in web search fallback (today: plug in any retriever as `fallback_retriever`)
 - [ ] Self-RAG: the model critiques its own answer
 - [ ] Graph RAG: use a knowledge graph
 - [ ] Agentic RAG: an agent decides when and what to search
@@ -17,19 +20,24 @@
 ## Building blocks
 
 - [x] LLMs: Anthropic Claude (`LLM_PROVIDER=claude`), available since 0.9.0
-- [ ] LLMs: OpenAI, Gemini, OpenRouter, Hugging Face
-- [ ] Embedders: OpenAI, sentence-transformers
+- [x] LLMs and embeddings: OpenAI, Gemini, OpenRouter, Hugging Face (chat), LM Studio, vLLM and any OpenAI-compatible server, one built-in client, available since 0.15.2
+- [ ] Embedders: sentence-transformers (local, no server)
 - [x] Saved vector stores: SQLite (built in), Chroma, Qdrant; `rag-titan index`, add/replace files, embedder check, available since 0.10.0
 - [ ] Vector stores: FAISS, LanceDB, pgvector, Pinecone, then Weaviate, Milvus, Elasticsearch, Redis, MongoDB
 - [x] Retrievers: BM25 and hybrid (RRF) next to dense, `RETRIEVER` setting, `evaluate --retriever`, available since 0.11.0
+- [x] Weighted RRF and keep-each-search's-#1 for hybrid, HyDE and RAG-Fusion (`HYBRID_DENSE_WEIGHT`, `HYBRID_BM25_WEIGHT`, `QUESTION_WEIGHT`, `RRF_KEEP_TOP`), available since 0.15.0
 - [x] Rerankers: MMR (`RERANKER=mmr`), available since 0.11.0
 - [x] Rerankers: cross-encoder (`RERANKER=cross_encoder`, `[rerank]` extra) and LLM reranker (`RERANKER=llm`), available since 0.12.0
 - [x] Tuning settings for every RAG type (`TOP_K`, `TOP_N`, `ADAPTIVE_MAX_ATTEMPTS`, `PARENT_SIZE`, `PARENT_BUDGET`) and a playground page per RAG type with knobs, available since 0.12.0
 - [x] Loaders: TXT and Markdown (`TextLoader`), available since 0.3.0
 - [ ] Loaders: HTML, CSV
+- [x] Evaluate any RAG with one call (`evaluate_any`, `FunctionRag`, `RagAdapter`), from logs (`rag-titan evaluate --runs`), and compare two setups beyond noise (`rag-titan compare`), available since 0.16.1
+- [x] Evaluation analysis: error ranges, a failure code for every failed question, the funnel, slices by question type and topic, the weakness map, regressions beyond noise, `rag-titan evaluate --golden` (also closes stage evaluation from CLI runs, confidence intervals and the scorecard breakdown by task type), available since 0.16.0
+- [x] Open Knowledge Format bundles: read and validate (v0.3, v0.2 readable), `rag-titan okf validate` / `info`, index with trust tiers and current-only filtering (`OKF_INCLUDE`, `OKF_MIN_TRUST`), available since 0.15.3
 - [x] Chunkers: character, token, recursive (`"character"`, `"token"`, `"recursive"`), available since 0.2.0
 - [x] Chunkers: sentence, paragraph, heading, page (`"sentence"`, `"paragraph"`, `"heading"`, `"page"`), available since 0.3.0
-- [ ] Chunkers: element-aware (lists, tables, code), semantic
+- [x] Chunkers: element-aware Markdown (`"markdown"`: whole lists, tables, code) and TextTiling (`"texttiling"`: topic changes, no model), available since 0.15.1
+- [ ] Chunkers: semantic (embedding similarity), LLM boundaries
 - [x] Chunk offsets, page numbers and section paths, with page citations in answers, available since 0.4.0
 - [x] Remove duplicate overlapping chunks from search results (`DEDUPE_OVERLAP`), available since 0.5.0
 - [x] Evaluation helpers: retrieval and end-to-end (`rag-titan evaluate`), available since 0.6.0
@@ -44,8 +52,6 @@
 ## Later ideas
 
 - [ ] LLM-based answer and citation grading
-- [ ] Stage evaluation directly from CLI runs (`rag-titan evaluate --files ... --questions golden.json --stages`)
 - [ ] LLM-drafted golden questions, validated by a human
 - [ ] S3 / cloud loaders
-- [ ] Confidence intervals and repeated evaluation runs
-- [ ] Scorecard breakdown by task type
+- [ ] Repeated evaluation runs (average several runs of a pipeline that is not deterministic)

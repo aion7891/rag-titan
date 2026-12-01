@@ -4,6 +4,7 @@
 
 <p align="center">
   <a href="https://pypi.org/project/rag-titan/"><img src="https://img.shields.io/pypi/v/rag-titan?label=pypi" alt="PyPI version"></a>
+  <a href="https://pepy.tech/projects/rag-titan"><img src="https://static.pepy.tech/personalized-badge/rag-titan?period=total&units=INTERNATIONAL_SYSTEM&left_color=BLACK&right_color=GREEN&left_text=downloads" alt="PyPI Downloads"></a>
   <a href="https://pypi.org/project/rag-titan/"><img src="https://img.shields.io/pypi/pyversions/rag-titan" alt="Python versions"></a>
   <a href="https://github.com/aion7891/rag-titan/actions/workflows/tests.yml"><img src="https://github.com/aion7891/rag-titan/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
   <a href="https://aion7891.github.io/rag-titan/"><img src="https://img.shields.io/badge/docs-GitHub%20Pages-blue.svg" alt="Documentation"></a>
@@ -25,11 +26,12 @@
 ## Why rag-titan?
 
 - **Many RAG types, one API.** Two today (`simple`, `adaptive`), with more on the way. Switch with one word: `rag_type="adaptive"`.
-- **Runs 100% locally** with [Ollama](https://ollama.com), so your documents never leave your machine. Or let **Claude** write the answers: `LLM_PROVIDER=claude` and your `ANTHROPIC_API_KEY`, nothing extra to install. [Setup →](https://aion7891.github.io/rag-titan/configuration/#claude-anthropic)
+- **Runs 100% locally** with [Ollama](https://ollama.com), so your documents never leave your machine. Or let **Claude**, **OpenAI**, **Gemini**, **OpenRouter** or **Hugging Face** write the answers (`LLM_PROVIDER=claude`, `openai`, `gemini`, ... and your key), or a local LM Studio or vLLM server: nothing extra to install. [Setup →](https://aion7891.github.io/rag-titan/configuration/#openai-gemini-openrouter-hugging-face-and-local-servers)
 - **Grounded answers.** The model answers only from your files and cites the chunks it used.
-- **Search by meaning, by exact words, or both.** `RETRIEVER=hybrid` fuses vector and BM25 keyword search (RRF), so error codes and ids are found as well as questions in other words. On the [help desk example](https://aion7891.github.io/rag-titan/retrieval/) the right file came first for 6 of 6 questions with hybrid, 5 with vectors alone and 3 with keywords alone.
+- **Search by meaning, by exact words, or both.** `RETRIEVER=hybrid` fuses vector and BM25 keyword search (RRF), so error codes and ids are found as well as questions in other words. On the [help desk example](https://aion7891.github.io/rag-titan/retrieval/) the right file came first for 6 of 6 questions with hybrid, 5 with vectors alone and 3 with keywords alone. `HYBRID_DENSE_WEIGHT`, `HYBRID_BM25_WEIGHT` and `RRF_KEEP_TOP` tune the fusion.
 - **Index once, ask later.** Save the index in one SQLite file (nothing to install), Chroma or Qdrant: `rag-titan index --files handbook.pdf --vector-store sqlite`, then ask as often as you like. Adding a file replaces its old chunks, and a mixed-up embedding model is caught. [Vector stores →](https://aion7891.github.io/rag-titan/vector-stores/)
-- **Chunking your way.** Eight chunkers: by words, characters or model tokens (tiktoken or your own tokenizer), recursive separators, and structure-aware chunkers that keep sentences, paragraphs, heading sections or pages whole. [Try them live in the chunk playground →](https://aion7891.github.io/rag-titan/playground/)
+- **Chunking your way.** Ten chunkers: by words, characters or model tokens (tiktoken or your own tokenizer), recursive separators, structure-aware chunkers that keep sentences, paragraphs, heading sections, pages or whole Markdown tables, lists and code together, and TextTiling, which cuts text without headings where the topic changes. [Try them live in the chunk playground →](https://aion7891.github.io/rag-titan/playground/)
+- **Open Knowledge Format (OKF) bundles.** Check a bundle with `rag-titan okf validate`, and index it so answers come from current knowledge and show each passage's trust tier (human-reviewed, machine-confirmed, unverified). [OKF bundles →](https://aion7891.github.io/rag-titan/okf/)
 - **Watch every step, in your browser.** The [RAG playground →](https://aion7891.github.io/rag-titan/rag-playground/) runs the real package (Pyodide) side by side for any chunker and RAG type, and lights up each step on a live flow diagram: click a step to see the chunks it found. Recorded answers work instantly; a live mode with your own Ollama is work in progress.
 - **PDF, Word, Markdown and text files**, with paragraphs, headings and pages kept for the chunkers.
 - **Measure, don't guess.** Compare any chunker with any RAG type on your own questions in one command (`rag-titan evaluate`): recall, MRR, nDCG, answered rate and p95 time, plus every step of a run with `--trace`. [Evaluating RAG →](https://aion7891.github.io/rag-titan/evaluation/)
@@ -53,6 +55,7 @@ extra; `[all]` installs every one of them:
 | `pip install "rag-titan[chroma]"` | `VECTOR_STORE=chroma` |
 | `pip install "rag-titan[qdrant]"` | `VECTOR_STORE=qdrant` |
 | `pip install "rag-titan[rerank]"` | `RERANKER=cross_encoder` (sentence-transformers, PyTorch) |
+| `pip install "rag-titan[okf]"` | reading Open Knowledge Format bundles (PyYAML) |
 | `pip install "rag-titan[all]"` | all of the above |
 
 `rerank` (and so `all`) brings PyTorch, a large download on Linux. For a smaller one,
@@ -132,7 +135,7 @@ system, uses no LLM judge and needs no extra dependencies:
   <a href="https://aion7891.github.io/rag-titan/cookbook/"><img src="https://cdn.jsdelivr.net/gh/aion7891/rag-titan@main/docs/assets/images/eval-flow.svg" alt="Evaluate any RAG: your logs and golden labels go into rag-titan evaluate, which scores every stage and names the first failing stage" width="100%"></a>
 </p>
 
-**Already have a RAG and only want to evaluate it?** Follow the 6 steps in the
+**Already have a RAG and only want to evaluate it?** Follow the steps in the
 **[Evaluation cookbook →](https://aion7891.github.io/rag-titan/cookbook/#choose-your-path)**
 
 ```python
@@ -167,6 +170,42 @@ rag-titan evaluate --input data.json --baseline last_report.json --fail-on-regre
   <a href="https://aion7891.github.io/rag-titan/stage-evaluation/"><img src="https://cdn.jsdelivr.net/gh/aion7891/rag-titan@main/docs/assets/images/evaluation-architecture.svg" alt="Evaluation architecture: your data, RAGEvaluator with one evaluator per stage, the scorecard and the reports" width="100%"></a>
 </p>
 
+**Which questions fail, and why?** Add `--golden` and the report says how sure each number is,
+gives every failed question a cause (`RETRIEVAL_MISS`, `RERANK_DROP`, `HALLUCINATION`, ...), shows
+where answers are lost stage by stage, and flags the kind of question that fails most:
+
+```bash
+rag-titan evaluate --input data.json --golden golden.json     # or --files docs/*.md --golden ...
+```
+
+```text
+Task success 0.80 [0.74 to 0.84]  (177 of 222)
+
+Where answers are lost (210 answerable questions)
+  chunking 1.00 -> retrieval 0.79 -> reranking 1.00 -> context 1.00 -> generation 1.00
+
+Weakest areas
+  1. topic=Paris office: 30 of 40 fail as RETRIEVAL_MISS (...)
+```
+
+Real output of a recipe with a planted fault: **[Find where it fails →](https://aion7891.github.io/rag-titan/cookbook/weakness-map/)**
+
+**Your own RAG, in one call.** Give a function that answers a question and returns what it
+found (text is enough, no chunk ids), or its logs:
+
+```python
+from rag_titan.evaluation import evaluate_any
+
+report = evaluate_any(my_rag, "golden.json", files=["docs/"])   # LangChain, LlamaIndex, HTTP, ...
+```
+
+```bash
+rag-titan evaluate --runs logs.jsonl --golden golden.json --files docs/   # or score its logs
+rag-titan compare top1.json top3.json --names top-1 top-3               # better, or noise?
+```
+
+See **[Evaluate your own RAG →](https://aion7891.github.io/rag-titan/cookbook/any-rag/)**.
+
 Using rag-titan itself? `rag.evaluate_stages(files, "golden.json")` collects the data for you.
 Your own RAG? `rag-titan golden` drafts your golden questions and `build_dataset()` turns your
 logs into the data file, see **[Evaluate your own RAG →](https://aion7891.github.io/rag-titan/cookbook/any-rag/)**.
@@ -175,7 +214,7 @@ and the guide is **[Evaluating every stage →](https://aion7891.github.io/rag-t
 
 ## Supported RAG types
 
-**rag-titan supports 5 RAG types.** Pick one with `rag_type`. Every type has `answer()`, and
+**rag-titan supports 7 RAG types.** Pick one with `rag_type`. Every type has `answer()`, and
 `run()` that also returns every step it took ([see the steps](https://aion7891.github.io/rag-titan/rag-types/#seeing-every-step-run)):
 
 | Status | RAG type | How it works | Best for | LLM calls |
@@ -185,15 +224,17 @@ and the guide is **[Evaluating every stage →](https://aion7891.github.io/rag-t
 | ✅ Available | [**Parent-Child RAG**](https://aion7891.github.io/rag-titan/rag-types/#parent-child-rag-parent_child)<br>`rag_type="parent_child"` | Retrieve small chunks → Rerank → Expand to their sections → Generate | Answers that span a section | 1 |
 | ✅ Available | [**HyDE RAG**](https://aion7891.github.io/rag-titan/rag-types/#hyde-rag-hyde)<br>`rag_type="hyde"` | Write a made-up answer → Search with it and the question → Fuse → Generate | Questions worded unlike the documents | 2 |
 | ✅ Available | [**RAG-Fusion**](https://aion7891.github.io/rag-titan/rag-types/#rag-fusion-rag_fusion)<br>`rag_type="rag_fusion"` | Write rewordings → Search each and the question → Fuse → Generate | Questions worded unlike the documents | 2 |
+| ✅ Available | [**Corrective RAG**](https://aion7891.github.io/rag-titan/rag-types/#corrective-rag-corrective)<br>`rag_type="corrective"` | Retrieve → Grade each chunk → Keep, or rewrite & search again → Keep key sentences → Generate | Weak or off-topic search results | 3–5 |
+| ✅ Available | [**Iterative RAG**](https://aion7891.github.io/rag-titan/rag-types/#iterative-rag-iterative)<br>`rag_type="iterative"` | Retrieve → Think: what is missing? → Search again → … → Generate | Questions that need two hops | 2–4 |
 
 ```python
 from rag_titan import RAG_TYPES
-print(RAG_TYPES)        # ['simple', 'adaptive', 'parent_child', 'hyde', 'rag_fusion']
+print(RAG_TYPES)        # ['simple', 'adaptive', 'parent_child', 'hyde', 'rag_fusion', 'corrective', 'iterative']
 ```
 
 Every type can be tuned (`TOP_K`, `TOP_N`, retriever, reranker, ...) and has its own [playground page](https://aion7891.github.io/rag-titan/rag-playground/) with knobs.
 
-**Coming next** (not available yet): Corrective RAG · Self-RAG · Graph RAG · Agentic RAG. → [Roadmap](https://aion7891.github.io/rag-titan/roadmap/)
+**Coming next** (not available yet): Self-RAG · Graph RAG · Agentic RAG. → [Roadmap](https://aion7891.github.io/rag-titan/roadmap/)
 
 > Also included: a tool-calling [agent](https://aion7891.github.io/rag-titan/agents/) loop. It's a separate feature, not a `rag_type`.
 
@@ -215,6 +256,14 @@ Every type can be tuned (`TOP_K`, `TOP_N`, retriever, reranker, ...) and has its
 
 <p align="center">
   <a href="https://aion7891.github.io/rag-titan/rag-types/#rag-fusion-rag_fusion"><img src="https://cdn.jsdelivr.net/gh/aion7891/rag-titan@main/docs/assets/images/rag-fusion-rag.svg" alt="RAG-Fusion: several rewordings, one fused list" width="100%"></a>
+</p>
+
+<p align="center">
+  <a href="https://aion7891.github.io/rag-titan/rag-types/#corrective-rag-corrective"><img src="https://cdn.jsdelivr.net/gh/aion7891/rag-titan@main/docs/assets/images/corrective-rag.svg" alt="Corrective RAG: grade every chunk, search again when the evidence is weak" width="100%"></a>
+</p>
+
+<p align="center">
+  <a href="https://aion7891.github.io/rag-titan/rag-types/#iterative-rag-iterative"><img src="https://cdn.jsdelivr.net/gh/aion7891/rag-titan@main/docs/assets/images/iterative-rag.svg" alt="Iterative RAG: search, think about what is missing, search again" width="100%"></a>
 </p>
 
 ## Prebuilt RAG Implementations
@@ -252,7 +301,7 @@ Click any picture to open its page.
     </td>
     <td width="50%" valign="top">
       <a href="https://aion7891.github.io/rag-titan/chunking/"><img src="https://cdn.jsdelivr.net/gh/aion7891/rag-titan@main/docs/assets/images/fixed-chunkers.svg" alt="One sentence chunked by characters, words and tokens"></a>
-      <p><b><a href="https://aion7891.github.io/rag-titan/chunking/">Chunking methods</a></b><br>All 8 chunkers explained, with formulas and animated diagrams.</p>
+      <p><b><a href="https://aion7891.github.io/rag-titan/chunking/">Chunking methods</a></b><br>All 10 chunkers explained, with formulas and diagrams.</p>
     </td>
   </tr>
   <tr>

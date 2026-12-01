@@ -8,12 +8,20 @@ questions, or score the logged data of any RAG system.
     rag-titan evaluate --files *.md --questions questions.json \\
         --retriever dense bm25 hybrid --retrieval-only          # fast, no LLM
     rag-titan evaluate --input data.json --output report.json --baseline last_report.json
+    rag-titan evaluate --files *.md --golden golden.json    # every stage, with the analysis
+    rag-titan evaluate --runs logs.jsonl --golden golden.json --files docs/   # any RAG's logs
 """
 
 import itertools
 from pathlib import Path
 
 from rag_titan.app import RAGTitan
+from rag_titan.cli_evaluate_golden import (
+    add_golden_option,
+    check_golden_options,
+    run_evaluate_golden,
+)
+from rag_titan.cli_evaluate_runs import add_runs_options, run_evaluate_runs
 from rag_titan.cli_options import add_tuning_options, tuning_settings
 from rag_titan.evaluation import (
     compare_setups,
@@ -48,6 +56,8 @@ def add_evaluate_command(commands):
                                "--rag-type and --reranker are ignored")
     add_tuning_options(evaluate)       # --top-k, --top-n, ... for every setup
     add_data_options(evaluate)
+    add_golden_option(evaluate)
+    add_runs_options(evaluate)
 
 
 def add_data_options(evaluate):
@@ -98,8 +108,16 @@ def build_setups(args):
 
 def run_evaluate(args):
     """Print the report for `rag-titan evaluate`, then the questions that went wrong."""
+    if args.runs:
+        run_evaluate_runs(args)
+        return
+    if args.golden:
+        check_golden_options(args)
     if args.input:
         run_evaluate_data(args)
+        return
+    if args.golden:
+        run_evaluate_golden(args, build_setups(args))
         return
     if not args.files or not args.questions:
         raise SystemExit("rag-titan evaluate: give --input data.json, "
@@ -135,9 +153,12 @@ def run_evaluate_data(args):
     if args.fail_on_regression and not args.baseline:
         raise SystemExit("rag-titan evaluate: --fail-on-regression needs --baseline")
 
-    report = evaluate_file(args.input, args.output, k=args.k, baseline=args.baseline)
+    report = evaluate_file(args.input, args.output, k=args.k, baseline=args.baseline,
+                           golden=args.golden)
     print(f"Reports saved: {args.output} and {Path(args.output).with_suffix('.md')}")
     print(summary_text(report))
+    if report.get("analysis"):
+        print("\n" + report["analysis"]["summary"])
 
     if args.fail_on_regression and report["regressions"]:
         raise SystemExit(1)

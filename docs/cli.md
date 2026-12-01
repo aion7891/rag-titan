@@ -43,7 +43,7 @@ rag-titan ask --question "What do I have to do before my last day?" --vector-sto
     --rag-type parent_child --top-k 8 --top-n 2 --parent-budget 2000 --reranker llm --trace
 ```
 
-`--rag-type` is `simple` (default), `adaptive`, `parent_child`, `hyde` or `rag_fusion`. Parent-Child RAG
+`--rag-type` is `simple` (default), `adaptive`, `parent_child`, `hyde`, `rag_fusion`, `corrective` or `iterative`. Parent-Child RAG
 needs an index with parent sections, so index with `--rag-type parent_child` too.
 The tuning options win over `.env` for one command; leave them out and each RAG
 type uses its own defaults (see [Tuning a RAG type](configuration.md#tuning-a-rag-type)).
@@ -91,6 +91,50 @@ it lists the metrics that got worse, and `--fail-on-regression` then exits
 with code 1, for scheduled runs. No model is needed. See
 [Evaluating every stage](stage-evaluation.md).
 
+## Evaluate with the analysis
+
+```bash
+rag-titan evaluate --files docs/*.md --golden golden.json
+rag-titan evaluate --input data.json --golden golden.json --baseline last_report.json
+```
+
+With `--files`, rag-titan indexes your documents, asks every golden question, scores every
+stage (embeddings included) and writes `rag_report.json` and `rag_report.md`. With `--input`,
+it scores your logged data, and `--golden` supplies the question types and topics. Either way
+the report gets the **analysis**: an error range for every number, a failure code for every
+failed question, the funnel, slices and the weakest areas. See
+[Find where it fails](cookbook/weakness-map.md) and the [analysis reference](analysis-reference.md).
+
+Several `--rag-type`, `--chunker`, `--retriever` or `--reranker` values give one report each
+(the setup name is added to the file name) and a comparison table. `--baseline` compares one
+setup with an earlier report and lists the metrics that got worse beyond the noise of the shared
+questions; `--fail-on-regression` then exits with code 1. `--golden` cannot be combined with
+`--questions` or `--retrieval-only`.
+
+### Any RAG's logs
+
+```bash
+rag-titan evaluate --runs logs.jsonl --golden golden.json --files docs/ \
+    --rename query=question response=answer docs=retrieved
+```
+
+Scores a log of **any** RAG system: one JSON object per line, with the question's `id` or
+`question` text and what the system produced (`answer`, `retrieved`, `context`, ...).
+`--rename` maps your own field names. `--files` are the source documents: they are read to
+place the returned text, not indexed. `--baseline` and `--fail-on-regression` work as above.
+See [Evaluate your own RAG](cookbook/any-rag.md#5-only-have-logs).
+
+## Compare two reports
+
+```bash
+rag-titan compare dense.json hybrid.json --names dense hybrid --output comparison.json
+```
+
+Compares two saved reports of the same golden questions, metric by metric, **question by
+question**. The verdict names the better setup only when the difference is beyond noise;
+task success also gets McNemar's test. See
+[Compare two setups](cookbook/any-rag.md#6-compare-two-setups).
+
 ## Write golden questions
 
 ```bash
@@ -103,27 +147,48 @@ your files. Every record starts with `"validated": false`: you review it, write 
 expected answer, then mark it validated. It never overwrites an existing file unless
 you add `--force`. See [Build a golden set](cookbook/golden-set.md).
 
+## Check an OKF bundle
+
+```bash
+rag-titan okf validate examples/okf_bundle            # errors and warnings; exit 1 on errors
+rag-titan okf validate bundle.zip --strict --json     # warnings fail too; JSON for CI
+rag-titan okf info examples/okf_bundle                # concepts by type, trust tier, status
+```
+
+Needs `pip install "rag-titan[okf]"`. A folder or `.zip` given to `--files` is
+indexed as a bundle. See [OKF knowledge bundles](okf.md).
+
 ## Options
 
 | Option        | Used by     | Meaning                                   |
 |---------------|-------------|-------------------------------------------|
 | `--files`     | ask, chat, evaluate | PDF, DOCX, MD or TXT files (required, except with `--input`) |
-| `--rag-type`  | ask, chat, index, evaluate | `simple` (default), `adaptive`, `parent_child`, `hyde` or `rag_fusion`; evaluate takes several |
+| `--rag-type`  | ask, chat, index, evaluate | `simple` (default), `adaptive`, `parent_child`, `hyde`, `rag_fusion`, `corrective` or `iterative`; evaluate takes several |
 | `--retriever` | ask, chat, evaluate | `dense`, `bm25` or `hybrid`; evaluate takes several |
 | `--reranker`  | ask, chat, evaluate | `keyword`, `none`, `mmr`, `llm` or `cross_encoder`; evaluate takes several |
 | `--top-k`, `--top-n` | ask, chat, evaluate | chunks searched and kept (default: each RAG type's own; `--top-k` 5 with `--retrieval-only`) |
 | `--max-attempts` | ask, chat, evaluate | adaptive: searches before giving up (default 2) |
 | `--parent-size` | ask, chat, index, evaluate | parent_child: largest parent section in characters, when indexing (default 1500) |
+| `--texttiling-window` | ask, chat, index, evaluate | texttiling chunker: sentences compared on each side of a possible cut, when indexing (default 3) |
+| `--okf-include` | ask, chat, index, evaluate | OKF bundles: `current` (default) or `all` concepts, when indexing |
+| `--okf-min-trust` | ask, chat, index, evaluate | OKF bundles: lowest trust tier to index (default `unverified`) |
 | `--parent-budget` | ask, chat, evaluate | parent_child: most characters of sections given to the model (default 3000) |
 | `--hyde-with-question`, `--no-hyde-with-question` | ask, chat, evaluate | hyde: also search with the question (default on) |
 | `--fusion-queries` | ask, chat, evaluate | rag_fusion: rewordings of the question to search with (default 3) |
+| `--crag-upper`, `--crag-lower` | ask, chat, evaluate | corrective: grades (0-10) that make the evidence correct / incorrect (default 7 and 3) |
+| `--crag-refine`, `--no-crag-refine` | ask, chat, evaluate | corrective: give the model only the useful sentences (default on) |
+| `--crag-max-retries` | ask, chat, evaluate | corrective: times to search again, `0` grades only (default 1) |
+| `--iterative-max-steps` | ask, chat, evaluate | iterative: think-then-search rounds after the first search, `0` searches once (default 3) |
+| `--hybrid-dense-weight`, `--hybrid-bm25-weight` | ask, chat, evaluate | hybrid: how much each search's ranking counts when fused, above 0 (default 1.0) |
+| `--question-weight` | ask, chat, evaluate | hyde, rag_fusion: how much the question's own search counts against the made-up queries' (default 1.0) |
+| `--rrf-keep-top`, `--no-rrf-keep-top` | ask, chat, evaluate | keep every search's #1 chunk when lists are fused (default off) |
 | `--vector-store`, `--store-path` | ask, chat, index | a [saved index](vector-stores.md) |
 | `--add`       | index       | add to the saved index instead of starting over |
 | `--log-level` | ask, chat, evaluate | `DEBUG`, `INFO` or `WARNING` (default) |
 | `--question`  | ask         | the question to answer (required)         |
 | `--trace`     | ask         | also print every step taken               |
 | `--questions` | evaluate    | questions JSON file (required with `--files`) |
-| `--chunker`   | evaluate    | one or more chunkers to compare           |
+| `--chunker`   | evaluate    | one or more chunkers to compare, e.g. `paragraph markdown texttiling` |
 | `--chunk-size`, `--chunk-overlap` | evaluate | used by every setup  |
 | `--retrieval-only` | evaluate | score search only, no LLM             |
 | `--input`     | evaluate    | JSON data file to score, instead of `--files` and `--questions` |

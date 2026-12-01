@@ -10,9 +10,13 @@
 
 ::: rag_titan.vector_stores
 
+::: rag_titan.okf
+
 ::: rag_titan.retrieval
 
 ::: rag_titan.retrieval.fusion
+
+::: rag_titan.retrieval.fusion_options
 
 ::: rag_titan.retrieval.rerankers
 
@@ -23,6 +27,10 @@
 ::: rag_titan.evaluation.scoring
 
 ::: rag_titan.evaluation.reports
+
+::: rag_titan.evaluation.analysis
+
+::: rag_titan.evaluation.adapters
 
 ::: rag_titan.generation
 

@@ -13,6 +13,9 @@ Example:
 
 import os
 
+# the providers and their default models (provider_name stays importable from here)
+from rag_titan.providers import fill_models, provider_name  # noqa: F401
+
 try:
     from dotenv import load_dotenv
 except ImportError:
@@ -20,23 +23,9 @@ except ImportError:
     # from environment variables and overrides
     load_dotenv = None
 
-# chat and agent models used when LLM_MODEL / AGENT_MODEL are not set,
-# so switching LLM_PROVIDER alone is enough
-DEFAULT_MODELS = {
-    "ollama": {"llm_model": "gemma3:4b", "agent_model": "qwen3:4b"},
-    "anthropic": {"llm_model": "claude-haiku-5-5", "agent_model": "claude-haiku-5-5"},
-}
-PROVIDER_ALIASES = {"claude": "anthropic"}
-
 # where a saved index lives when VECTOR_STORE_PATH is not set: a file or a folder
 DEFAULT_STORE_PATHS = {"sqlite": "rag_titan.db", "chroma": "rag_titan_chroma",
                        "qdrant": "rag_titan_qdrant"}
-
-
-def provider_name(name):
-    """Turn "Claude", " anthropic " and the like into the provider's real name."""
-    name = str(name).strip().lower()
-    return PROVIDER_ALIASES.get(name, name)
 
 
 def _get_int(name, default):
@@ -59,6 +48,15 @@ def _get_bool(name, default):
     """Read a yes/no value from the environment, or use the default."""
     value = os.getenv(name, str(default)).strip().lower()
     return value in ("1", "true", "yes", "on")
+
+
+def _get_float(name, default):
+    """Read a number like 1.5 from the environment, or use the default."""
+    value = os.getenv(name, str(default))
+    try:
+        return float(value)
+    except ValueError:
+        raise ValueError(f"Setting {name} must be a number like 1.5, got '{value}'")
 
 
 def _get_overlap(name, default):
@@ -94,6 +92,7 @@ def get_settings(overrides=None):
         # LLM used by RAG
         "llm_provider": os.getenv("LLM_PROVIDER", "ollama"),
         "llm_model": os.getenv("LLM_MODEL"),          # None: the provider's default
+        "llm_base_url": os.getenv("LLM_BASE_URL"),    # OpenAI-compatible servers (no keys here)
         "ollama_host": os.getenv("OLLAMA_HOST", "http://localhost:11434"),
 
         # LLM used by agents (needs tool-calling support)
@@ -103,7 +102,8 @@ def get_settings(overrides=None):
 
         # Embeddings
         "embed_provider": os.getenv("EMBED_PROVIDER", "ollama"),
-        "embed_model": os.getenv("EMBED_MODEL", "nomic-embed-text"),
+        "embed_model": os.getenv("EMBED_MODEL"),      # None: the provider's default
+        "embed_base_url": os.getenv("EMBED_BASE_URL"),
 
         # Chunking
         **_chunk_settings(),
@@ -133,8 +133,11 @@ def _chunk_settings():
         "chunk_size": _get_int("CHUNK_SIZE", 150),
         "chunk_overlap": _get_int("CHUNK_OVERLAP", 30),
         "chunk_encoding": os.getenv("CHUNK_ENCODING", "cl100k_base"),  # token chunker only
-        # parent_child RAG only: largest parent section, in characters
-        "parent_size": _get_int("PARENT_SIZE", 1500),
+        "parent_size": _get_int("PARENT_SIZE", 1500),  # parent_child RAG: largest parent
+        "texttiling_window": _get_int("TEXTTILING_WINDOW", 3),  # texttiling: sentences per side
+        # OKF bundles: index only current concepts (or all), and from which trust tier
+        "okf_include": os.getenv("OKF_INCLUDE", "current"),
+        "okf_min_trust": os.getenv("OKF_MIN_TRUST", "unverified"),
     }
 
 
@@ -152,6 +155,14 @@ def _tuning_settings():
         "hyde_with_question": _get_bool("HYDE_WITH_QUESTION", True),
         # rag_fusion: rewordings of the question to search with (1 to 10)
         "fusion_queries": _get_int("FUSION_QUERIES", 3),
+        # corrective: grades (0-10) that make the evidence good / bad, keep only useful
+        # sentences, and how many times to search again
+        "crag_upper": _get_int("CRAG_UPPER", 7),
+        "crag_lower": _get_int("CRAG_LOWER", 3),
+        "crag_refine": _get_bool("CRAG_REFINE", True),
+        "crag_max_retries": _get_int("CRAG_MAX_RETRIES", 1),
+        # iterative: think-then-search rounds after the first search
+        "iterative_max_steps": _get_int("ITERATIVE_MAX_STEPS", 3),
     }
 
 
@@ -159,6 +170,11 @@ def _store_settings():
     """Read the vector store and retrieval settings from the environment."""
     return {
         "retriever": os.getenv("RETRIEVER", "dense"),         # dense, bm25 or hybrid
+        # fusing ranked lists (RRF): how much each search counts, and keep each one's #1
+        "hybrid_dense_weight": _get_float("HYBRID_DENSE_WEIGHT", 1.0),
+        "hybrid_bm25_weight": _get_float("HYBRID_BM25_WEIGHT", 1.0),
+        "question_weight": _get_float("QUESTION_WEIGHT", 1.0),  # hyde and rag_fusion
+        "rrf_keep_top": _get_bool("RRF_KEEP_TOP", False),
         "vector_store": os.getenv("VECTOR_STORE", "memory"),
         "vector_store_path": os.getenv("VECTOR_STORE_PATH"),  # None: the store's default
         "vector_store_url": os.getenv("VECTOR_STORE_URL"),    # chroma/qdrant server
@@ -168,10 +184,7 @@ def _store_settings():
 
 def _fill_defaults(settings):
     """Fill empty models and store path with the provider's and the store's defaults."""
-    defaults = DEFAULT_MODELS.get(provider_name(settings["llm_provider"]), DEFAULT_MODELS["ollama"])
-    for key, model in defaults.items():
-        if not settings.get(key):
-            settings[key] = model
+    fill_models(settings)
 
     store = str(settings["vector_store"]).strip().lower()
     if not settings.get("vector_store_path"):

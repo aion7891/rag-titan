@@ -49,6 +49,8 @@ exclude_docs: |
   assets/cookbook/handbook.md
   assets/cookbook/your-rag/documents/
   assets/cookbook/your-rag/expected/scorecard.md
+  assets/cookbook/weakness-map/expected/report.md
+  assets/cookbook/any-rag/documents/
 
 nav:
   - Home: index.md
@@ -65,9 +67,11 @@ nav:
       - Evaluate your own RAG: cookbook/any-rag.md
       - Evaluate a live pipeline: cookbook/live-pipeline.md
       - Build a golden set: cookbook/golden-set.md
+      - Find where it fails: cookbook/weakness-map.md
   - Evaluation reference:
       - Every stage: stage-evaluation.md
       - Metrics: evaluation-metrics.md
+      - Analysis (ranges, failure codes): analysis-reference.md
       - Compare chunkers and RAG types: evaluation.md
   - Build a RAG:
       - RAG types: rag-types.md
@@ -75,6 +79,7 @@ nav:
       - Chunking methods: chunking.md
       - Retrieval and rerankers: retrieval.md
       - Vector stores: vector-stores.md
+      - OKF knowledge bundles: okf.md
       - Agents: agents.md
   - Playgrounds:
       - "RAG playground: compare": rag-playground.md
@@ -83,6 +88,8 @@ nav:
       - Parent-Child RAG: rag-playground/parent-child.md
       - HyDE RAG: rag-playground/hyde.md
       - RAG-Fusion: rag-playground/rag-fusion.md
+      - Corrective RAG: rag-playground/corrective.md
+      - Iterative RAG: rag-playground/iterative.md
       - Chunk playground: playground.md
   - Advanced:
       - Extending rag-titan: extending.md
@@ -105,12 +112,17 @@ extra_css:
 extra_javascript:
   - assets/javascripts/mathjax.js
   - assets/javascripts/chunk-core.js
+  - assets/javascripts/chunk-blocks.js
+  - assets/javascripts/chunk-markdown.js
+  - assets/javascripts/chunk-tiling.js
   - assets/javascripts/chunk-playground.js
   - assets/javascripts/rag-steps.js
+  - assets/javascripts/rag-flow-play.js
   - assets/javascripts/rag-flow.js
   - assets/javascripts/rag-cards.js
   - assets/javascripts/rag-python.js
   - assets/javascripts/rag-playground.js
+  - assets/javascripts/rag-knobs.js
   - assets/javascripts/rag-type-playground.js
   - assets/javascripts/cookbook-commands.js
   - assets/javascripts/cookbook-lab.js
