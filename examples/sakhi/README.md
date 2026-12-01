@@ -90,8 +90,8 @@ flowchart TD
 ```text
 sakhi/
 ├── data/
-│   ├── pdfs/                 # 40+ Official Indian Law Acts (BNS, Civil, Labour, etc.)
-│   └── txt/                  # Pre-extracted statutory raw text
+│   ├── pdfs/                 # Place your PDF Acts here if extracting from scratch
+│   └── txt/                  # Sample statutory raw text (Constitution & Personal/Family Laws)
 ├── sakhi-ui/                 # React 19 + Vite 6 Frontend
 │   ├── src/
 │   │   ├── App.tsx           # Chat interface & API client
