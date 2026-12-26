@@ -1,0 +1,83 @@
+"""
+Decide which passages to write questions from, and which type of question each.
+
+    plan = make_plan(passages, size=50, seed=0)
+    plan["types"]       # {"fact": 21, "procedural": 11, "numeric": 7, "conditional": 4,
+                        #  "unanswerable": 7}
+    plan["seeds"]       # [{"passage": {...}, "task_type": "fact"}, ...]
+
+Questions are spread over the documents by the square root of their size: a document four times
+longer gets twice as many questions, so one huge file cannot take them all. More seeds than
+questions are planned (oversample), because some candidates fail their checks. The same seed
+gives the same plan.
+"""
+
+import math
+import random
+
+# the design's default mix (part 1.1), without the types that come in 0.16.3; shares are scaled
+TYPE_MIX = {"fact": 0.30, "procedural": 0.15, "numeric": 0.10, "conditional": 0.05,
+            "unanswerable": 0.10}
+ANSWERABLE = ("fact", "procedural", "numeric", "conditional")
+MIN_SEED_WORDS = 25
+OVERSAMPLE = 1.7
+
+
+def shares(total, weights):
+    """Split a whole number by weights, largest remainders first, so the parts add up to total."""
+    whole = sum(weights.values())
+    if total < 0 or whole <= 0:
+        raise ValueError("total must be 0 or more and the weights must add up to more than 0")
+    exact = {key: total * weight / whole for key, weight in weights.items()}
+    parts = {key: int(value) for key, value in exact.items()}
+    left = total - sum(parts.values())
+    for key in sorted(exact, key=lambda key: (parts[key] - exact[key], str(key)))[:left]:
+        parts[key] += 1
+    return parts
+
+
+def make_plan(passages, size, mix=None, seed=0, oversample=OVERSAMPLE):
+    """
+    Return {"size", "types", "seeds"}: how many questions of each type, and the seeds to try.
+
+    Args:
+        passages: the passages of every document (from split_passages()).
+        size: how many questions are wanted.
+        mix: {task_type: share}; default TYPE_MIX.
+        seed: the random seed, for a repeatable plan.
+        oversample: seeds planned per wanted answerable question.
+    """
+    if not isinstance(size, int) or isinstance(size, bool) or size < 1:
+        raise ValueError(f"size must be a whole number of at least 1, got {size!r}")
+    mix = dict(mix or TYPE_MIX)
+    unknown = sorted(set(mix) - set(TYPE_MIX))
+    if unknown:
+        raise ValueError(f"Unknown question types {unknown}; use {sorted(TYPE_MIX)}")
+    usable = [p for p in passages if len(p["text"].split()) >= MIN_SEED_WORDS]
+    if not usable:
+        raise ValueError(f"No passage has {MIN_SEED_WORDS} words or more to write questions from")
+    types = shares(size, mix)
+    wanted = {kind: types.get(kind, 0) for kind in ANSWERABLE if types.get(kind, 0)}
+    total = math.ceil(sum(wanted.values()) * oversample)
+    rng = random.Random(seed)
+    picked = _passages(usable, total, rng)
+    kinds = [kind for kind, count in shares(total, wanted).items() for _ in range(count)]
+    rng.shuffle(kinds)
+    return {"size": size, "types": types,
+            "seeds": [{"passage": p, "task_type": kind} for p, kind in zip(picked, kinds)]}
+
+
+def _passages(usable, total, rng):
+    """`total` passages, spread over documents by the square root of their size."""
+    by_doc = {}
+    for passage in usable:
+        by_doc.setdefault(passage["doc_id"], []).append(passage)
+    weights = {doc: math.sqrt(sum(len(p["text"].split()) for p in items))
+               for doc, items in sorted(by_doc.items())}
+    picked = []
+    for doc, count in shares(total, weights).items():
+        pool = list(by_doc[doc])
+        rng.shuffle(pool)
+        picked += [pool[n % len(pool)] for n in range(count)]
+    rng.shuffle(picked)
+    return picked

@@ -6,6 +6,58 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.16.2] - 2026-12-27
+
+Golden questions from your documents, checked by a second model: `rag-titan golden --files
+docs/ --size 50` writes a golden set in minutes, and `--verify` finds and checks the evidence of
+questions you already have. Every label is traced to its evidence, checked by code and by a
+different model, and marked as not yet reviewed by a person. Nothing new to install.
+
+### Added
+- **`generate_golden(files=... or documents=..., size=50, llm=..., verifier=...)`**
+  (`rag_titan.evaluation`) and **`rag-titan golden --files docs/ --size 50 --verifier-model
+  qwen3:4b`**. Evidence first: the writing model lists facts with quotes from a passage, code
+  finds every quote in the document, then a question is written from those facts only.
+  - **Code checks** on every question: a real question of 5 to 40 words, no "according to the
+    passage", not starting with "it" or "this policy", the required facts copied from the
+    answer, the answer made of the evidence's words, not a copy of the quote. A failure gets
+    one retry that names the problem.
+  - **Verification by the second model:** a round trip (it answers from the evidence alone and
+    must give every required fact) and a closed book (a question it answers right without any
+    document tests memory, not your documents, and is dropped; `keep_parametric` keeps it).
+  - **Unanswerable questions** as near misses: an accepted question gets one detail changed
+    ("laptop" -> "tablet"), kept only if none of the 20 best-matching passages answers it and
+    the verifier cannot answer it without documents.
+  - **Confidence**, type confirmation (fact, numeric, procedural, conditional, unanswerable)
+    and **difficulty** (lexical gap, hops, BM25 look-alikes, reasoning) for every question:
+    0.9 and above is accepted, 0.6 to 0.9 waits for review.
+  - Writes `golden.json`, `golden.candidates.jsonl` (every candidate and why it was dropped)
+    and `golden.quality.json` (yield, types, difficulty, what is short of the plan, model
+    calls). Records pass `check_golden()`, keep `"validated": false`, and record the models and
+    prompt versions in `provenance`.
+  - **Cached and resumable:** every reply is stored in `.rag_titan_eval/cache.sqlite`, so a
+    rerun costs no model calls and a stopped run resumes. `max_calls` stops cleanly at a limit
+    and still writes a valid set; `workers` asks several questions at once; an existing golden
+    file is never overwritten (`golden-v2.json`).
+- **`golden_from_questions(questions, files=..., llm=..., verifier=...)`** and **`rag-titan
+  golden --questions questions.txt --files docs/ --verify`**: your questions keep their wording;
+  the evidence is found (BM25, then the model quotes it), checked by code and by the round trip.
+  A question is never dropped: one that fails a check is kept for review with a `"note"` that
+  says what to look at.
+- **The model runtime** (`rag_titan.evaluation.runtime`): `CachedLLM` (SQLite reply cache, call
+  limit, thread-safe) and `ask_json()` (JSON replies checked, one explained retry).
+- **Benchmark B1** (`tools/benchmarks/`, in the repository): 120 made-up product sheets rendered
+  from 960 known facts. With gemma3:4b writing and qwen3:4b checking, 150 questions asked:
+  answer precision 125/125, evidence precision 125/125, unanswerable validity 21/21, yield 60%.
+- Docs: a new recipe, [Generate a golden set](https://aion7891.github.io/rag-titan/cookbook/generate-golden/),
+  recorded from a real run, and the
+  [golden generation reference](https://aion7891.github.io/rag-titan/golden-generation/) with
+  every check, threshold and the B1 results and their limits.
+
+### Changed
+- `rag-titan golden`: `--questions` is optional when `--size` is given. Without `--size` or
+  `--verify` it writes the same template as before.
+
 ## [0.16.1] - 2026-12-01
 
 Evaluate any RAG with one call: rag-titan asks your system the golden questions, finds what

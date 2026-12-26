@@ -147,6 +147,23 @@ your files. Every record starts with `"validated": false`: you review it, write 
 expected answer, then mark it validated. It never overwrites an existing file unless
 you add `--force`. See [Build a golden set](cookbook/golden-set.md).
 
+## Generate golden questions
+
+```bash
+rag-titan golden --files docs/ --size 50 --verifier-model qwen3:4b
+rag-titan golden --files docs/ --questions questions.txt --verify --verifier-model qwen3:4b
+```
+
+With `--size`, a model writes questions from your documents and a second model checks each one;
+only questions that pass are written to `golden.json`, beside `golden.candidates.jsonl` (every
+candidate and why it was dropped) and `golden.quality.json`. With `--verify`, your own questions
+keep their wording and get their evidence found and checked; one that fails a check is kept for
+review with a note. The writing model is the one of your settings (`LLM_PROVIDER`,
+`LLM_MODEL`); `--verifier-model` picks the checking model from the same provider. Replies are
+cached, so a rerun is free, and an existing file is never overwritten. See
+[Generate a golden set](cookbook/generate-golden.md) and the
+[reference](golden-generation.md).
+
 ## Check an OKF bundle
 
 ```bash
@@ -196,10 +213,16 @@ indexed as a bundle. See [OKF knowledge bundles](okf.md).
 | `--k`         | evaluate    | results scored per query with `--input` (default 5) |
 | `--baseline`  | evaluate    | an earlier JSON report: list what got worse |
 | `--fail-on-regression` | evaluate | exit with code 1 when a metric got worse than the baseline |
-| `--questions` | golden      | questions, one per line (.txt) or a JSON list (required) |
-| `--files`     | golden      | your documents, to suggest evidence quotes |
-| `--output`    | golden      | where to write the template (default `golden.json`) |
-| `--force`     | golden      | overwrite `--output` if it exists          |
+| `--questions` | golden      | questions, one per line (.txt) or a JSON list |
+| `--files`     | golden      | your documents, to suggest or find evidence quotes |
+| `--output`    | golden      | where to write (default `golden.json`) |
+| `--force`     | golden      | template mode: overwrite `--output` if it exists |
+| `--size`      | golden      | generate this many questions from `--files` with a model |
+| `--verify`    | golden      | with `--questions`: find and check the evidence with the models |
+| `--verifier-model` | golden | the checking model (default: the writing model) |
+| `--workers`, `--max-calls`, `--seed` | golden | model calls at once (default 1), the most real calls to each model, the seed (default 0) |
+| `--workspace` | golden      | the folder of the reply cache (default `.rag_titan_eval`) |
+| `--include-review`, `--keep-parametric` | golden | also write questions waiting for review; keep questions answered without documents |
 | `--version`   | –           | print the version                         |
 
 The CLI also reads your `.env` file, see [Configuration](configuration.md).

@@ -1,0 +1,140 @@
+"""
+generate_golden(): write a golden set for your documents with a model, every label checked.
+
+    from rag_titan.evaluation.generate import generate_golden
+    from rag_titan.llm import OllamaLLM
+
+    result = generate_golden(files=["docs/"], size=50, llm=OllamaLLM("gemma3:4b"),
+                             verifier=OllamaLLM("qwen3:4b"))
+    print(result["summary"])
+
+Plan the seeds, extract facts once per passage (Step A), write and verify questions in waves
+until each type has enough accepted ones (Step B and the cascade), then make the unanswerable
+questions from accepted ones. Every reply is cached in workspace/cache.sqlite: a rerun, or a run
+that was stopped, costs nothing for what was already asked.
+"""
+
+import random
+
+from rag_titan.evaluation.adapters.documents import DocumentSource
+from rag_titan.evaluation.generate.candidates import answerable_candidate, unanswerable_candidate
+from rag_titan.evaluation.generate.outputs import free_path, quality_of, summary_text, write_outputs
+from rag_titan.evaluation.generate.passages import split_passages
+from rag_titan.evaluation.generate.plan import make_plan
+from rag_titan.evaluation.generate.run_context import make_context, model_calls, waves
+from rag_titan.evaluation.stages.text import tokenize
+
+
+def generate_golden(files=None, documents=None, size=50, llm=None, verifier=None,
+                    output="golden.json", workspace=".rag_titan_eval", seed=0, mix=None,
+                    workers=1, max_calls=None, keep_parametric=False, include_review=False,
+                    show=True):
+    """
+    Write a golden question set for the documents; return {"questions", "review", "quality",
+    "summary", "path"}.
+
+    Args:
+        files: file or folder paths of the documents; or documents: {doc_id: text}.
+        size: how many questions you want.
+        llm: the model that writes the questions (any rag-titan LLM).
+        verifier: the model that checks them; a different model is better (default: llm).
+        output: where to write golden.json; an existing file is never overwritten.
+        workspace: the folder of the reply cache.
+        seed: the same seed (and cache) gives the same golden set.
+        mix: {task_type: share} of the question types; default plan.TYPE_MIX.
+        workers: questions asked at the same time (threads).
+        max_calls: the most real calls to each model; the run stops cleanly at the limit.
+        keep_parametric: keep questions the verifier answers without the documents.
+        include_review: also write the questions waiting for review (marked by their decision).
+        show: print the summary.
+    """
+    if llm is None:
+        raise ValueError("generate_golden needs a model: llm=OllamaLLM('gemma3:4b'), for "
+                         "example. Without one, write questions with: rag-titan golden "
+                         "--questions questions.txt")
+    if callable(documents):
+        raise ValueError("generate_golden reads the whole documents: give files= or a dict")
+    texts = DocumentSource(files, documents).documents_for(set())
+    passages = [p for name, text in sorted(texts.items()) for p in split_passages(name, text)]
+    plan = make_plan(passages, size, mix, seed)
+    context = make_context(llm, verifier, passages, workspace, max_calls, keep_parametric)
+    candidates, stopped = _run(plan, context, workers, seed)
+
+    kept = [c for c in candidates if c["decision"] == "accept"
+            or (include_review and c["decision"] == "review")]
+    records = [dict(c["record"], decision=c["decision"]) if include_review else c["record"]
+               for c in kept]
+    quality = quality_of(candidates, records, plan, model_calls(context), stopped)
+    path, _, _ = write_outputs(free_path(output), records, candidates, quality)
+    summary = summary_text(quality, len(texts), path)
+    if show:
+        print(summary)
+    return {"questions": [c["record"] for c in candidates if c["decision"] == "accept"],
+            "review": [c["record"] for c in candidates if c["decision"] == "review"],
+            "quality": quality, "summary": summary, "path": str(path)}
+
+
+def _run(plan, context, workers, seed):
+    """Write and verify the answerable questions, then the unanswerable ones; number them."""
+    wanted = dict(plan["types"])
+    done = {kind: 0 for kind in wanted}
+    candidates, stopped = [], None
+
+    def open_type(item):
+        return done.get(item[1]["task_type"], 0) < wanted.get(item[1]["task_type"], 0)
+
+    def ask(item):
+        number, item_seed = item
+        facts = context["facts"](item_seed["passage"])
+        return answerable_candidate(item_seed, facts, context,
+                                    random.Random(f"{seed}:{number}"))
+
+    def keep(candidate):
+        _count(candidate, done, wanted, candidates, context)
+
+    stopped = waves(list(enumerate(plan["seeds"])), ask, workers, open_type, keep)
+    _number(candidates)              # unanswerable questions point to their source by its id
+    sources = [c["record"] for c in candidates if c["decision"] == "accept"]
+    if not stopped and wanted.get("unanswerable"):
+        stopped = waves([(n, source) for n, source in enumerate(sources)],
+                        lambda item: unanswerable_candidate(item[1], context), workers,
+                        lambda item: done["unanswerable"] < wanted["unanswerable"], keep)
+    _number(candidates)
+    return candidates, stopped
+
+
+def _number(candidates):
+    """Give the written questions that have no id yet the next ids: g-0001, g-0002, ..."""
+    written = [c for c in candidates if c["decision"] in ("accept", "review")]
+    for number, candidate in enumerate(written, start=1):
+        if candidate["record"]["id"] is None:
+            candidate["record"]["id"] = f"g-{number:04d}"
+
+
+def _count(candidate, done, wanted, candidates, context):
+    """
+    Keep a finished candidate and count it when accepted.
+
+    A question with the wording or the evidence of one already kept is dropped as a duplicate.
+    An accepted question of a type that already has enough (several finish at once, and types
+    are confirmed after writing) is kept out of the set as "surplus".
+    """
+    candidates.append(candidate)
+    if candidate["decision"] not in ("accept", "review"):
+        return
+    record = candidate["record"]
+    spans = {(item["doc_id"], item["start"], item["end"])
+             for item in record.get("expected_evidence") or []}
+    wording = " ".join(tokenize(record["question"]))
+    if wording in context["questions"] or (spans and spans <= context["used"]):
+        candidate.update(decision="drop", dropped_because="duplicate: a kept question has "
+                                                           "the same wording or evidence")
+        return
+    kind = record["task_type"]
+    if candidate["decision"] == "accept" and done.get(kind, 0) >= wanted.get(kind, 0):
+        candidate.update(decision="surplus", dropped_because=f"surplus: enough {kind} questions")
+        return
+    context["questions"].add(wording)
+    context["used"] |= spans
+    if candidate["decision"] == "accept":
+        done[kind] = done.get(kind, 0) + 1

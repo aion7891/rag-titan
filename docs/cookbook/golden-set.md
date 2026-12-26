@@ -8,6 +8,11 @@ A **golden set** is a collection of questions with human-reviewed expected answe
 and supporting evidence. Your model's current answer is not automatically the truth.
 Write the reference from the source document, then compare the model with it.
 
+!!! tip "No questions yet?"
+    `rag-titan golden --files docs/ --size 50` writes questions from your documents and checks
+    each one with a second model. You still review them. See
+    [8. Generate a golden set](generate-golden.md).
+
 ## What you will see
 
 ![From golden questions to a scorecard: write golden questions, check them, run your RAG, evaluate](../assets/images/eval-terminal/end-to-end.svg)

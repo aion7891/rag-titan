@@ -1,0 +1,46 @@
+"""
+Confidence: the product of one factor per check, and the decision it leads to.
+
+| Factor | Value |
+| round trip | 1 when the verifier's answer agrees (every required fact, F1 0.5 or more) |
+| closed book | 1 if the verifier could not answer without the documents, 0.3 if it could |
+| type check | 1 if passed, 0.6 if not (numeric: the number must be in the quote) |
+| models | 1 if generator and verifier differ, 0.9 if they are the same model |
+
+0.90 and above: accepted. 0.60 to 0.90: review. Below 0.60: dropped. The factors and lines are
+starting points, to be calibrated against human-checked labels (benchmark B2).
+
+The design scaled the round-trip factor with F1 (0.7 at F1 0.5 up to 1.0 at F1 1.0). On real
+documents that sent right answers to review only because the verifier worded them differently:
+the required facts say whether an answer is right, F1 mostly says how it is phrased. In B1, 61
+of 62 such questions were right. So an agreeing answer now counts fully, and F1 0.5 stays the
+floor below which the answer disagrees and the question is dropped.
+"""
+
+ACCEPT_AT = 0.90
+REVIEW_AT = 0.60
+SAME_MODEL = 0.9
+
+
+def round_trip_factor(f1):
+    """The round-trip factor of an agreeing answer (token F1 0.5 to 1): 1, whatever the F1."""
+    if not 0 <= f1 <= 1:
+        raise ValueError(f"f1 must be between 0 and 1, got {f1!r}")
+    return 1.0
+
+
+def confidence(factors):
+    """The product of the factors."""
+    value = 1.0
+    for factor in factors.values():
+        value *= factor
+    return value
+
+
+def decide(value, accept_at=ACCEPT_AT, review_at=REVIEW_AT):
+    """Return "accept", "review" or "drop" for a confidence."""
+    if not 0 <= review_at <= accept_at <= 1:
+        raise ValueError("thresholds must satisfy 0 <= review_at <= accept_at <= 1")
+    if value >= accept_at:
+        return "accept"
+    return "review" if value >= review_at else "drop"
