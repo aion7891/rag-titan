@@ -101,6 +101,8 @@ testpaths = ["tests"]
 [tool.ruff]
 line-length = 100
 target-version = "py310"
+# examples/sakhi is a contributed application with its own style; it is not part of the package
+extend-exclude = ["examples/sakhi"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I"]
