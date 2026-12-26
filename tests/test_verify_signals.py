@@ -12,9 +12,9 @@ from rag_titan.evaluation.generate.unanswerable import (
     unanswerable_record,
     verify_unanswerable,
 )
-from rag_titan.evaluation.runtime import strip_thinking
+from rag_titan.evaluation.runtime import ModelReplyError, strip_thinking
 from rag_titan.evaluation.verify import PassageIndex
-from rag_titan.evaluation.verify.prompts import ANSWERS, CLOSED_BOOK, NEAR_MISS
+from rag_titan.evaluation.verify.prompts import ANSWERS, ANSWERS_REMINDER, CLOSED_BOOK, NEAR_MISS
 from rag_titan.llm import FunctionLLM
 
 
@@ -28,6 +28,9 @@ def passage(name, text, start=0):
     ("First open the portal, then choose a hotel.", ["portal"], "procedural"),
     ("Twice, unless another member has reserved it.", ["Twice"], "conditional"),
     ("Book hotels through the company portal.", ["company portal"], "fact"),
+    ("Taskon V6 scanners are built in Ostrava.", ["Taskon V6", "Ostrava"], "fact"),
+    ("Hold the button for 15 seconds, then unplug it.", ["15 seconds"], "procedural"),
+    ("It weighs 2.5 kg.", ["2.5 kg"], "numeric"),
 ])
 def test_the_type_comes_from_the_record(answer, facts, kind):
     assert confirm_type({"expected_answer": answer, "required_facts": facts,
@@ -97,7 +100,8 @@ def scripted(near=None, answers=(), knows=False):
         if system == NEAR_MISS["text"]:
             return json.dumps({"question": near})
         if system == ANSWERS["text"]:
-            return json.dumps({"answers": list(answers)})
+            assert messages[-1]["content"].endswith(ANSWERS_REMINDER)
+            return json.dumps({"answers": answers if isinstance(answers, str) else list(answers)})
         assert system == CLOSED_BOOK["text"]
         return "It is probably 30 euros." if knows else "I DO NOT KNOW"
     return FunctionLLM(reply, model="m")
@@ -107,8 +111,12 @@ def test_a_near_miss_is_a_changed_question_that_passes_the_checks():
     question, problems = near_miss(scripted("How much is the daily laundry allowance on trips?"),
                                    RECORD)
     assert problems == [] and "laundry" in question
-    same, problems = near_miss(scripted(RECORD["question"]), RECORD)
+    same, problems = near_miss(scripted(RECORD["question"].upper()), RECORD)
     assert "the question was not changed" in problems
+    code = dict(RECORD, question="Who designed the Glaston V2 router for the company?")
+    changed, problems = near_miss(scripted("Who designed the Glaston V1 router for the company?"),
+                                  code)
+    assert problems == []                                     # one changed code is a near miss
 
 
 def test_an_unanswerable_question_is_checked_against_the_best_passages():
@@ -120,7 +128,12 @@ def test_an_unanswerable_question_is_checked_against_the_best_passages():
     assert answered["answered_by"] == [first]
     assert unanswerable_decision(answered, False)[2].startswith("a passage answers it")
 
-    clean = verify_unanswerable(scripted(answers=[99, "2", True]), question, index)
+    as_text = verify_unanswerable(scripted(answers=["1"]), question, index)
+    assert as_text["answered_by"] == [first]                 # "1" is still passage 1
+    with pytest.raises(ModelReplyError, match="must be a list"):
+        verify_unanswerable(scripted(answers="none"), question, index)
+
+    clean = verify_unanswerable(scripted(answers=[99, True]), question, index)
     assert clean["answered_by"] == [] and clean["declined"]
     assert unanswerable_decision(clean, False) == ("accept", 1.0, None)
     assert unanswerable_decision(clean, True) == ("accept", 0.9, None)

@@ -11,16 +11,14 @@ passages for it are shown to the verifier, and any passage that answers it drops
 So does a confident answer without documents, because a pipeline's model would give it too.
 """
 
-from difflib import SequenceMatcher
-
 from rag_titan.evaluation.generate.checks import question_text_problems
-from rag_titan.evaluation.runtime import ask_json
+from rag_titan.evaluation.runtime import ModelReplyError, ask_json
+from rag_titan.evaluation.stages.text import tokenize
 from rag_titan.evaluation.verify.answers import closed_book
 from rag_titan.evaluation.verify.confidence import ACCEPT_AT, REVIEW_AT, SAME_MODEL, decide
-from rag_titan.evaluation.verify.prompts import ANSWERS, NEAR_MISS
+from rag_titan.evaluation.verify.prompts import ANSWERS, ANSWERS_REMINDER, NEAR_MISS
 
 TOP_K = 20
-SAME_SHARE = 0.95
 
 
 def near_miss(llm, record):
@@ -35,7 +33,9 @@ def near_miss(llm, record):
                      f"Question: {record['question']}\nEvidence:\n{evidence}", ["question"])
     question = reply["question"] if isinstance(reply["question"], str) else ""
     problems = question_text_problems(question)
-    if SequenceMatcher(None, question.lower(), record["question"].lower()).ratio() > SAME_SHARE:
+    # Compared word by word: a changed product code ("V2" -> "V1") is a real near miss, though
+    # the two texts are 98% the same; the passages check then drops one that is still answered.
+    if tokenize(question) == tokenize(record["question"]):
         problems.append("the question was not changed")
     return question.strip(), problems
 
@@ -44,15 +44,21 @@ def verify_unanswerable(verifier, question, index, top_k=TOP_K):
     """
     Return {"answered_by": [passage ids that answer it], "declined": True when the verifier
     said it does not know without documents, "closed_book": its answer}.
+
+    Raises:
+        ModelReplyError: when the verifier gives no usable {"answers": [...]} object.
     """
     hits = [passage for passage, _ in index.search(question, top_k)]
     answered_by = []
     if hits:
         listing = "\n\n".join(f"[{number}] {passage['text']}"
                               for number, passage in enumerate(hits, start=1))
-        reply = ask_json(verifier, ANSWERS["text"], f"Question: {question}\n\n{listing}",
-                         ["answers"])
-        numbers = reply["answers"] if isinstance(reply["answers"], list) else []
+        reply = ask_json(verifier, ANSWERS["text"],
+                         f"Question: {question}\n\n{listing}\n\n{ANSWERS_REMINDER}", ["answers"])
+        numbers = reply["answers"]
+        if not isinstance(numbers, list):        # "answers": "none" must not pass as no answer
+            raise ModelReplyError(f'"answers" must be a list, got {numbers!r}', str(reply))
+        numbers = [int(n) if isinstance(n, str) and n.strip().isdigit() else n for n in numbers]
         answered_by = [hits[n - 1]["id"] for n in numbers
                        if isinstance(n, int) and not isinstance(n, bool) and 1 <= n <= len(hits)]
     book = closed_book(verifier, {"question": question})

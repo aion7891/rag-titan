@@ -28,10 +28,13 @@ Example question: "How many books can I borrow with one library card?"
 Evidence: "The city library lends up to 12 books per card."
 Example reply: {"question": "How many films can I borrow with one library card?"}"""}
 
-ANSWERS = {"version": "ans-1", "text": """\
+ANSWERS = {"version": "ans-2", "text": """\
 Read the question and the numbered passages. Which passages, each on its own, answer the
 question? Reply with a JSON object: {"answers": [the numbers of those passages]}, or
 {"answers": []} when none of them answers it."""}
+# Repeated after the passages: small models forget a format given 20 passages earlier (B1).
+ANSWERS_REMINDER = ('Reply with only the JSON object {"answers": [numbers]}, for example '
+                    '{"answers": [3]} or {"answers": []}. No other text.')
 
 VERSIONS = {"round_trip": ROUND_TRIP["version"], "closed_book": CLOSED_BOOK["version"],
             "near_miss": NEAR_MISS["version"], "answers": ANSWERS["version"]}

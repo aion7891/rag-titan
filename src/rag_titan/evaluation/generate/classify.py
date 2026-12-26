@@ -3,10 +3,14 @@ Confirm a question's type from the record itself: models do not always write wha
 
 | Observed in the record | Type |
 | answerable is false | unanswerable |
-| a required fact holds a number (an amount, a duration, a count) | numeric |
 | the answer gives steps ("first", "then", "after that", numbered) | procedural |
 | the answer states a condition ("unless", "except", "only if", "provided") | conditional |
+| a required fact holds a number (an amount, a duration, a count) | numeric |
 | otherwise | fact |
+
+Steps and conditions come before numbers: "hold the button for 15 seconds, then unplug it"
+is a procedure that happens to hold a number. A number is a number on its own: the 6 of a
+product code such as "V6" is not an amount (the B1 benchmark found both).
 
 Records with evidence in several passages keep the type they were written for: comparison,
 multi-hop and summary questions are confirmed by the verifier (0.16.3).
@@ -17,7 +21,7 @@ import re
 STEPS = re.compile(r"\b(first|then|next|after that|afterwards|finally|step \d)\b|(^|\s)\d\.\s",
                    re.I)
 CONDITION = re.compile(r"\b(unless|except|only if|only when|provided that|as long as)\b", re.I)
-DIGIT = re.compile(r"\d")
+NUMBER = re.compile(r"(?<![A-Za-z\d])\d+(?:[.,]\d+)?(?![A-Za-z])")
 
 
 def confirm_type(record):
@@ -27,12 +31,12 @@ def confirm_type(record):
     if len(record.get("expected_evidence") or []) > 1:
         return record.get("task_type") or "fact"
     answer = record.get("expected_answer") or ""
-    if any(DIGIT.search(fact) for fact in record.get("required_facts") or []):
-        return "numeric"
     if STEPS.search(answer):
         return "procedural"
     if CONDITION.search(answer):
         return "conditional"
+    if any(NUMBER.search(fact) for fact in record.get("required_facts") or []):
+        return "numeric"
     return "fact"
 
 
