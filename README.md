@@ -209,6 +209,8 @@ See **[Evaluate your own RAG →](https://aion7891.github.io/rag-titan/cookbook/
 Using rag-titan itself? `rag.evaluate_stages(files, "golden.json")` collects the data for you.
 Your own RAG? `rag-titan golden` drafts your golden questions and `build_dataset()` turns your
 logs into the data file, see **[Evaluate your own RAG →](https://aion7891.github.io/rag-titan/cookbook/any-rag/)**.
+No questions yet? `rag-titan golden --files docs/ --size 50` writes them from your documents and
+checks each one with a second model, see **[Generate a golden set →](https://aion7891.github.io/rag-titan/cookbook/generate-golden/)**.
 Every formula is on the **[Evaluation metrics →](https://aion7891.github.io/rag-titan/evaluation-metrics/)** page,
 and the guide is **[Evaluating every stage →](https://aion7891.github.io/rag-titan/stage-evaluation/)**
 

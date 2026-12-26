@@ -31,6 +31,8 @@
 - [x] Tuning settings for every RAG type (`TOP_K`, `TOP_N`, `ADAPTIVE_MAX_ATTEMPTS`, `PARENT_SIZE`, `PARENT_BUDGET`) and a playground page per RAG type with knobs, available since 0.12.0
 - [x] Loaders: TXT and Markdown (`TextLoader`), available since 0.3.0
 - [ ] Loaders: HTML, CSV
+- [x] Golden questions written from your documents and checked by a second model (`generate_golden`, `rag-titan golden --size`), and your own questions given checked evidence (`golden_from_questions`, `--verify`), with a reply cache, a call limit and the B1 benchmark, available since 0.16.2
+- [ ] Golden questions: comparison, multi-hop and summary types, other passages that also answer (alternatives), duplicates, `rag-titan golden review` / `audit`
 - [x] Evaluate any RAG with one call (`evaluate_any`, `FunctionRag`, `RagAdapter`), from logs (`rag-titan evaluate --runs`), and compare two setups beyond noise (`rag-titan compare`), available since 0.16.1
 - [x] Evaluation analysis: error ranges, a failure code for every failed question, the funnel, slices by question type and topic, the weakness map, regressions beyond noise, `rag-titan evaluate --golden` (also closes stage evaluation from CLI runs, confidence intervals and the scorecard breakdown by task type), available since 0.16.0
 - [x] Open Knowledge Format bundles: read and validate (v0.3, v0.2 readable), `rag-titan okf validate` / `info`, index with trust tiers and current-only filtering (`OKF_INCLUDE`, `OKF_MIN_TRUST`), available since 0.15.3
@@ -52,6 +54,5 @@
 ## Later ideas
 
 - [ ] LLM-based answer and citation grading
-- [ ] LLM-drafted golden questions, validated by a human
 - [ ] S3 / cloud loaders
 - [ ] Repeated evaluation runs (average several runs of a pipeline that is not deterministic)

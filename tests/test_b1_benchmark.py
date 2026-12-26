@@ -6,8 +6,9 @@ from pathlib import Path
 import pytest
 
 BENCHMARKS = Path(__file__).resolve().parents[1] / "tools" / "benchmarks"
-# the source package on PyPI has the tests but not tools/
-pytestmark = pytest.mark.skipif(not BENCHMARKS.is_dir(), reason="tools/ is not in this copy")
+# the source package on PyPI has the tests but not tools/: skip before importing from it
+if not BENCHMARKS.is_dir():
+    pytest.skip("tools/ is not in this copy", allow_module_level=True)
 sys.path.insert(0, str(BENCHMARKS))
 
 from b1_corpus import ATTRIBUTES, build_corpus  # noqa: E402
