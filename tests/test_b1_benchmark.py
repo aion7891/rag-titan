@@ -93,3 +93,7 @@ def test_the_product_name_is_not_read_as_an_attribute():
     assert score_records([asked], documents, truth)["rows"][0]["valid"] is None
     made_up = dict(asked, question="What is the weight of the Corvel K2 heater?")
     assert score_records([made_up], documents, truth)["rows"][0]["valid"] is True
+    other_kind = dict(asked, question="What is the weight of the Corvel K1 drone?")
+    assert score_records([other_kind], documents, truth)["rows"][0]["valid"] is True
+    not_a_kind = dict(asked, question="Is the Corvel K1 heavy to carry around?")
+    assert score_records([not_a_kind], documents, truth)["rows"][0]["valid"] is not True

@@ -30,7 +30,7 @@ lends up to 12 books per card.", "kind": "numeric"}, {"statement": "A loan can b
 unless the book is reserved.", "quote": "Members can renew a loan twice, unless another member
 has reserved the book.", "kind": "conditional"}]"""}
 
-WRITE = {"version": "write-1", "text": """\
+WRITE = {"version": "write-2", "text": """\
 You write one test question for a question-answering system, from the facts you are given and
 nothing else.
 
@@ -40,9 +40,12 @@ Rules:
 - The question must make sense to someone who has never seen the document: name what it is
   about. Never say "the passage", "the document", "the text" or "mentioned above".
 - Ask the way a person would; do not copy the quote word for word.
-- "expected_answer": one or two sentences that answer the question, using only the facts.
+- "expected_answer": one or two full sentences that answer the question, using only the facts.
+  Name what it is about and state any condition again: "The Corvel X2 router switches to safe
+  mode when it gets too hot", not "It switches to safe mode".
 - "required_facts": one to three short strings, each copied exactly from expected_answer, that
-  any correct answer must contain (a number, a name, a key phrase).
+  any correct answer must contain (a number, a name, a key phrase). A word that is only in the
+  question is not a required fact.
 - Follow the type guidance you are given.
 
 Example facts: [{"statement": "A loan can be renewed twice unless the book is reserved.",

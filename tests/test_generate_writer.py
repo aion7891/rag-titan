@@ -148,7 +148,7 @@ def test_a_record_passes_check_golden_and_keeps_its_provenance():
     assert check_golden([record], {"travel.md": TEXT})["problems"] == []
     assert record["validated"] is False and record["answerable"] is True
     assert record["expected_evidence"][0]["quote"] == "The daily meal allowance is 40 euros."
-    assert record["provenance"]["prompts"] == VERSIONS and VERSIONS["write"] == "write-1"
+    assert record["provenance"]["prompts"] == VERSIONS and VERSIONS["write"] == "write-2"
 
 
 def test_the_prompts_say_that_quotes_are_checked_and_name_their_shape():

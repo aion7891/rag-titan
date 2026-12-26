@@ -31,6 +31,8 @@ def passage(name, text, start=0):
     ("Taskon V6 scanners are built in Ostrava.", ["Taskon V6", "Ostrava"], "fact"),
     ("Hold the button for 15 seconds, then unplug it.", ["15 seconds"], "procedural"),
     ("It weighs 2.5 kg.", ["2.5 kg"], "numeric"),
+    ("If it is returned within 45 days, the buyer gets the full price.", ["45 days"],
+     "conditional"),
 ])
 def test_the_type_comes_from_the_record(answer, facts, kind):
     assert confirm_type({"expected_answer": answer, "required_facts": facts,

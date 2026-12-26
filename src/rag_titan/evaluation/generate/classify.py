@@ -4,7 +4,7 @@ Confirm a question's type from the record itself: models do not always write wha
 | Observed in the record | Type |
 | answerable is false | unanswerable |
 | the answer gives steps ("first", "then", "after that", numbered) | procedural |
-| the answer states a condition ("unless", "except", "only if", "provided") | conditional |
+| the answer states a condition ("if", "unless", "except", "provided") | conditional |
 | a required fact holds a number (an amount, a duration, a count) | numeric |
 | otherwise | fact |
 
@@ -20,7 +20,7 @@ import re
 
 STEPS = re.compile(r"\b(first|then|next|after that|afterwards|finally|step \d)\b|(^|\s)\d\.\s",
                    re.I)
-CONDITION = re.compile(r"\b(unless|except|only if|only when|provided that|as long as)\b", re.I)
+CONDITION = re.compile(r"\b(if|unless|except|only when|provided that|as long as)\b", re.I)
 NUMBER = re.compile(r"(?<![A-Za-z\d])\d+(?:[.,]\d+)?(?![A-Za-z])")
 
 

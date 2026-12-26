@@ -11,6 +11,8 @@ When the attribute cannot be told from the wording, the record is listed for a p
 
 import re
 
+from b1_corpus import KINDS
+
 # Words that show which attribute a question asks about.
 ATTRIBUTE_WORDS = {
     "warranty": r"warrant", "weight": r"weigh|heavy|grams", "price": r"cost|price|euro",
@@ -61,9 +63,12 @@ def score_unanswerable(record, truth):
     question = record["question"].lower()
     named = [doc_id for doc_id, entity in truth["entities"].items() if entity.lower() in question]
     if not named:
-        codes = re.findall(r"\b([A-Z][a-z]+ [A-Z]\d+)\b", record["question"])
-        if codes and not any(entity.startswith(code) for code in codes
-                             for entity in truth["entities"].values()):
+        # "Taskon H2 drone" when only a Taskon H2 scanner exists is a made-up product too
+        kinds = "|".join(KINDS)
+        codes = re.findall(rf"\b[A-Z][a-z]+ [A-Z]\d+(?: (?:{kinds})\b)?", record["question"])
+        products = [entity.lower() for entity in truth["entities"].values()]
+        if codes and not any(product.startswith(code.lower()) or code.lower().startswith(product)
+                             for code in codes for product in products):
             return {"valid": True, "why": f"no product {codes[0]} exists"}
         return {"valid": None, "why": "names no product of the corpus"}
     rest = question.replace(truth["entities"][named[0]].lower(), " ")   # "heater" is no "heat"
