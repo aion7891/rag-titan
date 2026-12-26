@@ -18,8 +18,10 @@ multi-hop and summary questions are confirmed by the verifier (0.16.3).
 
 import re
 
-STEPS = re.compile(r"\b(first|then|next|after that|afterwards|finally|step \d)\b|(^|\s)\d\.\s",
-                   re.I)
+# "first" and "next" are steps only at the start of a sentence or before a comma: "the first
+# day" and "the next year" are not steps.
+STEPS = re.compile(r"(^|[.;:!?]\s+)(first|next)\b|\b(first|next),|"
+                   r"\b(then|after that|afterwards|finally|step \d)\b|(^|\s)\d\.\s", re.I)
 CONDITION = re.compile(r"\b(if|unless|except|only when|provided that|as long as)\b", re.I)
 NUMBER = re.compile(r"(?<![A-Za-z\d])\d+(?:[.,]\d+)?(?![A-Za-z])")
 

@@ -7,13 +7,14 @@ Your own questions, with their evidence found and checked by the models.
 Real questions (from users, support tickets, query logs) are better than invented ones. For
 each, the best passages are searched (BM25), the model points to the passage and quotes the
 words that answer it, code checks the quote, and the record goes through the same round trip
-as generated ones. Your question is never reworded. A question no passage answers is kept for
-review as "unanswerable": a person should confirm the documents really do not cover it.
+as generated ones. Your question is never reworded and never dropped: one that fails a check is
+kept for review, with a note that says what to look at. A question no passage answers is kept
+for review as "unanswerable": a person should confirm the documents really do not cover it.
 """
 
 from rag_titan.evaluation.adapters.documents import DocumentSource
 from rag_titan.evaluation.adapters.placement import locate
-from rag_titan.evaluation.generate.checks import question_problems
+from rag_titan.evaluation.generate.checks import LEAKS, question_problems
 from rag_titan.evaluation.generate.outputs import free_path, write_outputs
 from rag_titan.evaluation.generate.passages import split_passages
 from rag_titan.evaluation.generate.prompts import EVIDENCE
@@ -44,12 +45,14 @@ def golden_from_questions(questions, files=None, documents=None, llm=None, verif
     candidates = [_candidate(question.strip(), number, context)
                   for number, question in enumerate(questions, start=1)]
     kept = [c for c in candidates if c["decision"] in ("accept", "review")]
-    records = [dict(c["record"], decision=c["decision"]) for c in kept]
+    records = [dict(c["record"], decision=c["decision"], **({"note": c["note"]} if c.get("note")
+                                                            else {})) for c in kept]
     counts = {d: sum(c["decision"] == d for c in candidates) for d in ("accept", "review", "drop")}
     quality = {"questions": len(questions), **counts, "calls": model_calls(context)}
     path, _, _ = write_outputs(free_path(output), records, candidates, quality)
-    summary = (f"{len(questions)} questions: accepted {counts['accept']} · waiting for review "
-               f"{counts['review']} · dropped {counts['drop']}\nWritten: {path}")
+    notes = [f"  {c['record']['id']} review: {c['note']}" for c in kept if c.get("note")]
+    summary = "\n".join([f"{len(questions)} questions: accepted {counts['accept']} · waiting for "
+                         f"review {counts['review']}", *notes, f"Written: {path}"])
     if show:
         print(summary)
     return {"questions": [c["record"] for c in candidates if c["decision"] == "accept"],
@@ -58,33 +61,39 @@ def golden_from_questions(questions, files=None, documents=None, llm=None, verif
 
 
 def _candidate(question, number, context):
-    """Find, check and verify the evidence of one question."""
-    record_id = f"q-{number:04d}"
+    """Find, check and verify the evidence of one question; anything but accept is review."""
+    draft = {"id": f"q-{number:04d}", "question": question, "validated": False,
+             "provenance": dict(context["provenance"])}
     hits = [passage for passage, _ in context["index"].search(question, TOP_K)]
     try:
         found = _evidence(question, hits, context["generator"]) if hits else None
     except (ModelReplyError, ValueError) as error:
-        return {"record": None, "decision": "drop", "dropped_because": f"evidence: {error}"}
+        return _review(draft, f"evidence: {error}; write the answer and the evidence yourself")
     if found is None:
-        record = {"id": record_id, "question": question, "answerable": False,
-                  "task_type": "unanswerable", "validated": False,
-                  "provenance": dict(context["provenance"])}
-        return {"record": record, "decision": "review",
-                "dropped_because": None, "note": "no passage answers it: check it is not in the "
-                                                 "documents"}
+        return _review({**draft, "answerable": False, "task_type": "unanswerable"},
+                       "no passage answers it: check it is not in the documents")
     reply, fact = found
-    problems = question_problems({**reply, "question": question}, [fact["quote"]])
-    problems = [p for p in problems if not p.startswith(("the question", "it refers"))]
-    if problems:
-        return {"record": None, "decision": "drop",
-                "dropped_because": f"code checks: {problems[0]}"}
-    record = {"id": record_id, "question": question, "expected_answer": reply["expected_answer"],
+    record = {**draft, "expected_answer": reply["expected_answer"],
               "required_facts": reply["required_facts"], "expected_evidence": [fact],
-              "answerable": True, "task_type": "fact", "validated": False,
-              "provenance": dict(context["provenance"])}
+              "answerable": True, "task_type": "fact"}
+    problems = question_problems({**reply, "question": question}, [fact["quote"]])
+    # your question may name its source or be short; the model's answer may not leak
+    problems = [p for p in problems if not p.startswith(("the question", "it refers"))]
+    problems += [f'the answer refers to its source ("{phrase}")' for phrase in LEAKS
+                 if phrase in reply["expected_answer"].lower()][:1]
+    if problems:
+        return _review(record, f"code checks: {problems[0]}")
     result = verify_question(record, context["verifier"], context["index"],
                              context["same_model"], keep_parametric=True)
+    if result["decision"] == "drop":
+        return _review(result["record"], f"{result['dropped_because']}: check the answer and "
+                                         "its required facts")
     return {key: result[key] for key in ("record", "decision", "dropped_because", "tags")}
+
+
+def _review(record, note):
+    """A question kept for a person to check, with what to look at."""
+    return {"record": record, "decision": "review", "dropped_because": None, "note": note}
 
 
 def _evidence(question, hits, generator):

@@ -40,14 +40,38 @@ def test_a_question_no_passage_answers_waits_for_review_as_unanswerable(tmp_path
     assert result["questions"] == [] and result["review"][0]["answerable"] is False
 
 
-def test_a_made_up_quote_drops_the_question_instead_of_calling_it_unanswerable(tmp_path):
-    llm = finder(1, quote="Laptops are never returned.", answer="Never.", facts=["Never"])
+@pytest.mark.parametrize("quote, answer, facts, note", [
+    ("Laptops are never returned.", "Never.", ["Never"], "the quote is not in passage 1"),
+    ("Every laptop must be returned within 14 days after the last working day.",
+     "Every laptop must be returned within 14 days after the last working day, according to "
+     "the document.", ["14 days"], "the answer refers to its source"),
+    ("Every laptop must be returned within 14 days after the last working day.",
+     "Within 14 days after the last working day.", ["14 days", "the IT help desk"],
+     "required facts not copied"),
+])
+def test_your_question_that_fails_a_check_is_kept_for_review_with_a_note(tmp_path, quote,
+                                                                          answer, facts, note):
+    llm = finder(1, quote=quote, answer=answer, facts=facts)
     result = golden_from_questions(["How long do I have to return my laptop?"],
                                    documents=DOCUMENTS, llm=llm, output=tmp_path / "g.json",
                                    workspace=tmp_path / "ws", show=False)
-    trail = (tmp_path / "g.candidates.jsonl").read_text(encoding="utf-8")
-    assert result["questions"] == result["review"] == []
-    assert "the quote is not in passage 1" in trail
+    written = json.loads((tmp_path / "g.json").read_text(encoding="utf-8"))
+    assert result["questions"] == [] and [r["decision"] for r in written] == ["review"]
+    assert written[0]["question"] == "How long do I have to return my laptop?"
+    assert note in written[0]["note"] and note in result["summary"]
+
+
+def test_a_disagreeing_round_trip_keeps_your_question_for_review(tmp_path):
+    llm = finder(1, quote="Every laptop must be returned within 14 days after the last working "
+                          "day.", answer="Within 14 days after the last working day.",
+                 facts=["14 days"])
+    disagreeing = FunctionLLM(lambda messages: "I think it is 30 days.", model="checker")
+    result = golden_from_questions(["How long do I have to return my laptop?"],
+                                   documents=DOCUMENTS, llm=llm, verifier=disagreeing,
+                                   output=tmp_path / "g.json", workspace=tmp_path / "ws",
+                                   show=False)
+    assert result["review"][0]["expected_evidence"][0]["doc_id"] == "it.md"
+    assert "round trip" in result["summary"]
 
 
 def test_bad_inputs_are_refused():

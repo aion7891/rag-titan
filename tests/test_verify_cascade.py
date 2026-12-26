@@ -78,11 +78,10 @@ def test_a_question_answered_without_documents_is_dropped_or_kept_tagged():
     assert kept["decision"] == "accept" and kept["tags"] == ["parametric"]
 
 
-def test_a_weaker_but_agreeing_answer_goes_to_review():
-    answer = "The meal allowance is 40 euros a day."          # F1 0.8: agrees, less exactly
+def test_an_agreeing_answer_in_other_words_is_accepted():
+    answer = "The meal allowance is 40 euros a day."          # F1 0.8: agrees in other words
     result = verify_question(record(), verifier(answer), INDEX, False)
-    assert 0.6 <= result["confidence"] < 0.9 and result["decision"] == "review"
-    assert result["factors"]["round_trip"] == pytest.approx(result["confidence"])
+    assert result["factors"]["round_trip"] == 1.0 and result["decision"] == "accept"
 
 
 def test_the_same_model_for_writing_and_checking_costs_a_factor():
@@ -106,9 +105,10 @@ def test_the_type_is_confirmed_from_the_record():
     assert result["record"]["task_type"] == "fact"
 
 
-@pytest.mark.parametrize("f1, factor", [(0.5, 0.7), (1.0, 1.0), (0.75, 0.85), (0.9, 0.94)])
-def test_round_trip_factor_follows_the_design(f1, factor):
-    assert round_trip_factor(f1) == pytest.approx(factor)
+def test_an_agreeing_round_trip_counts_fully_whatever_its_f1():
+    assert [round_trip_factor(f1) for f1 in (0.5, 0.75, 1.0)] == [1.0, 1.0, 1.0]
+    with pytest.raises(ValueError, match="between 0 and 1"):
+        round_trip_factor(1.5)
 
 
 def test_confidence_is_the_product_and_the_lines_decide():

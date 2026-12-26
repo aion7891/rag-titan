@@ -48,6 +48,7 @@ markdown_extensions:
 exclude_docs: |
   assets/cookbook/handbook.md
   assets/cookbook/your-rag/documents/
+  assets/cookbook/generate/documents/
   assets/cookbook/your-rag/expected/scorecard.md
   assets/cookbook/weakness-map/expected/report.md
   assets/cookbook/any-rag/documents/
@@ -67,11 +68,13 @@ nav:
       - Evaluate your own RAG: cookbook/any-rag.md
       - Evaluate a live pipeline: cookbook/live-pipeline.md
       - Build a golden set: cookbook/golden-set.md
+      - Generate a golden set: cookbook/generate-golden.md
       - Find where it fails: cookbook/weakness-map.md
   - Evaluation reference:
       - Every stage: stage-evaluation.md
       - Metrics: evaluation-metrics.md
       - Analysis (ranges, failure codes): analysis-reference.md
+      - Golden generation (checks, confidence, B1): golden-generation.md
       - Compare chunkers and RAG types: evaluation.md
   - Build a RAG:
       - RAG types: rag-types.md

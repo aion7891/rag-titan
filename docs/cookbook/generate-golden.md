@@ -1,0 +1,228 @@
+# 8. Generate a golden set with a model
+
+**Goal:** get a first golden set from your documents in minutes, with every label checked
+by a second model, then review a sample before you trust it.
+**Requirements:** `pip install rag-titan` (0.16.2 or later), [Ollama](https://ollama.com)
+running, and two small models: `ollama pull gemma3:4b` (writes) and `ollama pull qwen3:4b`
+(checks). Any provider of your [settings](../configuration.md) works the same way.
+
+Writing [a golden set by hand](golden-set.md) is the gold standard, but it is slow. Here a
+model writes questions from your documents and a **different** model checks each one. Only
+questions that pass every check are written as accepted. They still start with
+`"validated": false`: a person has not looked at them yet.
+
+## What happens to each question
+
+1. **Facts first.** The writing model lists facts from one passage, each with a quote. Code
+   finds every quote in the document; a quote that is not there is dropped.
+2. **A question from the facts only.** The model writes a question, an expected answer and the
+   required facts. Code checks the wording: a real question, no "according to the passage",
+   not starting with "it", the answer made of the evidence's words, the required facts copied
+   from the answer.
+3. **Round trip.** The checking model answers the question from the evidence alone. Its
+   answer must hold every required fact.
+4. **Closed book.** The checking model answers **without** the evidence. If it gets it right,
+   the question tests memory, not your documents, and is dropped.
+5. **Unanswerable questions.** An accepted question gets one detail changed ("laptop" →
+   "tablet"). It is kept only if none of the 20 best-matching passages answers it, and the
+   checking model cannot answer it without documents either.
+
+Each check that passes, and each factor below, sets a **confidence**: 0.9 and above is
+accepted, 0.6 to 0.9 waits for review, and anything lower is dropped. See the
+[reference](../golden-generation.md#confidence) for the factors.
+
+## 1. Generate
+
+Put your documents in a folder. To follow along exactly, download the three short company
+policies of this recipe (travel, laptops and phones, leave; about 170 words each). The ZIP
+unzips into a `docs/` folder:
+
+[Download the example policies](../assets/cookbook/generate/policies.zip){ .md-button }
+
+Then generate 12 questions:
+
+```bash
+export LLM_PROVIDER=ollama LLM_MODEL=gemma3:4b
+rag-titan golden --files docs/ --size 12 --verifier-model qwen3:4b
+```
+
+```text
+Golden set: 8 questions from 3 documents (yield 38% of 21 candidates)
+  accepted 8 · waiting for review 0 · dropped 13
+  types: fact 3, numeric 2, conditional 1, unanswerable 2
+  difficulty: easy 6
+  short of the plan: fact 2, procedural 2
+  dropped because: round trip 4, code checks 8, a passage answers it 1
+  model calls: gemma3:4b 22 (cached 9), qwen3:4b 21 (cached 1)
+Written: golden.json (and its .candidates.jsonl and .quality.json)
+Not checked by a person yet: review a sample before you trust the scores.
+```
+
+Recorded from a real run on a laptop (2.8 minutes). Models do not answer the same way twice,
+so your questions and numbers will differ.
+
+**Asked for 12, got 8.** Most candidates fail a check, and that is the point: a question that
+cannot be verified is not written. "Short of the plan" says which types are missing. Ask for
+more (`--size 20`) or add documents; small 4B models drop more than large ones.
+
+## 2. Read what was written
+
+Three files are written side by side:
+
+| File | What is in it |
+|---|---|
+| `golden.json` | the accepted questions, ready for [`evaluate_any()`](any-rag.md) and `check_golden()` |
+| `golden.candidates.jsonl` | every candidate, one per line, with its decision and why it was dropped |
+| `golden.quality.json` | the numbers of the summary: yield, types, difficulty, drop reasons, calls |
+
+One accepted question from the run:
+
+```json
+{
+  "id": "g-0004",
+  "question": "How many hours do you have to report a lost laptop?",
+  "expected_answer": "You have 24 hours to report a lost laptop to the IT help desk.",
+  "required_facts": ["24 hours"],
+  "expected_evidence": [{"doc_id": "equipment.md", "start": 298, "end": 375,
+    "quote": "A lost or stolen laptop must be reported to the IT help desk within 24 hours."}],
+  "answerable": true,
+  "task_type": "numeric",
+  "validated": false,
+  "provenance": {"generator": "gemma3:4b", "verifier": "qwen3:4b",
+                 "prompts": {"write": "write-2", "round_trip": "rt-1", "...": "..."}},
+  "difficulty": "easy",
+  "difficulty_score": 0.087,
+  "validation": {"method": "auto", "confidence": 1.0,
+                 "checks": ["quote", "code_checks", "round_trip", "closed_book", "type"]}
+}
+```
+
+The evidence is an offset span with its quote, so `check_golden()` can confirm it is still in
+the document. `provenance` records the models and prompt versions, and `validation` says it was
+checked by models, not by a person. The unanswerable question made from it points back to it:
+
+```json
+{"id": "g-0008", "question": "How many hours do you have to report a lost tablet?",
+ "answerable": false, "task_type": "unanswerable", "validated": false,
+ "provenance": {"variant_of": "g-0004", "...": "..."}}
+```
+
+A dropped candidate, from `golden.candidates.jsonl`:
+
+```json
+{"passage": "equipment.md@0-941", "requested_type": "fact", "decision": "drop",
+ "dropped_because": "round trip: the verifier's answer differs (facts 33%, F1 0.64)",
+ "round_trip": "A new employee gets a laptop on their first day of work."}
+```
+
+## 3. Review a sample
+
+!!! warning "Accepted is not the same as correct"
+    In this run 7 of the 8 accepted questions were right on review. One was incomplete:
+
+    ```json
+    {"id": "g-0002", "question": "What is the maximum price a hotel room can cost?",
+     "expected_answer": "Hotel rooms must cost less than 150 euros per night.",
+     "required_facts": ["150 euros"]}
+    ```
+
+    The travel policy allows 220 euros in London, Paris and New York. The checks cannot see
+    an exception the question does not ask about. Fix it (ask "outside London, Paris and New
+    York", or add the exception to the answer), then set `"validated": true`.
+
+Open `golden.json` and read every question, or a random sample of 20 when the set is large.
+For each, ask: does the quote prove the answer, is the answer complete, would a user ask this?
+Set `"validated": true` on the ones you checked. Then:
+
+```python
+from pathlib import Path
+from rag_titan.evaluation import check_golden
+
+docs = {p.name: p.read_text(encoding="utf-8") for p in Path("docs").glob("*.md")}
+result = check_golden("golden.json", docs)
+print(result["problems"], result["ready"])
+```
+
+```text
+[] False
+```
+
+No problems: every quote is in its document at its offsets. `ready` turns `True` once every
+question is validated. You can evaluate before that: [`evaluate_any()`](any-rag.md) accepts the
+file as it is, and its summary reminds you the labels are not checked by a person yet.
+
+## 4. Check questions you already have
+
+Real questions from users are better than invented ones. With `--verify`, rag-titan keeps your
+wording and only finds and checks the evidence:
+
+```bash
+rag-titan golden --files docs/ --questions questions.txt --verify \
+    --verifier-model qwen3:4b --output mine.json
+```
+
+```text
+4 questions: accepted 0 · waiting for review 4
+  q-0001 review: round trip: the verifier's answer differs (facts 67%, F1 0.67): check the answer and its required facts
+  q-0002 review: round trip: the verifier's answer differs (facts 33%, F1 0.41): check the answer and its required facts
+  q-0003 review: code checks: the answer refers to its source ("the passage")
+  q-0004 review: no passage answers it: check it is not in the documents
+Written: mine.json
+```
+
+Your questions are never dropped. Each one that fails a check is written for review, with a
+`"note"` that says what to look at. In this run:
+
+- **q-0001** "How much is the daily meal allowance?" found the right quote, but listed
+  "every traveller" as a required fact; the checking model's answer left it out. Remove that fact.
+- **q-0002** "Can I fly business class on a four-hour flight?" quoted the business-class rule
+  instead of the economy rule that answers it: replace the evidence.
+- **q-0003** has the right answer with "according to the passage" at the end: delete those words.
+- **q-0004** "Is there a monthly gym allowance?": no passage answers it, so it is kept as
+  unanswerable. Confirm the documents really say nothing about it.
+
+## 5. Rerun, resume and limit the cost
+
+Every model reply is stored in `.rag_titan_eval/cache.sqlite`. Running the same command again
+costs nothing and gives the same set:
+
+```text
+  model calls: gemma3:4b 0 (cached 31), qwen3:4b 0 (cached 22)
+Written: golden-v2.json (and its .candidates.jsonl and .quality.json)
+```
+
+The new file is `golden-v2.json`: an existing golden set is never overwritten. A run that was
+stopped resumes where it was. To cap the cost, `--max-calls 200` stops after 200 real calls to
+each model and still writes a valid set of what was finished.
+
+| Option | Meaning |
+|---|---|
+| `--size` | how many questions to aim for |
+| `--verifier-model` | the checking model (default: the writing model, which costs a 0.9 factor) |
+| `--workers` | model calls at the same time (default 1) |
+| `--max-calls` | the most real calls to each model |
+| `--seed` | the same seed, cache and workers give the same set |
+| `--include-review` | also write the questions waiting for review, each with `"decision"` |
+| `--keep-parametric` | keep questions the checking model answers without documents |
+| `--workspace` | the folder of the cache (default `.rag_titan_eval`) |
+
+The same from Python:
+
+```python
+from rag_titan.evaluation import generate_golden
+from rag_titan.llm import OllamaLLM
+
+result = generate_golden(files=["docs/"], size=12, llm=OllamaLLM("gemma3:4b"),
+                         verifier=OllamaLLM("qwen3:4b"))
+print(result["quality"]["yield"], len(result["questions"]), len(result["review"]))
+```
+
+## How good are the labels?
+
+The generator is tested on a corpus where the truth is known by construction: 120 made-up
+product sheets rendered from a table of 960 facts ([benchmark B1](../golden-generation.md#benchmark-b1)).
+With gemma3:4b writing and qwen3:4b checking, every accepted label so far was right. The
+reference has the numbers, and what they do not yet show.
+
+**Next:** [evaluate your RAG with the set](any-rag.md), then
+[find where it fails](weakness-map.md).

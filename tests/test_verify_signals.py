@@ -33,6 +33,9 @@ def passage(name, text, start=0):
     ("It weighs 2.5 kg.", ["2.5 kg"], "numeric"),
     ("If it is returned within 45 days, the buyer gets the full price.", ["45 days"],
      "conditional"),
+    ("Request it in the HR portal two weeks before the first day off.", ["HR portal"], "fact"),
+    ("Five days can be carried over to the next year.", ["Five days"], "fact"),
+    ("Open the portal. Next, choose a hotel.", ["portal"], "procedural"),
 ])
 def test_the_type_comes_from_the_record(answer, facts, kind):
     assert confirm_type({"expected_answer": answer, "required_facts": facts,
