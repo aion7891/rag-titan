@@ -19,15 +19,19 @@ from rag_titan.evaluation.runtime import ask_json
 REPLY_KEYS = ["question", "expected_answer", "required_facts"]
 
 
-def pick_facts(facts, task_type, rng):
+def pick_facts(facts, task_type, rng, used=()):
     """
     Return the fact to write a question of this type from (a list of one), or [] when none fits.
 
     A fact of the wanted kind is preferred; a procedural question takes the longest such quote.
-    Any fact will do for "fact"; the type is confirmed from the record later.
+    Any fact will do for "fact"; the type is confirmed from the record later. Facts in `used`
+    (spans (doc_id, start, end) that already made a question) are not offered again.
     """
     if task_type not in TYPE_GUIDE:
         raise ValueError(f"Unknown question type {task_type!r}; use {sorted(TYPE_GUIDE)}")
+    if used:
+        facts = [fact for fact in facts
+                 if (fact["doc_id"], fact["start"], fact["end"]) not in used]
     fitting = [fact for fact in facts if fact["kind"] == task_type]
     if task_type == "fact":
         fitting = fitting or list(facts)

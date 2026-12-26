@@ -13,7 +13,6 @@ waits for the first one's reply instead of calling the model again.
 
 import hashlib
 import json
-import sqlite3
 import threading
 from datetime import datetime, timezone
 
@@ -50,6 +49,9 @@ class CachedLLM(BaseLLM):
         self.calls = self.cached = 0
         self._lock = threading.Lock()
         self._pending = {}                        # key -> Event of a call in progress
+        # Imported here, so the package still imports where sqlite3 is missing (the browser).
+        import sqlite3
+
         self._db = sqlite3.connect(str(path) if path else ":memory:", check_same_thread=False)
         self._db.execute("CREATE TABLE IF NOT EXISTS replies (key TEXT PRIMARY KEY, model TEXT, "
                          "reply TEXT, created TEXT)")

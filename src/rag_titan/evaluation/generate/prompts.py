@@ -61,4 +61,17 @@ TYPE_GUIDE = {
                    "answer must state it.",
 }
 
-VERSIONS = {"facts": FACTS["version"], "write": WRITE["version"]}
+EVIDENCE = {"version": "evidence-1", "text": """\
+You find the evidence for a question in numbered passages, to test a question-answering system.
+
+Reply with a JSON object:
+  "passage": the number of the passage that answers the question, or 0 if none does,
+  "quote": the exact words of that passage that answer it, copied character for character,
+  "answer": a one- or two-sentence answer that uses only the quote,
+  "required_facts": one to three short strings copied exactly from "answer" that any correct
+  answer must contain.
+Code checks the quote against the passage. If no passage answers the question, reply
+{"passage": 0, "quote": "", "answer": "", "required_facts": []}."""}
+
+VERSIONS = {"facts": FACTS["version"], "write": WRITE["version"],
+            "evidence": EVIDENCE["version"]}

@@ -9,9 +9,12 @@ facts only (checked by code), then verification by a second model.
 
 from rag_titan.evaluation.generate.checks import content_words, question_problems
 from rag_titan.evaluation.generate.facts import extract_facts
+from rag_titan.evaluation.generate.from_questions import golden_from_questions
+from rag_titan.evaluation.generate.generate import generate_golden
 from rag_titan.evaluation.generate.passages import split_passages
 from rag_titan.evaluation.generate.plan import TYPE_MIX, make_plan, shares
 from rag_titan.evaluation.generate.writer import build_record, pick_facts, write_question
 
-__all__ = ["TYPE_MIX", "build_record", "content_words", "extract_facts", "make_plan",
-           "pick_facts", "question_problems", "shares", "split_passages", "write_question"]
+__all__ = ["TYPE_MIX", "build_record", "content_words", "extract_facts", "generate_golden",
+           "golden_from_questions", "make_plan", "pick_facts", "question_problems", "shares",
+           "split_passages", "write_question"]
