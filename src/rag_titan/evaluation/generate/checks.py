@@ -57,6 +57,13 @@ def question_problems(reply, quotes):
             + _copies(question, quotes))
 
 
+def question_text_problems(question):
+    """The checks that need only the question: shape, leakage, dangling reference."""
+    if not isinstance(question, str) or not question.strip():
+        return ["the question must be a non-empty text"]
+    return _shape(question) + _leaks(question, "") + _dangling(question)
+
+
 def _shape(question):
     words = question.split()
     problems = []

@@ -13,7 +13,8 @@ from rag_titan.evaluation.runtime.json_reply import (
     ask_json,
     check_reply,
     parse_json_reply,
+    strip_thinking,
 )
 
 __all__ = ["BudgetExhausted", "CachedLLM", "ModelReplyError", "ask_json", "cache_key",
-           "check_reply", "parse_json_reply"]
+           "check_reply", "parse_json_reply", "strip_thinking"]

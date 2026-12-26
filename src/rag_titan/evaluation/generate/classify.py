@@ -1,0 +1,43 @@
+"""
+Confirm a question's type from the record itself: models do not always write what was asked.
+
+| Observed in the record | Type |
+| answerable is false | unanswerable |
+| a required fact holds a number (an amount, a duration, a count) | numeric |
+| the answer gives steps ("first", "then", "after that", numbered) | procedural |
+| the answer states a condition ("unless", "except", "only if", "provided") | conditional |
+| otherwise | fact |
+
+Records with evidence in several passages keep the type they were written for: comparison,
+multi-hop and summary questions are confirmed by the verifier (0.16.3).
+"""
+
+import re
+
+STEPS = re.compile(r"\b(first|then|next|after that|afterwards|finally|step \d)\b|(^|\s)\d\.\s",
+                   re.I)
+CONDITION = re.compile(r"\b(unless|except|only if|only when|provided that|as long as)\b", re.I)
+DIGIT = re.compile(r"\d")
+
+
+def confirm_type(record):
+    """Return the question type the record really has."""
+    if record.get("answerable") is False:
+        return "unanswerable"
+    if len(record.get("expected_evidence") or []) > 1:
+        return record.get("task_type") or "fact"
+    answer = record.get("expected_answer") or ""
+    if any(DIGIT.search(fact) for fact in record.get("required_facts") or []):
+        return "numeric"
+    if STEPS.search(answer):
+        return "procedural"
+    if CONDITION.search(answer):
+        return "conditional"
+    return "fact"
+
+
+def numbers_in_evidence(record):
+    """Check 5 for numeric questions: every number of the answer is also in the quotes."""
+    numbers = set(re.findall(r"\d+(?:[.,]\d+)?", record.get("expected_answer") or ""))
+    quotes = " ".join(item["quote"] for item in record.get("expected_evidence") or [])
+    return numbers <= set(re.findall(r"\d+(?:[.,]\d+)?", quotes))

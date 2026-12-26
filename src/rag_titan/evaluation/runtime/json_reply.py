@@ -18,6 +18,11 @@ FENCE = re.compile(r"```(?:json)?\s*(.*?)```", re.S | re.I)
 SHAPES = {"object": dict, "list": list}
 
 
+def strip_thinking(text):
+    """A reply without the <think>...</think> blocks some models write first."""
+    return THINK.sub("", text).strip()
+
+
 class ModelReplyError(ValueError):
     """A model did not give usable JSON, even after being told what was wrong."""
 
@@ -32,7 +37,7 @@ def parse_json_reply(text):
 
     Raises a ValueError when the reply holds no JSON value.
     """
-    text = THINK.sub("", text)
+    text = strip_thinking(text)
     candidates = FENCE.findall(text) + [text]
     decoder = json.JSONDecoder()
     for candidate in candidates:
