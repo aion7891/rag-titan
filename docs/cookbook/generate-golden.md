@@ -193,12 +193,15 @@ Written: golden-v2.json (and its .candidates.jsonl and .quality.json)
 
 The new file is `golden-v2.json`: an existing golden set is never overwritten. A run that was
 stopped resumes where it was. To cap the cost, `--max-calls 200` stops after 200 real calls to
-each model and still writes a valid set of what was finished.
+each model and still writes a valid set of what was finished. If a model stops answering
+(Ollama crashes, the network drops, a key is refused), the run stops the same way, and
+`stopped` in `golden.quality.json` says why; run the same command again to go on.
 
 | Option | Meaning |
 |---|---|
 | `--size` | how many questions to aim for |
 | `--verifier-model` | the checking model (default: the writing model, which costs a 0.9 factor) |
+| `--verifier-provider` | the checking model's provider (default: the writing model's) |
 | `--workers` | model calls at the same time (default 1) |
 | `--max-calls` | the most real calls to each model |
 | `--seed` | the same seed, cache and workers give the same set |
@@ -215,6 +218,46 @@ from rag_titan.llm import OllamaLLM
 result = generate_golden(files=["docs/"], size=12, llm=OllamaLLM("gemma3:4b"),
                          verifier=OllamaLLM("qwen3:4b"))
 print(result["quality"]["yield"], len(result["questions"]), len(result["review"]))
+```
+
+## 6. Use cloud models
+
+A checker from another company catches more mistakes than a second local model, and it only
+checks, so it costs little. Three ways to use one:
+
+```bash
+# a. both models in the cloud: the writer comes from your settings
+export LLM_PROVIDER=anthropic ANTHROPIC_API_KEY=...
+rag-titan golden --files docs/ --size 12 --verifier-model claude-sonnet-5-6
+
+# b. a free local writer, a cloud checker
+export OPENAI_API_KEY=...
+rag-titan golden --files docs/ --size 12 --verifier-provider openai --verifier-model gpt-5-mini
+
+# c. Ollama's cloud models: nothing new, Ollama serves them like local ones
+rag-titan golden --files docs/ --size 12 --verifier-model gpt-oss:120b-cloud
+```
+
+With `--verifier-provider`, the checker reads only its own provider's key variable
+(`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `HF_TOKEN`) and
+uses its usual address. `LLM_API_KEY` and `LLM_BASE_URL` belong to the writer and are never sent
+to the checker's service. A missing key stops the run before the first call, with the name of
+the variable to set. Without `--verifier-model`, the provider's default model is used.
+
+!!! warning "Your documents go to the provider"
+    A cloud model reads the passages it checks. Use one only for documents you may send to that
+    company. `--max-calls` caps the cost, and the cache means a rerun is not paid twice.
+
+From Python, any two models work:
+
+```python
+from rag_titan import get_settings
+from rag_titan.evaluation import generate_golden
+from rag_titan.llm import OllamaLLM
+from rag_titan.verifier_llm import build_verifier_llm
+
+checker = build_verifier_llm(get_settings(), provider="anthropic")   # ANTHROPIC_API_KEY only
+result = generate_golden(files=["docs/"], size=12, llm=OllamaLLM("gemma3:4b"), verifier=checker)
 ```
 
 ## How good are the labels?

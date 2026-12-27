@@ -86,9 +86,9 @@ def test_bad_inputs_are_refused():
 @pytest.fixture
 def project(tmp_path, monkeypatch):
     models = Models()
-    monkeypatch.setattr(cli_generate, "build_llm",
-                        lambda settings, model=None, think=False:
-                        models.verifier if model else models.writer)
+    monkeypatch.setattr(cli_generate, "build_llm", lambda settings: models.writer)
+    monkeypatch.setattr(cli_generate, "build_verifier_llm",
+                        lambda settings, provider, model: models.verifier if model else None)
     (tmp_path / "docs").mkdir()
     for name, text in DOCUMENTS.items():
         (tmp_path / "docs" / name).write_text(text, encoding="utf-8")

@@ -176,6 +176,25 @@ Prompts are versioned (`facts-1`, `write-2`, `evidence-1`, `rt-1`, `cb-1`, `nm-1
 the versions are stored in each record's `provenance`, so a set can be traced to the prompts that
 made it.
 
+## Cloud models
+
+The writer is the model of your settings (`LLM_PROVIDER`, `LLM_MODEL`); the checker is
+`verifier`, or `build_verifier_llm(settings, provider, model)` from `rag_titan.verifier_llm`
+(the CLI's `--verifier-provider` and `--verifier-model`):
+
+| Checker | Built with | Key and address |
+|---|---|---|
+| none | the writer checks itself | (confidence factor 0.9) |
+| same provider, other model | `build_llm(settings, model)` | the writer's, `LLM_API_KEY` and `LLM_BASE_URL` included |
+| another provider | that provider's client | only its own variable (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, ...) and its default address |
+
+The last row is the safe one for a mixed setup: a key meant for the writer's gateway is never
+sent to another company. `openai_compatible` has no fixed address, so it can only be the main
+provider; `lmstudio` and `vllm` need `--verifier-model`. A model that stops answering (server
+down, network, key refused) stops the run cleanly: what was finished is written, `stopped` says
+why, and the same command resumes from the cache. The passages a cloud model checks are sent
+to its provider.
+
 ## Benchmark B1
 
 Does the generator write correct labels? B1 answers it on a corpus where the truth is known by

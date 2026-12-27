@@ -13,13 +13,14 @@ put in the settings, so they cannot end up in a report, a trace or a log.
 import os
 
 # base_url: None means LLM_BASE_URL / EMBED_BASE_URL must be set;
-# key: the variable with the key (None: no key needed, LLM_API_KEY may still give one);
+# key: the variable with the key (None: no key needed, LLM_API_KEY may still give one;
+#      Anthropic's client reads its own variable itself);
 # chat, agent, embed: default models (None: you name the model, or no embeddings)
 PROVIDERS = {
     "ollama": {"service": "Ollama", "chat": "gemma3:4b", "agent": "qwen3:4b",
                "embed": "nomic-embed-text"},
-    "anthropic": {"service": "Anthropic", "chat": "claude-haiku-5-5",
-                  "agent": "claude-haiku-5-5", "embed": None},
+    "anthropic": {"service": "Anthropic", "key": "ANTHROPIC_API_KEY",
+                  "chat": "claude-haiku-5-5", "agent": "claude-haiku-5-5", "embed": None},
     "openai": {"service": "OpenAI", "base_url": "https://api.openai.com/v1",
                "key": "OPENAI_API_KEY", "chat": "gpt-5-mini",
                "embed": "text-embedding-3-small"},
@@ -89,3 +90,39 @@ def connection(name, settings, kind):
     api_key = os.getenv(f"{prefix}_API_KEY") or (os.getenv(key_name) if key_name else None)
     return {"base_url": base_url, "api_key": api_key, "service": preset["service"],
             "key_name": key_name}
+
+
+def own_connection(name):
+    """
+    How to reach an OpenAI-compatible provider with only its own key and address.
+
+    For a second model from another provider, such as the checker of a golden set.
+    LLM_API_KEY and LLM_BASE_URL belong to the main provider (LLM_PROVIDER), so they
+    are never read here: sending them to another service would hand your key to it.
+
+    Args:
+        name: a provider in OPENAI_COMPATIBLE.
+    """
+    preset = PROVIDERS[name]
+    if not preset.get("base_url"):
+        raise ValueError(f"{preset['service']} has no fixed address, so it can only be the "
+                         "main LLM_PROVIDER (with LLM_BASE_URL); in Python, pass "
+                         "OpenAICompatibleLLM(model, base_url=..., api_key=...) instead")
+    return {"base_url": preset["base_url"], "api_key": own_key(name),
+            "service": preset["service"], "key_name": preset.get("key")}
+
+
+def own_key(name):
+    """
+    The key in the provider's own variable (OPENAI_API_KEY, ANTHROPIC_API_KEY, ...).
+
+    Args:
+        name: a provider in PROVIDERS. One that needs no key (Ollama, LM Studio,
+            vLLM) gives None; one whose variable is empty stops with its name.
+    """
+    preset = PROVIDERS[name]
+    key_name = preset.get("key")
+    if key_name and not os.getenv(key_name):
+        raise ValueError(f"{preset['service']} needs an API key: set the {key_name} "
+                         "environment variable (or .env)")
+    return os.getenv(key_name) if key_name else None

@@ -152,6 +152,7 @@ you add `--force`. See [Build a golden set](cookbook/golden-set.md).
 ```bash
 rag-titan golden --files docs/ --size 50 --verifier-model qwen3:4b
 rag-titan golden --files docs/ --questions questions.txt --verify --verifier-model qwen3:4b
+rag-titan golden --files docs/ --size 50 --verifier-provider anthropic   # local writer, Claude checks
 ```
 
 With `--size`, a model writes questions from your documents and a second model checks each one;
@@ -159,7 +160,8 @@ only questions that pass are written to `golden.json`, beside `golden.candidates
 candidate and why it was dropped) and `golden.quality.json`. With `--verify`, your own questions
 keep their wording and get their evidence found and checked; one that fails a check is kept for
 review with a note. The writing model is the one of your settings (`LLM_PROVIDER`,
-`LLM_MODEL`); `--verifier-model` picks the checking model from the same provider. Replies are
+`LLM_MODEL`); `--verifier-model` picks the checking model and `--verifier-provider` its provider,
+which then uses only its own key variable (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, ...). Replies are
 cached, so a rerun is free, and an existing file is never overwritten. See
 [Generate a golden set](cookbook/generate-golden.md) and the
 [reference](golden-generation.md).
@@ -220,6 +222,7 @@ indexed as a bundle. See [OKF knowledge bundles](okf.md).
 | `--size`      | golden      | generate this many questions from `--files` with a model |
 | `--verify`    | golden      | with `--questions`: find and check the evidence with the models |
 | `--verifier-model` | golden | the checking model (default: the writing model) |
+| `--verifier-provider` | golden | the checking model's provider, with its own key only (default: the writing model's) |
 | `--workers`, `--max-calls`, `--seed` | golden | model calls at once (default 1), the most real calls to each model, the seed (default 0) |
 | `--workspace` | golden      | the folder of the reply cache (default `.rag_titan_eval`) |
 | `--include-review`, `--keep-parametric` | golden | also write questions waiting for review; keep questions answered without documents |
