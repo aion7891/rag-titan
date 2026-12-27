@@ -13,9 +13,10 @@ Add the source text (document_text or documents) and "expected_evidence" on
 the queries to also get the token metrics, which do not depend on chunk ids.
 """
 
+from rag_titan.evaluation.stages.answer_ways import query_ranking_scores
 from rag_titan.evaluation.stages.coverage import covered_tokens, document_tokens
-from rag_titan.evaluation.stages.queries import check_k, check_queries, ranked_ids, relevance_of
-from rag_titan.evaluation.stages.ranking import RANKING_KEYS, ranking_scores
+from rag_titan.evaluation.stages.queries import check_k, check_queries, ranked_ids
+from rag_titan.evaluation.stages.ranking import RANKING_KEYS
 from rag_titan.evaluation.stages.spans import (
     as_documents,
     chunk_spans,
@@ -67,7 +68,7 @@ class RetrievalEvaluator:
         """Return the ranking and token scores of one query."""
         selected = ranked_ids(query, "retrieved_ids")[:k]
         scores = {"query_id": query["id"]}
-        scores.update(ranking_scores(selected, relevance_of(query), k))
+        scores.update(query_ranking_scores(selected, query, k))
         scores.update(self._token_scores(query, selected, by_id, documents, tokens))
         scores["latency_ms"] = query.get("retrieval_latency_ms")
         scores["missing_chunk_ids"] = [cid for cid in selected if cid not in by_id]

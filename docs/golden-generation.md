@@ -95,7 +95,9 @@ second copy found the answer too, so the record keeps it:
 | `related_evidence` | `{"doc_id", "start", "end"}` (the whole passage) | the passage is on the topic, or "answers" but the round trip on it cannot answer |
 | `conflicting_evidence` | the span, its quote and the verifier's `"answer"` | the round trip on that passage gives a different answer: the documents contradict each other |
 
-A quote that is not in its passage is ignored (counted as `unverified`), not trusted. A reply
+Scoring counts a retrieved alternative as found (see
+[alternatives in scoring](stage-evaluation.md#a-query)). A quote that is not in its passage
+is ignored (counted as `unverified`), not trusted. A reply
 that cannot be read leaves the question as it was, tagged `alternatives_unchecked`, and its
 `checks` list leaves out `"alternatives"`. A conflict's `note` names the passage and its answer;
 a person decides which document is right. `check_golden` checks these spans like

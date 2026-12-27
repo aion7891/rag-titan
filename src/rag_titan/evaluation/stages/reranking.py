@@ -12,13 +12,9 @@ Reranking evaluation: did the reranker put the relevant chunks higher?
 A gain is "after - before": above 0 means the reranker helped, below 0 means it hurt.
 """
 
-from rag_titan.evaluation.stages.queries import check_k, check_queries, ranked_ids, relevance_of
-from rag_titan.evaluation.stages.ranking import (
-    RANKING_KEYS,
-    difference,
-    first_relevant_rank,
-    ranking_scores,
-)
+from rag_titan.evaluation.stages.answer_ways import query_ranking_scores, useful_relevance
+from rag_titan.evaluation.stages.queries import check_k, check_queries, ranked_ids
+from rag_titan.evaluation.stages.ranking import RANKING_KEYS, difference, first_relevant_rank
 from rag_titan.evaluation.stages.text import average
 
 # summary key -> per-query key
@@ -62,14 +58,14 @@ class RerankingEvaluator:
 
     def _score_query(self, query, k):
         """Score one query before and after reranking."""
-        relevance = relevance_of(query)
+        relevance = useful_relevance(query)
         reranked = ranked_ids(query, "reranked_ids")
-        after = ranking_scores(reranked, relevance, k)
+        after = query_ranking_scores(reranked, query, k)
 
         retrieved = ranked_ids(query, "retrieved_ids") if "retrieved_ids" in query else None
         before = {key: None for key in RANKING_KEYS}
         if retrieved is not None:
-            before = ranking_scores(retrieved, relevance, k)
+            before = query_ranking_scores(retrieved, query, k)
 
         scores = {"query_id": query["id"]}
         for name in ("ndcg", "mrr", "precision"):

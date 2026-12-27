@@ -8,7 +8,8 @@ The gold evidence is split into **groups**: one group per piece of evidence the
 answer needs, holding every chunk that contains that piece. A group is "kept" by
 a stage when at least one of its chunks is in that stage's list. The trace says,
 stage by stage, whether all groups were kept; None means the pipeline did not
-report that stage, so nothing can be said about it.
+report that stage, so nothing can be said about it. A question with other passages that
+answer it ("alternative_chunk_ids") counts as kept when one alternative is kept instead.
 
 Where the groups come from (the first that exists):
     "relevance"             the chunks with the highest grade, one group each
@@ -30,13 +31,20 @@ def evidence_groups(query, items, documents):
     """
     Return {"groups": [set of chunk ids, ...], "spans": [(doc_id, start, end), ...] or None,
     "whole": True when every gold span lies whole inside a chunk, False when one is cut,
-    None when that cannot be told (no spans)}.
+    None when that cannot be told (no spans), "alternatives": [set of chunk ids of one
+    alternative, ...]}.
 
     Args:
         query: a query dict with its gold labels.
         items: the chunks as normalize_chunks() returns them (with "start" and "end").
         documents: {doc_id: text}, or {} when the source text is not known.
     """
+    alternatives = [set(ids) for ids in query.get("alternative_chunk_ids") or []]
+    return {**_gold_groups(query, items, documents), "alternatives": alternatives}
+
+
+def _gold_groups(query, items, documents):
+    """The groups, spans and whole of evidence_groups(), from the gold labels alone."""
     if "relevance" in query:
         return {"groups": _grade_groups(query), "spans": None, "whole": None}
 
@@ -72,10 +80,11 @@ def trace_evidence(query, found, k):
             continue
         ids = set(query[key][:k] if stage == "retrieval" else query[key])
         kept = sum(bool(group & ids) for group in groups)
+        answered = kept == len(groups) or any(way & ids for way in found.get("alternatives", []))
         if stage == "retrieval":
-            trace[stage] = "all" if kept == len(groups) else "some" if kept else "none"
+            trace[stage] = "all" if answered else "some" if kept else "none"
         else:
-            trace[stage] = kept == len(groups)
+            trace[stage] = answered
     return trace
 
 

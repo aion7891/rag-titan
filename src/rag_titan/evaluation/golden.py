@@ -38,7 +38,8 @@ from rag_titan.evaluation.stages.spans import evidence_spans
 
 # gold labels copied from a golden question to the query, when present
 GOLD_KEYS = ["expected_evidence", "expected_chunk_ids", "relevance", "expected_answer",
-             "required_facts", "expected_citations", "answerable", "max_context_tokens"]
+             "required_facts", "expected_citations", "answerable", "max_context_tokens",
+             "alternative_evidence", "related_evidence"]
 
 
 def load_golden(questions):

@@ -13,6 +13,8 @@ evidence. Scoring reads alternative_evidence as another way to find the answer, 
 related_evidence as a lower grade.
 """
 
+from rag_titan.evaluation.stages.spans import evidence_spans
+
 EXTRA_EVIDENCE = ("alternative_evidence", "related_evidence", "conflicting_evidence")
 
 
@@ -31,6 +33,51 @@ def check_extra_evidence(record):
         if not isinstance(items, list) or not all(_is_span(item) for item in items):
             raise ValueError(f"Question {record['id']!r}: {key!r} must be a list of "
                              "{'doc_id', 'start', 'end'} spans")
+
+
+def other_chunk_ids(record, chunks, documents, keys=("doc_id", "start", "end")):
+    """
+    Return the chunks of the other evidence: {"alternative_chunk_ids": [[ids of one
+    alternative], ...], "related_chunk_ids": [ids]}, only the keys that have chunks.
+
+    Each alternative is its own way to the answer, so it keeps its own list; scoring counts
+    the question found when the gold chunks or one alternative's chunks are retrieved.
+
+    Args:
+        record: a golden question (or a query with its gold keys).
+        chunks: chunk dicts with an "id" and the keys below.
+        documents: {doc_id: text}, to check the spans.
+        keys: the names of the chunk's document, start and end keys.
+    """
+    def overlapping(doc_id, start, end):
+        source, first, last = keys
+        return [chunk["id"] for chunk in chunks if chunk.get(source) == doc_id
+                and chunk.get(first) is not None and chunk.get(last) is not None
+                and chunk[first] < end and chunk[last] > start]
+
+    found = {}
+    alternatives = [_ids([span], overlapping) for span in
+                    evidence_spans(record.get("alternative_evidence") or [], documents)]
+    if any(alternatives):
+        found["alternative_chunk_ids"] = [ids for ids in alternatives if ids]
+    related = _ids(evidence_spans(record.get("related_evidence") or [], documents), overlapping)
+    if related:
+        found["related_chunk_ids"] = related
+    return found
+
+
+def scored_spans(record, documents):
+    """The spans of the alternative and related evidence, as (doc_id, start, end)."""
+    return evidence_spans([*(record.get("alternative_evidence") or []),
+                           *(record.get("related_evidence") or [])], documents)
+
+
+def _ids(spans, overlapping):
+    """The ids of the chunks holding part of any of the spans, each once, in order."""
+    ids = []
+    for span in spans:
+        ids += [chunk_id for chunk_id in overlapping(*span) if chunk_id not in ids]
+    return ids
 
 
 def extra_evidence_items(record):
