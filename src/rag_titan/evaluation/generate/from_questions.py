@@ -18,7 +18,7 @@ from rag_titan.evaluation.generate.checks import LEAKS, question_problems
 from rag_titan.evaluation.generate.outputs import free_path, write_outputs
 from rag_titan.evaluation.generate.passages import split_passages
 from rag_titan.evaluation.generate.prompts import EVIDENCE
-from rag_titan.evaluation.generate.run_context import make_context, model_calls
+from rag_titan.evaluation.generate.run_context import make_context, model_calls, waves
 from rag_titan.evaluation.runtime import ModelReplyError, ask_json
 from rag_titan.evaluation.verify.cascade import verify_question
 
@@ -32,6 +32,7 @@ def golden_from_questions(questions, files=None, documents=None, llm=None, verif
     """
     Find and check the evidence of your questions; return {"questions", "review", "summary",
     "path"}. Questions answered without documents are kept (they are yours), tagged parametric.
+    The call limit or a model that cannot answer stops the run: the questions done are written.
     """
     if llm is None:
         raise ValueError("golden_from_questions needs a model: llm=OllamaLLM('gemma3:4b'), "
@@ -42,17 +43,22 @@ def golden_from_questions(questions, files=None, documents=None, llm=None, verif
     texts = DocumentSource(files, documents).documents_for(set())
     passages = [p for name, text in sorted(texts.items()) for p in split_passages(name, text)]
     context = make_context(llm, verifier, passages, workspace, max_calls, keep_parametric=True)
-    candidates = [_candidate(question.strip(), number, context)
-                  for number, question in enumerate(questions, start=1)]
+    candidates = []          # the call limit or a failed model stops the run; the rest is kept
+    stopped = waves(list(enumerate(questions, start=1)),
+                    lambda item: _candidate(item[1].strip(), item[0], context), 1,
+                    lambda item: True, candidates.append)
     kept = [c for c in candidates if c["decision"] in ("accept", "review")]
     records = [dict(c["record"], decision=c["decision"], **({"note": c["note"]} if c.get("note")
                                                             else {})) for c in kept]
     counts = {d: sum(c["decision"] == d for c in candidates) for d in ("accept", "review", "drop")}
-    quality = {"questions": len(questions), **counts, "calls": model_calls(context)}
+    quality = {"questions": len(questions), "done": len(candidates), **counts,
+               "calls": model_calls(context), "stopped": stopped}
     path, _, _ = write_outputs(free_path(output), records, candidates, quality)
     notes = [f"  {c['record']['id']} review: {c['note']}" for c in kept if c.get("note")]
+    stop = [f"  stopped early after {len(candidates)} of {len(questions)}: {stopped}"] \
+        if stopped else []
     summary = "\n".join([f"{len(questions)} questions: accepted {counts['accept']} · waiting for "
-                         f"review {counts['review']}", *notes, f"Written: {path}"])
+                         f"review {counts['review']}", *notes, *stop, f"Written: {path}"])
     if show:
         print(summary)
     return {"questions": [c["record"] for c in candidates if c["decision"] == "accept"],

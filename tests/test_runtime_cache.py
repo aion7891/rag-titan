@@ -5,7 +5,13 @@ from concurrent.futures import ThreadPoolExecutor
 import pytest
 from runtime_fakes import Counting
 
-from rag_titan.evaluation.runtime import BudgetExhausted, CachedLLM, ask_json, cache_key
+from rag_titan.evaluation.runtime import (
+    BudgetExhausted,
+    CachedLLM,
+    ModelUnavailable,
+    ask_json,
+    cache_key,
+)
 from rag_titan.llm import FunctionLLM
 
 # ---- CachedLLM ----
@@ -106,9 +112,18 @@ def test_a_failed_call_is_not_stored_and_a_waiting_thread_tries_again():
         return "ok"
 
     llm = CachedLLM(FunctionLLM(flaky))
-    with pytest.raises(ConnectionError):
+    with pytest.raises(ModelUnavailable, match="could not answer: model down") as failed:
         llm.ask("i", "u")
+    assert isinstance(failed.value.__cause__, ConnectionError)
     assert llm.ask("i", "u") == "ok" and len(attempts) == 2
+
+
+def test_a_bug_in_the_model_code_is_not_hidden_as_an_unavailable_model():
+    def broken(messages):
+        return {}["content"]                 # a KeyError: a bug, not a failed call
+
+    with pytest.raises(KeyError):
+        CachedLLM(FunctionLLM(broken)).ask("i", "u")
 
 
 def test_threads_asking_the_same_thing_at_once_wait_for_one_slow_call():

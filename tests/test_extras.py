@@ -7,6 +7,7 @@ import re
 from pathlib import Path
 
 import pytest
+from conftest import needs_docs
 
 tomllib = pytest.importorskip("tomllib")   # Python 3.11+; the check is the same on 3.10
 
@@ -31,6 +32,7 @@ def test_all_installs_every_feature_extra():
     assert named == set(table) - DEVELOPER_EXTRAS     # a new extra must be added to all
 
 
+@needs_docs
 def test_the_install_docs_list_every_feature_extra():
     root = PYPROJECT.parent
     for page in (root / "README.md", root / "docs" / "getting-started.md"):

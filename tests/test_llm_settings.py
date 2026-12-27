@@ -3,6 +3,7 @@
 from pathlib import Path
 
 import pytest
+from conftest import needs_examples
 
 from rag_titan import RAGTitan, get_settings
 from rag_titan.factory import build_agent_llm, build_llm
@@ -58,6 +59,7 @@ def test_unknown_provider_lists_the_choices():
         build_llm(get_settings({"llm_provider": "openia"}))
 
 
+@needs_examples
 def test_rag_titan_answers_with_claude(monkeypatch):
     monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-test")
     requests = []

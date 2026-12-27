@@ -16,6 +16,9 @@ from rag_titan.okf.documents import okf_documents
 from rag_titan.pipelines import IndexingPipeline
 from rag_titan.vector_stores import MemoryStore, SQLiteStore
 
+# reading OKF bundles needs PyYAML (pip install "rag-titan[okf]"); skip without it
+pytest.importorskip("yaml")
+
 REVIEWED = ('generated: { by: agent/x, at: "2026-06-20T14:00:00Z" }\n'
             'verified: { by: "human:ana", at: "2026-06-25T09:00:00Z" }\n')
 BUNDLE = {

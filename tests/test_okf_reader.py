@@ -11,6 +11,9 @@ import rag_titan.okf.frontmatter as frontmatter_module
 from rag_titan.okf import parse_frontmatter, read_bundle
 from rag_titan.okf.frontmatter import split_frontmatter
 
+# reading OKF bundles needs PyYAML (pip install "rag-titan[okf]"); skip without it
+pytest.importorskip("yaml")
+
 CONCEPT = ("---\ntype: Metric\ntitle: Gross margin\ntags: [finance]\n---\n"
            "# Definition\nRevenue minus cost.\n")
 

@@ -8,7 +8,9 @@ of the model name and the exact messages. Asking the same thing again costs noth
 stopped resumes where it was, and a rerun gives the same golden set. max_calls is a hard limit
 on real model calls; when it is reached, BudgetExhausted stops the work that asked for more.
 It is safe to use from several threads: when two threads ask the same thing at once, the second
-waits for the first one's reply instead of calling the model again.
+waits for the first one's reply instead of calling the model again. A call that fails (the server
+is down, the network or the key is refused) raises ModelUnavailable, so a run can stop cleanly
+and keep what it finished; the replies already stored are not lost.
 """
 
 import hashlib
@@ -21,6 +23,15 @@ from rag_titan.llm.base_llm import BaseLLM
 
 class BudgetExhausted(RuntimeError):
     """The limit of real model calls is reached."""
+
+
+class ModelUnavailable(RuntimeError):
+    """A real model call failed (server down, network, key refused): stop, keep what is done."""
+
+
+# What a failed call raises: every rag-titan model turns its HTTP errors into RuntimeError.
+# A bug (KeyError, AssertionError, ...) is not one of these, so it still shows as a bug.
+CALL_ERRORS = (RuntimeError, OSError)
 
 
 def cache_key(model, messages):
@@ -68,6 +79,8 @@ class CachedLLM(BaseLLM):
         reply = None
         try:
             reply = self.llm.chat(messages)["content"]
+        except CALL_ERRORS as error:
+            raise ModelUnavailable(f"The model {self.model} could not answer: {error}") from error
         finally:
             with self._lock:
                 if reply is not None:

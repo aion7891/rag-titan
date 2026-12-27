@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 import pytest
+from conftest import needs_examples
 
 from rag_titan.evaluation import (
     compare_retrievers,
@@ -92,6 +93,7 @@ def test_bad_inputs_raise_clear_errors(parts):
         format_report([])
 
 
+@needs_examples
 def test_example_questions_match_the_example_files():
     examples = Path(__file__).parent.parent / "examples"
     files = {path.name for path in (examples / "sample_docs").glob("*.md")}

@@ -5,6 +5,8 @@ FakeLLM and FakeEmbedder replace Ollama, so the tests run anywhere,
 fast, and without downloading any model.
 """
 
+from pathlib import Path
+
 import numpy as np
 import pytest
 from fake_ollama import fake_ollama  # noqa: F401  (shares the fixture with every test)
@@ -17,6 +19,14 @@ from rag_titan.prompts import EVIDENCE_CHECK_PROMPT, ROUTER_PROMPT
 from rag_titan.retrieval import Retriever
 from rag_titan.retrieval.rerankers import KeywordReranker
 from rag_titan.vector_stores import MemoryStore
+
+# The source package on PyPI has the tests but not examples/ and docs/: tests that read them
+# skip there instead of failing.
+ROOT = Path(__file__).resolve().parent.parent
+needs_examples = pytest.mark.skipif(not (ROOT / "examples").is_dir(),
+                                    reason="examples/ is only in the repository")
+needs_docs = pytest.mark.skipif(not (ROOT / "docs").is_dir(),
+                                reason="docs/ is only in the repository")
 
 # a few words used to build small, easy to understand vectors
 VOCABULARY = ["leave", "days", "salary", "remote", "work", "office", "holiday"]
