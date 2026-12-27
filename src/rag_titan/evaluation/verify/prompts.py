@@ -36,5 +36,17 @@ question? Reply with a JSON object: {"answers": [the numbers of those passages]}
 ANSWERS_REMINDER = ('Reply with only the JSON object {"answers": [numbers]}, for example '
                     '{"answers": [3]} or {"answers": []}. No other text.')
 
+ALTERNATIVES = {"version": "alt-1", "text": """\
+Read the question and the numbered passages. Judge each passage on its own:
+- it answers the question: copy the exact words of the passage that answer it;
+- it is on the same topic but does not answer the question;
+- it is unrelated: leave it out.
+Reply with a JSON object: {"answers": [{"passage": number, "quote": "exact words"}],
+"related": [numbers]}. Use empty lists when no passage fits."""}
+ALTERNATIVES_REMINDER = ('Reply with only the JSON object, for example {"answers": [{"passage": '
+                         '2, "quote": "..."}], "related": [4]} or {"answers": [], "related": '
+                         '[]}. No other text.')
+
 VERSIONS = {"round_trip": ROUND_TRIP["version"], "closed_book": CLOSED_BOOK["version"],
-            "near_miss": NEAR_MISS["version"], "answers": ANSWERS["version"]}
+            "near_miss": NEAR_MISS["version"], "answers": ANSWERS["version"],
+            "alternatives": ALTERNATIVES["version"]}

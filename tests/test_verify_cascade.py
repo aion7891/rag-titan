@@ -48,7 +48,7 @@ def test_an_agreeing_answer_that_needs_the_documents_is_accepted():
     checked = result["record"]
     assert checked["validation"] == {"method": "auto", "confidence": 1.0,
                                      "checks": ["quote", "code_checks", "round_trip",
-                                                "closed_book", "type"]}
+                                                "closed_book", "alternatives", "type"]}
     assert checked["difficulty"] in ("easy", "medium", "hard") and "difficulty_score" in checked
     assert checked["validated"] is False                      # a person has not checked it
 

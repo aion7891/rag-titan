@@ -51,7 +51,8 @@ def answerable_candidate(seed, facts, context, rng):
         return _dropped(base, f"model reply: {error}")
     return {**base, **{key: result[key] for key in ("record", "decision", "confidence",
                                                      "dropped_because", "round_trip",
-                                                     "closed_book", "tags")}}
+                                                     "closed_book", "tags", "note",
+                                                     "alternatives")}}
 
 
 def unanswerable_candidate(source, context):

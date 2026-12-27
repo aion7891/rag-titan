@@ -94,7 +94,7 @@ def _candidate(question, number, context):
     if result["decision"] == "drop":
         return _review(result["record"], f"{result['dropped_because']}: check the answer and "
                                          "its required facts")
-    return {key: result[key] for key in ("record", "decision", "dropped_because", "tags")}
+    return {key: result[key] for key in ("record", "decision", "dropped_because", "tags", "note")}
 
 
 def _review(record, note):

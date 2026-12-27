@@ -63,6 +63,8 @@ def quality_of(candidates, records, plan, calls, stopped):
     return {"wanted": plan["size"], "written": len(kept), "candidates": len(candidates),
             **counts, "yield": counts["accept"] / len(candidates) if candidates else 0.0,
             "types": types, "difficulty": levels, "short": short, "drop_reasons": reasons,
+            "alternatives": sum(bool(r.get("alternative_evidence")) for r in kept),
+            "conflicts": sum("conflict" in (c.get("tags") or []) for c in candidates),
             "calls": calls, "stopped": stopped}
 
 
@@ -83,6 +85,9 @@ def summary_text(quality, documents, path):
     if quality["drop_reasons"]:
         lines.append("  dropped because: " + ", ".join(f"{k} {v}" for k, v in
                                                        quality["drop_reasons"].items()))
+    if quality.get("alternatives") or quality.get("conflicts"):
+        lines.append(f"  also answered by other passages: {quality['alternatives']} · "
+                     f"conflicts (waiting for review): {quality['conflicts']}")
     lines.append("  model calls: " + ", ".join(f"{name} {n['calls']} (cached {n['cached']})"
                                                for name, n in quality["calls"].items()))
     if quality["stopped"]:

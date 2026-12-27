@@ -83,7 +83,23 @@ problem, then the candidate is dropped.
 |---|---|---|
 | round trip | answers the question from the evidence alone | it misses a required fact, its token F1 with the expected answer is under 0.5, or it says it cannot answer |
 | closed book | answers without any document | it answers right: the question tests memory, not your documents (unless `keep_parametric`) |
+| alternatives | judges the 10 best other passages (BM25) in one call: which answer it, with a quote, and which are only on the topic | never drops; a passage that answers differently is a **conflict**, and the question waits for review |
 | type | code confirms the type from the record | a numeric answer's numbers are not in the quote (factor 0.6) |
+
+**Alternatives.** Policies repeat: the same rule in two handbooks. A RAG that retrieves the
+second copy found the answer too, so the record keeps it:
+
+| Field | Holds | Found when |
+|---|---|---|
+| `alternative_evidence` | `{"doc_id", "start", "end", "quote"}` | the passage answers, its quote is in it, and the round trip on that passage alone gives the same answer |
+| `related_evidence` | `{"doc_id", "start", "end"}` (the whole passage) | the passage is on the topic, or "answers" but the round trip on it cannot answer |
+| `conflicting_evidence` | the span, its quote and the verifier's `"answer"` | the round trip on that passage gives a different answer: the documents contradict each other |
+
+A quote that is not in its passage is ignored (counted as `unverified`), not trusted. A reply
+that cannot be read leaves the question as it was, tagged `alternatives_unchecked`, and its
+`checks` list leaves out `"alternatives"`. A conflict's `note` names the passage and its answer;
+a person decides which document is right. `check_golden` checks these spans like
+`expected_evidence`. Unanswerable questions skip this check: their search check is the same idea.
 
 **Type confirmation** reads the record, because models do not always write the type asked:
 
@@ -103,10 +119,14 @@ Confidence is the product of one factor per check:
 |---|---|
 | round trip | 1 when the verifier's answer agrees (every required fact, F1 0.5 or more) |
 | closed book | 1 (a correct closed-book answer drops the question instead) |
+| alternatives | 1 if no other passage answers, 0.95 if some answer the same, 0.4 if one conflicts |
 | type | 1, or 0.6 when a numeric answer's numbers are not in the quote |
 | models | 1, or 0.9 when the same model writes and checks |
 
-**0.9 and above** is accepted, **0.6 to 0.9** waits for review, **below 0.6** is dropped.
+**0.9 and above** is accepted, **0.6 to 0.9** waits for review, **below 0.6** is dropped. A
+conflict always waits for review, whatever its confidence: it is a real problem in the
+documents, worth a person's look. With the same model writing and checking, a question with an
+alternative gets 0.9 × 0.95 = 0.855 and waits for review too.
 
 !!! note "Why the round-trip factor is 1"
     The design scaled it with F1 (0.7 at F1 0.5 up to 1.0 at F1 1.0). On real documents that
@@ -163,8 +183,8 @@ Questions answered right without documents are kept (they are yours) and tagged 
 | File | Content |
 |---|---|
 | `golden.json` | accepted records (and review ones with `include_review`), ids `g-0001`, ... (`q-0001`, ... for your questions) |
-| `golden.candidates.jsonl` | every candidate with `decision`, `confidence`, `dropped_because`, the verifier's answers and tags |
-| `golden.quality.json` | `wanted`, `written`, `candidates`, counts per decision, `yield`, `types`, `difficulty`, `short`, `drop_reasons`, `calls`, `stopped` |
+| `golden.candidates.jsonl` | every candidate with `decision`, `confidence`, `dropped_because`, the verifier's answers, tags, `note` and the `alternatives` counts |
+| `golden.quality.json` | `wanted`, `written`, `candidates`, counts per decision, `yield`, `types`, `difficulty`, `short`, `drop_reasons`, `alternatives` (questions with one), `conflicts`, `calls`, `stopped` |
 
 Every model reply is cached in `workspace/cache.sqlite` under a hash of the model and the
 messages. A rerun costs no calls; a stopped run resumes. A candidate that is accepted but of a
@@ -172,7 +192,7 @@ type that already has enough is marked `surplus`; one with the wording or the ev
 question is dropped as a duplicate. With `workers` above 1, questions in one wave are written
 before they know about each other, so the set can differ slightly from a run with 1 worker.
 
-Prompts are versioned (`facts-1`, `write-2`, `evidence-1`, `rt-1`, `cb-1`, `nm-1`, `ans-2`) and
+Prompts are versioned (`facts-1`, `write-2`, `evidence-1`, `rt-1`, `cb-1`, `nm-1`, `ans-2`, `alt-1`) and
 the versions are stored in each record's `provenance`, so a set can be traced to the prompts that
 made it.
 

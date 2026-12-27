@@ -4,7 +4,13 @@ import json
 import re
 
 from rag_titan.evaluation.generate.prompts import EVIDENCE, FACTS, WRITE
-from rag_titan.evaluation.verify.prompts import ANSWERS, CLOSED_BOOK, NEAR_MISS, ROUND_TRIP
+from rag_titan.evaluation.verify.prompts import (
+    ALTERNATIVES,
+    ANSWERS,
+    CLOSED_BOOK,
+    NEAR_MISS,
+    ROUND_TRIP,
+)
 from rag_titan.llm import FunctionLLM
 
 DOCUMENTS = {
@@ -54,6 +60,8 @@ def verifier_reply(messages):
         return "I DO NOT KNOW"
     if system == ANSWERS["text"]:
         return json.dumps({"answers": []})
+    if system == ALTERNATIVES["text"]:
+        return json.dumps({"answers": [], "related": []})
     raise AssertionError(f"unexpected prompt: {system[:40]}")
 
 
