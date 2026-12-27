@@ -12,7 +12,7 @@ place the returned text and the gold evidence, not indexed.
 
 from pathlib import Path
 
-from rag_titan.cli_evaluate_golden import baseline_lines
+from rag_titan.cli_evaluate_golden import baseline_lines, required_level
 from rag_titan.evaluation.adapters import evaluate_logs, runs_from_jsonl
 from rag_titan.evaluation.adapters.evaluate import shown_text
 from rag_titan.evaluation.reports import ReportManager
@@ -50,6 +50,7 @@ def run_evaluate_runs(args):
     try:
         runs = runs_from_jsonl(args.runs, rename_map(args.rename))
         report = evaluate_logs(runs, args.golden, files=args.files, k=args.k,
+                               require_validated=required_level(args),
                                baseline=args.baseline, show=False)
     except (FileNotFoundError, ValueError) as error:
         raise SystemExit(f"rag-titan evaluate: {error}")

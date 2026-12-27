@@ -5,21 +5,28 @@
     rag-titan evaluate --files docs/*.md --golden golden.json --rag-type simple iterative
     rag-titan evaluate --files docs/*.md --golden golden.json \\
         --baseline last_report.json --fail-on-regression
+    rag-titan evaluate --files docs/*.md --golden golden.json --require-validated auto
     rag-titan evaluate --input data.json --golden golden.json     # your own logged data
 
 With --files the documents are indexed, every golden question is asked, and every stage
 is scored (embeddings too). The report gets an "analysis": error ranges, a failure code for
 every failed question, the funnel, slices by question type, and the weakest areas.
 With --input the golden file only supplies the question metadata for the slices.
+--require-validated refuses golden questions checked less than asked: yes (by a person),
+batch (or in an audited batch), auto (or accepted by the generator); see evaluation/trust.py.
 """
 
 import re
 from pathlib import Path
 
 from rag_titan.app import RAGTitan
-from rag_titan.evaluation import RAGEvaluator, analyze, collect_dataset
+from rag_titan.evaluation import RAGEvaluator, analyze, collect_dataset, load_golden
+from rag_titan.evaluation.dataset import check_reviewed
 from rag_titan.evaluation.reports import ReportManager
 from rag_titan.evaluation.reports.run import add_baseline
+
+# --require-validated word -> require_validated value
+LEVELS = {"yes": True, "batch": "batch", "auto": "auto"}
 
 
 def add_golden_option(evaluate):
@@ -27,10 +34,22 @@ def add_golden_option(evaluate):
     evaluate.add_argument("--golden", help="golden questions JSON file: with --files the "
                                            "pipeline is run on them; with --input it gives the "
                                            "question types and topics for the slices")
+    evaluate.add_argument("--require-validated", choices=list(LEVELS),
+                          help="with --golden: use only golden questions checked by a person "
+                               "(yes), also audited batches (batch), or also questions the "
+                               "generator accepted (auto); default: all, with a note")
+
+
+def required_level(args):
+    """The require_validated value of --require-validated (False when it is not given)."""
+    return LEVELS[args.require_validated] if args.require_validated else False
 
 
 def check_golden_options(args):
     """Stop with a clear message for options that do not go together with --golden."""
+    if args.input and args.require_validated:
+        raise SystemExit("rag-titan evaluate: --require-validated checks the golden questions "
+                         "that are asked; with --input the labels come from your data file")
     if args.input:
         return
     if args.questions:
@@ -49,6 +68,10 @@ def run_evaluate_golden(args, setups):
     if args.baseline and len(setups) > 1:
         raise SystemExit("rag-titan evaluate: --baseline compares one setup: "
                          "give one --rag-type, chunker, retriever and reranker")
+    try:
+        check_reviewed(load_golden(args.golden), required_level(args))
+    except (FileNotFoundError, ValueError) as error:
+        raise SystemExit(f"rag-titan evaluate: {error}")
     results = []
     for setup in setups:
         try:

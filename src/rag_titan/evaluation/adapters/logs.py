@@ -89,7 +89,7 @@ def evaluate_logs(runs, golden, files=None, documents=None, k=5, require_validat
         files: file or folder paths of the source documents (as in evaluate_any()).
         documents: instead of files: {doc_id: text}, or a function doc_id -> text.
         k: how many retrieved results are scored per question.
-        require_validated: True refuses golden questions no person has checked.
+        require_validated: True, "batch", "auto" or False, as in evaluate_any().
         baseline: an earlier report (path or dict) to compare with.
         show: print the summary.
     """

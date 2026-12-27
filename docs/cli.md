@@ -215,6 +215,7 @@ indexed as a bundle. See [OKF knowledge bundles](okf.md).
 | `--k`         | evaluate    | results scored per query with `--input` (default 5) |
 | `--baseline`  | evaluate    | an earlier JSON report: list what got worse |
 | `--fail-on-regression` | evaluate | exit with code 1 when a metric got worse than the baseline |
+| `--require-validated` | evaluate | with `--golden`: use only questions a person validated (`yes`), also audited batches (`batch`), or also ones the generator accepted (`auto`) |
 | `--questions` | golden      | questions, one per line (.txt) or a JSON list |
 | `--files`     | golden      | your documents, to suggest or find evidence quotes |
 | `--output`    | golden      | where to write (default `golden.json`) |

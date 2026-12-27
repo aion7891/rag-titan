@@ -149,7 +149,10 @@ print(result["problems"], result["ready"])
 
 No problems: every quote is in its document at its offsets. `ready` turns `True` once every
 question is validated. You can evaluate before that: [`evaluate_any()`](any-rag.md) accepts the
-file as it is, and its summary reminds you the labels are not checked by a person yet.
+file as it is, and its summary reminds you the labels are not checked by a person yet. To use
+only what passed the generator's checks, pass `require_validated="auto"` (or
+`--require-validated auto`): questions you validated and accepted ones (confidence 0.9 or
+more) are used, and anything else stops the run with its id.
 
 ## 4. Check questions you already have
 

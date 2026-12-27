@@ -140,6 +140,9 @@ alternative gets 0.9 × 0.95 = 0.855 and waits for review too.
 
 Every written record carries `"validated": false` and a validation block:
 `{"method": "auto", "confidence": 1.0, "checks": [...]}`. Only a person sets `validated`.
+`require_validated="auto"` scores with the records a person validated and the auto ones at
+0.9 or more; `"batch"` with validated ones and batches an audit accepted
+(`{"method": "batch", "error_upper": 0.10 or less}`).
 
 ## Unanswerable questions
 
