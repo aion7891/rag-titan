@@ -130,9 +130,62 @@ A dropped candidate, from `golden.candidates.jsonl`:
     an exception the question does not ask about. Fix it (ask "outside London, Paris and New
     York", or add the exception to the answer), then set `"validated": true`.
 
-Open `golden.json` and read every question, or a random sample of 20 when the set is large.
+Review the questions in the terminal, one at a time:
+
+```bash
+rag-titan golden review golden.json
+```
+
+```text
+[4/8] g-0004  numeric · easy · confidence 1.00
+  Question: How many hours do you have to report a lost laptop?
+  Answer:   You have 24 hours to report a lost laptop to the IT help desk.
+  Facts:    24 hours
+  Evidence: equipment.md@298-375 'A lost or stolen laptop must be reported to the IT help desk within 24 hours.'
+  Is the answer right, complete, and backed by the evidence?
+  (c) correct  (w) wrong  (e) edit  (s) skip  (q) quit:
+```
+
 For each, ask: does the quote prove the answer, is the answer complete, would a user ask this?
-Set `"validated": true` on the ones you checked. Then:
+
+| Key | Does |
+|---|---|
+| `c` | marks it `"validated": true`, `{"method": "human"}` |
+| `w` | asks why, and moves it to `golden.rejected.jsonl` with the reason |
+| `e` | asks for a new answer and required facts (Enter keeps each), then validates it |
+| `s` / `q` | skips it / stops |
+
+Every answer is saved at once, and `golden.original.json` keeps the first version: quit any
+time, and the same command goes on with what is left. A question waiting for review shows
+why ("Look at: conflict: ..."), and its other passages.
+
+**A large set: audit a sample.** Checking 500 questions takes a day; checking 100 takes an
+hour. An audit draws a random sample within each question type, and you mark each one right
+or wrong:
+
+```bash
+rag-titan golden audit golden.json --size 100
+```
+
+With 2 wrong out of 100, on a batch of 480 accepted questions, the audit ends with:
+
+```text
+Audit: 100 checked, 2 wrong: the error rate of the batch is at most 7.0% (95% confidence).
+Accepted (10% or less): 380 questions marked as batch 'audit-20261227-101500'; evaluate with require_validated="batch".
+```
+
+| Checked | Wrong | The error rate is at most |
+|---|---|---|
+| 50 | 0 | 7.1% |
+| 100 | 0 | 3.7% |
+| 100 | 3 | 8.5% |
+| 200 | 4 | 5.0% |
+
+At 10% or less, every question the generator accepted gets
+`{"method": "batch", "error_upper": ...}`, and `require_validated="batch"` uses them. The
+questions you checked are validated (or rejected), as in a review. Over 10%, nothing else
+changes: review them, or fix what was wrong and generate again. Questions waiting for review
+are never part of a batch: they need a person each. Then check the file:
 
 ```python
 from pathlib import Path
@@ -210,6 +263,8 @@ each model and still writes a valid set of what was finished. If a model stops a
 | `--seed` | the same seed, cache and workers give the same set |
 | `--include-review` | also write the questions waiting for review, each with `"decision"` |
 | `--keep-parametric` | keep questions the checking model answers without documents |
+| `review FILE` | a person checks each question in the terminal |
+| `audit FILE --size N --seed S` | a person checks a sample of N (default 100); a good one accepts the batch |
 | `--workspace` | the folder of the cache (default `.rag_titan_eval`) |
 
 The same from Python:

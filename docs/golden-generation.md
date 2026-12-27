@@ -201,6 +201,30 @@ Prompts are versioned (`facts-1`, `write-2`, `evidence-1`, `rt-1`, `cb-1`, `nm-1
 the versions are stored in each record's `provenance`, so a set can be traced to the prompts that
 made it.
 
+## Review and audit
+
+`review_golden(path)` (`rag-titan golden review FILE`) asks about every question no person has
+validated; `audit_golden(path, size=100, seed=0)` (`rag-titan golden audit FILE`) about a
+sample. Both take `ask` and `show` functions (default `input` and `print`), so a notebook or a
+test can drive them.
+
+| Result | The record gets |
+|---|---|
+| correct | `"validated": true`, `"validation": {"method": "human", "edited": false, "auto_confidence": ...}`; `decision` and `note` are removed |
+| edited | the new `expected_answer` and `required_facts` (each fact must be in the answer), and `"edited": true` |
+| wrong | moved to `<name>.rejected.jsonl` as `{"reason", "record"}` |
+| in an accepted batch | `"validation": {"method": "batch", "batch", "error_upper", "sample", "errors", "confidence"}` |
+
+The audit's pool is the questions the generator accepted (`method` auto, confidence 0.9 or
+more) that no person validated and that are not waiting for review. The sample is drawn in
+proportion to each `task_type` (largest remainders, at least one of each type) and shown in a
+random order. The error bound is the Wilson 95% upper bound, computed on the questions checked
+(quitting early decides on fewer). A batch is accepted at 10% or less (`trust.py`
+`MAX_BATCH_ERROR`).
+
+Each answer is written at once, through a temporary file and one rename, so the file is never
+half-written; `<name>.original.json` is written once, before the first change.
+
 ## Cloud models
 
 The writer is the model of your settings (`LLM_PROVIDER`, `LLM_MODEL`); the checker is

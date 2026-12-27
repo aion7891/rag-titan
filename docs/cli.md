@@ -166,6 +166,20 @@ cached, so a rerun is free, and an existing file is never overwritten. See
 [Generate a golden set](cookbook/generate-golden.md) and the
 [reference](golden-generation.md).
 
+## Review or audit golden questions
+
+```bash
+rag-titan golden review golden.json              # check each question: c, w, e, s, q
+rag-titan golden audit golden.json --size 100    # check a random sample of 100
+```
+
+`review` shows one question at a time with its evidence: correct validates it, wrong moves
+it to `golden.rejected.jsonl` with your reason, edit changes its answer and required facts.
+`audit` draws a sample within each question type; when the 95% upper bound of the error rate
+is 10% or less, every question the generator accepted is marked as an audited batch, which
+`--require-validated batch` uses. Both save after every answer and keep
+`golden.original.json`. See [Generate a golden set](cookbook/generate-golden.md#3-review-a-sample).
+
 ## Check an OKF bundle
 
 ```bash
@@ -220,6 +234,7 @@ indexed as a bundle. See [OKF knowledge bundles](okf.md).
 | `--files`     | golden      | your documents, to suggest or find evidence quotes |
 | `--output`    | golden      | where to write (default `golden.json`) |
 | `--force`     | golden      | template mode: overwrite `--output` if it exists |
+| `review FILE`, `audit FILE` | golden | a person checks each question, or a sample of `--size` (default 100, `--seed` 0) |
 | `--size`      | golden      | generate this many questions from `--files` with a model |
 | `--verify`    | golden      | with `--questions`: find and check the evidence with the models |
 | `--verifier-model` | golden | the checking model (default: the writing model) |
