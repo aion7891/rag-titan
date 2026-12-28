@@ -25,6 +25,7 @@ from rag_titan.evaluation.generate.candidates import (
 from rag_titan.evaluation.generate.outputs import free_path, quality_of, summary_text, write_outputs
 from rag_titan.evaluation.generate.passages import split_passages
 from rag_titan.evaluation.generate.plan import make_plan
+from rag_titan.evaluation.generate.rebalance import harden_easy, top_up_rounds
 from rag_titan.evaluation.generate.rewrites import rewrite_stage
 from rag_titan.evaluation.generate.run_context import make_context, model_calls, waves
 from rag_titan.evaluation.generate.styles import STYLE_MIX, style_counts
@@ -84,27 +85,20 @@ def generate_golden(files=None, documents=None, size=50, llm=None, verifier=None
 
 
 def _run(plan, context, workers, seed):
-    """Write and verify the answerable questions, then the unanswerable ones; number them."""
+    """
+    Write and verify the answerable questions (topped up, easy ones hardened), then the
+    unanswerable ones, then the style rewrites; number them.
+    """
     wanted = dict(plan["types"])
     done = {kind: 0 for kind in wanted}
-    candidates, stopped = [], None
-
-    def open_type(item):
-        return done.get(item[1]["task_type"], 0) < wanted.get(item[1]["task_type"], 0)
-
-    def ask(item):
-        number, item_seed = item
-        rng = random.Random(f"{seed}:{number}")
-        if "passages" in item_seed:              # comparison, multi-hop, summary
-            facts = [context["facts"](passage) for passage in item_seed["passages"]]
-            return linked_candidate(item_seed, facts, context, rng)
-        return answerable_candidate(item_seed, context["facts"](item_seed["passage"]),
-                                    context, rng)
+    candidates = []
 
     def keep(candidate):
         _count(candidate, done, wanted, candidates, context)
 
-    stopped = waves(list(enumerate(plan["seeds"])), ask, workers, open_type, keep)
+    stopped = _answerable(plan, context, workers, seed, (done, wanted, keep))
+    if not stopped:
+        stopped = harden_easy(candidates, context, workers)
     _number(candidates)              # unanswerable questions point to their source by its id
     sources = [c["record"] for c in candidates if c["decision"] == "accept"]
     if not stopped and wanted.get("unanswerable"):
@@ -120,6 +114,39 @@ def _run(plan, context, workers, seed):
         stopped = rewrite_stage(candidates, rewrites, context, workers, seed)
         _number(candidates)
     return candidates, stopped
+
+
+def _answerable(plan, context, workers, seed, counting):
+    """The waves of answerable seeds, then up to TOP_UP_ROUNDS rounds for the types short."""
+    done, wanted, keep = counting
+
+    def open_type(item):
+        return done.get(item[1]["task_type"], 0) < wanted.get(item[1]["task_type"], 0)
+
+    def ask(item):
+        number, item_seed = item
+        rng = random.Random(f"{seed}:{number}")
+        if "passages" in item_seed:              # comparison, multi-hop, summary
+            facts = [context["facts"](passage) for passage in item_seed["passages"]]
+            return linked_candidate(item_seed, facts, context, rng)
+        return answerable_candidate(item_seed, context["facts"](item_seed["passage"]),
+                                    context, rng)
+
+    def still_short():
+        return {kind: wanted[kind] - done.get(kind, 0) for kind in wanted
+                if kind != "unanswerable" and done.get(kind, 0) < wanted[kind]}
+
+    def run_wave(extra):           # numbers go on, so every seed has its own random generator
+        more = [(len(items) + number, item_seed) for number, item_seed in enumerate(extra)]
+        items.extend(more)
+        return waves(more, ask, workers, open_type, keep)
+
+    items = list(enumerate(plan["seeds"]))
+    stopped, plan["top_ups"] = waves(items, ask, workers, open_type, keep), 0
+    if not stopped:
+        stopped, plan["top_ups"] = top_up_rounds(context["index"].passages, still_short,
+                                                 run_wave, seed)
+    return stopped
 
 
 def _number(candidates):

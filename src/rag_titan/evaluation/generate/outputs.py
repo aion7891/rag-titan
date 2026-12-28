@@ -12,6 +12,8 @@ golden.quality.json (the numbers of the summary).
 import json
 from pathlib import Path
 
+from rag_titan.evaluation.generate.rebalance import difficulty_gaps
+
 
 def free_path(output):
     """The output path, or the first free "-v2", "-v3", ... next to it: a golden set is never
@@ -75,7 +77,11 @@ def quality_of(candidates, records, plan, calls, stopped):
     return {"wanted": plan["size"], "written": len(kept), "candidates": len(written),
             **counts, "yield": counts["accept"] / len(written) if written else 0.0,
             "planned": {"types": dict(plan["types"]), "styles": dict(plan.get("styles") or {})},
-            "types": types, "styles": styles, "difficulty": levels, "short": short,
+            "top_ups": plan.get("top_ups", 0),
+            "hardened": sum(c["decision"] == "hardened" for c in candidates),
+            "types": types, "styles": styles, "difficulty": levels,
+            "difficulty_target": difficulty_gaps(kept)["target"],
+            "short_difficulty": difficulty_gaps(kept)["short"], "short": short,
             "short_styles": rewrites, "drop_reasons": reasons,
             "alternatives": sum(bool(r.get("alternative_evidence")) for r in kept),
             "conflicts": sum("conflict" in (c.get("tags") or []) for c in candidates),
@@ -95,6 +101,13 @@ def summary_text(quality, documents, path):
     if quality["difficulty"]:
         lines.append("  difficulty: " + ", ".join(f"{k} {v}" for k, v in
                                                   sorted(quality["difficulty"].items())))
+    if quality.get("hardened") or quality.get("top_ups"):
+        lines.append(f"  rebalanced: {quality.get('top_ups', 0)} top-up rounds for short types · "
+                     f"{quality.get('hardened', 0)} easy questions reworded to be harder")
+    if quality.get("short_difficulty"):
+        lines.append("  difficulty short of the 30/40/30 target: " + ", ".join(
+            f"{k} {v}" for k, v in quality["short_difficulty"].items())
+            + " (some documents only have easy questions)")
     if quality["short"]:
         lines.append("  short of the plan: " + ", ".join(f"{k} {v}" for k, v in
                                                          quality["short"].items()))
