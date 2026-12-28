@@ -65,7 +65,7 @@ def quality_of(candidates, records, plan, calls, stopped):
             "types": types, "difficulty": levels, "short": short, "drop_reasons": reasons,
             "alternatives": sum(bool(r.get("alternative_evidence")) for r in kept),
             "conflicts": sum("conflict" in (c.get("tags") or []) for c in candidates),
-            "calls": calls, "stopped": stopped}
+            "moved": dict(plan.get("moved") or {}), "calls": calls, "stopped": stopped}
 
 
 def summary_text(quality, documents, path):
@@ -82,6 +82,9 @@ def summary_text(quality, documents, path):
     if quality["short"]:
         lines.append("  short of the plan: " + ", ".join(f"{k} {v}" for k, v in
                                                          quality["short"].items()))
+    if quality.get("moved"):
+        lines.append("  too few linked passages, written as one-passage questions: " + ", ".join(
+            f"{k} {v}" for k, v in quality["moved"].items()))
     if quality["drop_reasons"]:
         lines.append("  dropped because: " + ", ".join(f"{k} {v}" for k, v in
                                                        quality["drop_reasons"].items()))

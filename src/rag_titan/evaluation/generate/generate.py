@@ -17,7 +17,11 @@ that was stopped, costs nothing for what was already asked.
 import random
 
 from rag_titan.evaluation.adapters.documents import DocumentSource
-from rag_titan.evaluation.generate.candidates import answerable_candidate, unanswerable_candidate
+from rag_titan.evaluation.generate.candidates import (
+    answerable_candidate,
+    linked_candidate,
+    unanswerable_candidate,
+)
 from rag_titan.evaluation.generate.outputs import free_path, quality_of, summary_text, write_outputs
 from rag_titan.evaluation.generate.passages import split_passages
 from rag_titan.evaluation.generate.plan import make_plan
@@ -85,9 +89,12 @@ def _run(plan, context, workers, seed):
 
     def ask(item):
         number, item_seed = item
-        facts = context["facts"](item_seed["passage"])
-        return answerable_candidate(item_seed, facts, context,
-                                    random.Random(f"{seed}:{number}"))
+        rng = random.Random(f"{seed}:{number}")
+        if "passages" in item_seed:              # comparison, multi-hop, summary
+            facts = [context["facts"](passage) for passage in item_seed["passages"]]
+            return linked_candidate(item_seed, facts, context, rng)
+        return answerable_candidate(item_seed, context["facts"](item_seed["passage"]),
+                                    context, rng)
 
     def keep(candidate):
         _count(candidate, done, wanted, candidates, context)

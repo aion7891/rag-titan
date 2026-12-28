@@ -66,8 +66,11 @@ def passages_of(sizes):
 
 def test_the_plan_asks_for_the_mix_and_oversamples_answerable_seeds():
     plan = make_plan(passages_of([3, 3]), size=50)
-    assert plan["types"]["unanswerable"] == 7 and sum(plan["types"].values()) == 50
-    assert len(plan["seeds"]) == 74                     # ceil(43 answerable x 1.7 = 73.1)
+    # these documents share no rare term: the 15 linked questions go to one-passage types
+    assert plan["moved"] == {"comparison": 5, "multi_hop": 8, "summary": 2}
+    assert plan["types"] == {"fact": 23, "procedural": 11, "numeric": 7, "conditional": 4,
+                             "unanswerable": 5}
+    assert len(plan["seeds"]) == 77                     # ceil(45 answerable x 1.7 = 76.5)
     assert {seed["task_type"] for seed in plan["seeds"]} == \
         {"fact", "procedural", "numeric", "conditional"}
 
@@ -99,7 +102,9 @@ def test_a_custom_mix_and_bad_inputs():
     plan = make_plan(passages_of([2]), size=10, mix={"numeric": 1})
     assert plan["types"] == {"numeric": 10}
     assert {seed["task_type"] for seed in plan["seeds"]} == {"numeric"}
+    linked = make_plan(passages_of([2]), size=10, mix={"multi_hop": 1})
+    assert linked["types"] == {"fact": 10} and linked["moved"] == {"multi_hop": 10}
     with pytest.raises(ValueError, match="Unknown question types"):
-        make_plan(passages_of([2]), size=10, mix={"multi_hop": 1})
+        make_plan(passages_of([2]), size=10, mix={"riddle": 1})
     with pytest.raises(ValueError, match="size"):
         make_plan(passages_of([2]), size=0)

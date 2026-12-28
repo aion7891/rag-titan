@@ -26,7 +26,7 @@ def generate(tmp_path, writer, verifier, output="golden.json"):
 
 
 def test_a_model_that_goes_down_stops_the_run_and_keeps_a_valid_set(tmp_path):
-    writer, _ = dying(writer_reply, 6, "writer-model")
+    writer, _ = dying(writer_reply, 4, "writer-model")
     result = generate(tmp_path, writer, FunctionLLM(verifier_reply, model="checker"))
     stopped = result["quality"]["stopped"]
     assert "writer-model could not answer: Could not reach Ollama" in stopped
@@ -37,7 +37,7 @@ def test_a_model_that_goes_down_stops_the_run_and_keeps_a_valid_set(tmp_path):
 
 
 def test_a_rerun_after_the_model_is_back_resumes_from_the_cache(tmp_path):
-    down, _ = dying(writer_reply, 6, "writer-model")
+    down, _ = dying(writer_reply, 4, "writer-model")
     checker = FunctionLLM(verifier_reply, model="checker")
     generate(tmp_path, down, checker)
     back, calls = dying(writer_reply, 10**6, "writer-model")
@@ -46,7 +46,7 @@ def test_a_rerun_after_the_model_is_back_resumes_from_the_cache(tmp_path):
     generate_golden(documents=DOCUMENTS, size=6, llm=full, verifier=checker,
                     output=tmp_path / "fresh.json", workspace=tmp_path / "fresh", show=False)
     assert again["quality"]["stopped"] is None
-    assert len(calls) == len(full_calls) - 6          # the 6 replies before the stop were kept
+    assert len(calls) == len(full_calls) - 4          # the 4 replies before the stop were kept
 
 
 def test_your_questions_stop_cleanly_when_the_model_goes_down(tmp_path):
