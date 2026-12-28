@@ -64,7 +64,7 @@ TYPE_GUIDE = {
                    "answer must state it.",
 }
 
-LINKED = {"version": "linked-1", "text": """\
+LINKED = {"version": "linked-2", "text": """\
 You write one test question for a question-answering system that needs facts from more than
 one passage, from the labelled facts you are given and nothing else.
 
@@ -79,7 +79,8 @@ Rules:
 - "expected_answer": one to three full sentences that answer the question, using only the
   facts you list.
 - "required_facts": one to three short strings, each copied exactly from expected_answer, that
-  any correct answer must contain. A word that is only in the question is not a required fact.
+  any correct answer must contain (a summary: one per passage). A word that is only in the
+  question is not a required fact.
 - "shared" lists the words the passages have in common. Follow the type guidance you are given.
 
 Example facts: {"A1": "The reading room of the city library was designed by Mira Holt.",
@@ -92,12 +93,14 @@ Lisbon.", "required_facts": ["Lisbon"], "facts": ["A1", "B1"]}"""}
 LINKED_GUIDE = {
     "comparison": "Compare the same property of two different things, one from passage A and "
                   "one from passage B (which is larger, cheaper, sooner; how they differ). "
-                  "Name both things; the answer states both values and the comparison.",
+                  "Name both things; the answer states both values and the comparison. One "
+                  "required fact comes from each passage.",
     "multi_hop": "Ask a question that needs both passages in turn: it names something of "
                  "passage A, passage A links it to a shared word, and passage B answers about "
                  "that word. Never write the shared words in the question.",
     "summary": "Ask for an overview of the shared subject (\"What ...?\" or \"List ...\") that "
-               "needs a fact from every passage; the answer gives one point from each.",
+               "needs a fact from every passage; the answer gives one point from each, and "
+               "each point gives one required fact.",
 }
 
 EVIDENCE = {"version": "evidence-1", "text": """\

@@ -58,21 +58,22 @@ def answer_facts(facts, question):
     return kept
 
 
-def question_problems(reply, quotes):
+def question_problems(reply, quotes, max_facts=3):
     """
     Return the problems of a written question as sentences ([] when it passes every check).
 
     Args:
         reply: the writer's JSON object: "question", "expected_answer", "required_facts".
         quotes: the evidence quotes it was written from.
+        max_facts: the most required facts (a summary has one per passage, up to 5).
     """
     question, answer = reply.get("question"), reply.get("expected_answer")
     facts = reply.get("required_facts")
     if not isinstance(question, str) or not isinstance(answer, str) or not answer.strip():
         return ["question and expected_answer must be non-empty texts"]
-    if not isinstance(facts, list) or not 1 <= len(facts) <= 3 or \
+    if not isinstance(facts, list) or not 1 <= len(facts) <= max_facts or \
             not all(isinstance(fact, str) and fact.strip() for fact in facts):
-        return ["required_facts must be a list of 1 to 3 non-empty texts"]
+        return [f"required_facts must be a list of 1 to {max_facts} non-empty texts"]
     return (_shape(question) + _leaks(question, answer) + _dangling(question)
             + _facts_in_answer(facts, answer) + _facts_add(facts, question)
             + _in_evidence(answer, quotes) + _copies(question, quotes))

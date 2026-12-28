@@ -5,61 +5,13 @@ import random
 
 from generate_fakes import DOCUMENTS as FAKE_DOCUMENTS
 from generate_fakes import verifier_reply, writer_reply
+from linked_fakes import DOCUMENTS, PASSAGES, evidence_verifier, facts_of, linked_writer
 
 from rag_titan.evaluation import check_golden, generate_golden
-from rag_titan.evaluation.generate import make_plan, split_passages
+from rag_titan.evaluation.generate import make_plan
 from rag_titan.evaluation.generate.linked import linked_problems, offer_facts, write_linked
-from rag_titan.evaluation.generate.prompts import LINKED
 from rag_titan.evaluation.generate.relational import relational_seeds
-from rag_titan.evaluation.verify.prompts import ROUND_TRIP
 from rag_titan.llm import FunctionLLM
-
-DOCUMENTS = {
-    "kettle.md": "The Nimbra K4 kettle was designed by Arto Kell for small kitchens. The Nimbra "
-                 "K4 kettle weighs 1.2 kg when it is empty. Its body is made of brushed steel "
-                 "and it boils one litre in four minutes.",
-    "lamp.md": "The Wendro E1 desk lamp was also designed by Arto Kell. The Wendro E1 desk lamp "
-               "weighs 2.5 kg with its heavy base. It gives a warm light and dims in five "
-               "separate steps.",
-    "studio.md": "Arto Kell runs a small design studio in the harbour town of Saltmere. The "
-                 "studio employs nine people and opened its doors in 2011. Visitors can book a "
-                 "tour of the workshop on most Fridays.",
-}
-PASSAGES = [p for name, text in sorted(DOCUMENTS.items()) for p in split_passages(name, text)]
-
-
-def fact(passage, quote, kind="fact"):
-    start = passage["text"].index(quote)
-    return {"statement": quote, "quote": quote, "kind": kind, "doc_id": passage["doc_id"],
-            "start": passage["start"] + start, "end": passage["start"] + start + len(quote)}
-
-
-def facts_of(passage):
-    return [fact(passage, s.strip() + ".") for s in passage["text"].rstrip(".").split(". ")]
-
-
-def linked_writer(messages):
-    """Writes from the first offered fact of every passage; the question avoids shared words."""
-    system, user = messages[0]["content"], messages[-1]["content"]
-    if system != LINKED["text"]:
-        return writer_reply(messages)
-    task = json.loads(user.split("\n\nYour last")[0])
-    labels = [min(label for label in task["facts"] if label[0] == letter)
-              for letter in sorted({label[0] for label in task["facts"]})]
-    quotes = [task["facts"][label] for label in labels]
-    subject = " ".join(quotes[0].split()[1:4])
-    return json.dumps({"question": f"What else is known about the maker of the {subject}?",
-                       "expected_answer": " ".join(quotes),
-                       "required_facts": [" ".join(quotes[-1].rstrip(".").split()[-2:])],
-                       "facts": labels})
-
-
-def evidence_verifier(messages):
-    """A verifier whose round trip repeats every quote, so a two-passage answer agrees."""
-    system, user = messages[0]["content"], messages[-1]["content"]
-    if system == ROUND_TRIP["text"]:
-        return " ".join(line[2:] for line in user.split("Evidence:\n")[1].split("\n"))
-    return verifier_reply(messages)
 
 
 def test_linked_passages_make_pair_and_group_seeds():
@@ -118,7 +70,10 @@ def test_the_code_checks_of_a_linked_question():
     named = {**good, "question": "In which town does Arto Kell run a design studio?"}
     assert "writes the shared words" in linked_problems(named, offered, seed)[1][0]
     as_comparison = {**seed, "task_type": "comparison"}
-    assert linked_problems(named, offered, as_comparison)[1] == []
+    assert linked_problems(named, offered, as_comparison)[1] == [
+        "each passage needs a required fact copied from its own fact: none from A"]
+    both = {**named, "required_facts": ["small kitchens", "Saltmere"]}
+    assert linked_problems(both, offered, as_comparison)[1] == []
 
 
 def test_a_summary_needs_facts_of_three_passages_of_its_group():
@@ -127,9 +82,16 @@ def test_a_summary_needs_facts_of_three_passages_of_its_group():
     seed = {"task_type": "summary", "passages": PASSAGES + PASSAGES[:1], "terms": ["arto kell"]}
     answer = " ".join(f["quote"] for f in facts)
     asked = "What is known about the designer Arto Kell and his work?"
-    assert linked_problems(reply(asked, ["A1", "B1", "C1"], answer, ["Saltmere"]),
+    each = ["small kitchens", "Wendro E1", "Saltmere"]           # one per passage
+    assert linked_problems(reply(asked, ["A1", "B1", "C1"], answer, each),
                            offered, seed)[1] == []            # 3 of a group of 4 is enough
-    _, problems = linked_problems(reply(asked, ["A1", "B1"], answer, ["Saltmere"]), offered, seed)
+    four = {**offered, "D1": facts_of(PASSAGES[0])[1]}
+    every = each + ["1.2 kg"]                                    # a summary: one per passage
+    whole = f"{answer} {four['D1']['quote']}"
+    assert linked_problems(reply(asked, sorted(four), whole, every), four, seed)[1] == []
+    pair = {"task_type": "comparison", "passages": PASSAGES[:2], "terms": ["arto kell"]}
+    assert "1 to 3" in linked_problems(reply(asked, ["A1", "B1"], whole, every), four, pair)[1][-1]
+    _, problems = linked_problems(reply(asked, ["A1", "B1"], answer, each), offered, seed)
     assert problems[0] == "use facts of 3 passages at least: none from C, D"
 
 

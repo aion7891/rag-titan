@@ -5,7 +5,7 @@ Confidence: the product of one factor per check, and the decision it leads to.
 | round trip | 1 when the verifier's answer agrees (every required fact, F1 0.5 or more) |
 | closed book | 1 if the verifier could not answer without the documents, 0.3 if it could |
 | alternatives | 1 if no other passage answers, 0.95 if some answer the same, 0.4 if one conflicts |
-| type check | 1 if passed, 0.6 if not (numeric: the number must be in the quote) |
+| type check | 1 if check 5 passed, 0.6 if not (verify/by_type.py), or if it reclassified |
 | models | 1 if generator and verifier differ, 0.9 if they are the same model |
 
 0.90 and above: accepted. 0.60 to 0.90: review. Below 0.60: dropped; but a conflict always

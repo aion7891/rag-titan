@@ -9,7 +9,9 @@ Code picks the facts the writer may use, up to 3 of each passage, the ones that 
 term first. The writer says which ones its answer uses ("facts": ["A1", "B1"]); those become the
 evidence, in passage order (for multi-hop: the first hop, then the second). Code then checks
 that every passage gives a fact (a summary: 3 at least), that a multi-hop question does not
-write the shared term (it would let one passage answer it alone), and the usual question checks.
+write the shared term (it would let one passage answer it alone), that every passage of a
+comparison or summary holds a required fact (check 5 tests it again), and the usual question
+checks. A summary may have one required fact per passage.
 """
 
 import json
@@ -19,6 +21,8 @@ from rag_titan.evaluation.generate.checks import question_problems
 from rag_titan.evaluation.generate.prompts import LINKED, LINKED_GUIDE
 from rag_titan.evaluation.generate.relational import MIN_GROUP
 from rag_titan.evaluation.runtime import ask_json
+from rag_titan.evaluation.stages.answer_metrics import fact_found
+from rag_titan.evaluation.verify.by_type import CONTRIBUTING
 
 REPLY_KEYS = ["question", "expected_answer", "required_facts", "facts"]
 MAX_OFFERED = 3
@@ -97,4 +101,20 @@ def linked_problems(reply, offered, seed):
             and names_any(question, seed["terms"]):
         problems.append("the question writes the shared words, so one passage answers it: "
                         "ask through the fact of passage A instead")
-    return chosen, problems + question_problems(reply, [fact["quote"] for fact in chosen])
+    if seed["task_type"] in CONTRIBUTING:
+        problems += _silent(labels, chosen, reply.get("required_facts"))
+    most = len(letters) if seed["task_type"] == "summary" else 3
+    return chosen, problems + question_problems(reply, [fact["quote"] for fact in chosen], most)
+
+
+def _silent(labels, chosen, required):
+    """A problem when the quotes of a passage hold none of the required facts."""
+    if not isinstance(required, list) or not all(isinstance(fact, str) for fact in required):
+        return []                         # question_problems() reports the bad list
+    quiet = sorted({label[0] for label in labels} - {
+        label[0] for label, fact in zip(labels, chosen)
+        if any(fact_found(item, fact["quote"]) for item in required if item.strip())})
+    if not quiet:
+        return []
+    return [f"each passage needs a required fact copied from its own fact: none from "
+            f"{', '.join(quiet)}"]
