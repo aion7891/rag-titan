@@ -9,20 +9,33 @@ Policies are often repeated: the same rule in two handbooks. A RAG that retrieve
 copy found the answer too, but with only one copy labelled it would be scored as a miss.
 
 The best passages for the question that do not hold its evidence are shown to the verifier in
-one call: which answer it (with the exact words), which are only on the topic. Code looks for
-every quote in its passage and ignores one it cannot find. Then each answering passage gets the
-round trip, with that passage alone as the evidence: the same answer makes it an alternative, a
+one call: which answer it (with the exact words), which are only on the topic (a reply in
+words is turned into JSON by a short second call). Code looks for every quote in its passage:
+one it cannot find never makes an alternative. Then each answering passage gets the round
+trip, with that passage alone as the evidence: the same answer makes it an alternative, a
 different one a conflict (the documents contradict each other: a person decides), and "cannot
-answer" makes it only related.
+answer" makes it only related. When no reply can be read, the question waits for review
+(cascade.py).
 """
 
 from rag_titan.evaluation.adapters.placement import locate
-from rag_titan.evaluation.runtime import ModelReplyError, ask_json
+from rag_titan.evaluation.runtime import (
+    ModelReplyError,
+    ask_json,
+    check_reply,
+    parse_json_reply,
+    strip_thinking,
+)
 from rag_titan.evaluation.verify.answers import round_trip
-from rag_titan.evaluation.verify.prompts import ALTERNATIVES, ALTERNATIVES_REMINDER
+from rag_titan.evaluation.verify.prompts import (
+    ALTERNATIVES,
+    ALTERNATIVES_JSON,
+    ALTERNATIVES_REMINDER,
+)
 
 TOP_K = 10
 MIN_QUOTE_WORDS = 3
+MAX_JUDGEMENT = 4000  # characters of a reply in words passed to the JSON call
 
 
 def find_alternatives(verifier, record, index, top_k=TOP_K):
@@ -30,7 +43,8 @@ def find_alternatives(verifier, record, index, top_k=TOP_K):
     Return {"checked", "alternative_evidence", "related_evidence", "conflicts", "unverified"}.
 
     "checked" is False when the verifier's reply could not be read: the question then keeps its
-    own evidence only. "unverified" counts answering passages whose quote was not found.
+    own evidence only. "unverified" counts answering passages whose quote was not found: they
+    can be conflicts or related, never alternatives.
 
     Args:
         verifier: the checking model (a CachedLLM usually).
@@ -49,18 +63,29 @@ def find_alternatives(verifier, record, index, top_k=TOP_K):
         return {**found, "checked": False}
     found["related_evidence"] = [_span(hits[number]) for number in related]
     for number, span in answers:
-        if span is None:
-            found["unverified"] += 1
-            continue
-        trip = round_trip(verifier, {**record, "expected_evidence": [{"quote":
-                                                                      hits[number]["text"]}]})
-        if trip["agree"]:
-            found["alternative_evidence"].append(span)
-        elif trip["declined"]:
-            found["related_evidence"].append(_span(hits[number]))
-        else:
-            found["conflicts"].append({**span, "answer": trip["answer"]})
+        _sort_answer(found, verifier, record, hits[number], span)
     return found
+
+
+def _sort_answer(found, verifier, record, passage, span):
+    """
+    Put one answering passage in found, from the round trip on that passage alone.
+
+    A passage whose quote was not found (span None) is still checked: a different answer is a
+    conflict, with the whole passage as its span (in B1, 3 conflicts were accepted because
+    their quote was not word for word). It never becomes alternative evidence.
+    """
+    trip = round_trip(verifier, {**record, "expected_evidence": [{"quote": passage["text"]}]})
+    if span is None:
+        found["unverified"] += 1
+    if trip["agree"]:
+        if span is not None:
+            found["alternative_evidence"].append(span)
+    elif trip["declined"]:
+        found["related_evidence"].append(_span(passage))
+    else:
+        whole = {**_span(passage), "quote": passage["text"]}
+        found["conflicts"].append({**(span or whole), "answer": trip["answer"]})
 
 
 def _candidates(record, index, top_k):
@@ -78,9 +103,7 @@ def _judge(verifier, question, hits):
     Raises:
         ModelReplyError: when the verifier gives no usable {"answers": [...]} object.
     """
-    listing = "\n\n".join(f"[{n}] {p['text']}" for n, p in enumerate(hits, start=1))
-    reply = ask_json(verifier, ALTERNATIVES["text"],
-                     f"Question: {question}\n\n{listing}\n\n{ALTERNATIVES_REMINDER}", ["answers"])
+    reply = _judgement(verifier, question, hits)
     answers, related = reply["answers"], reply.get("related") or []
     if not isinstance(answers, list) or not isinstance(related, list):
         raise ModelReplyError('"answers" and "related" must be lists', str(reply))
@@ -92,6 +115,25 @@ def _judge(verifier, question, hits):
             picked[number] = _located(entry.get("quote"), hits[number])
     numbers = {_number(value, len(hits)) for value in related} - {None} - set(picked)
     return list(picked.items()), sorted(numbers)
+
+
+def _judgement(verifier, question, hits):
+    """
+    The verifier's {"answers", "related"} object. A reply in words is turned into JSON by a
+    short second call that sees that reply, not the passages (prompt alternatives_json).
+
+    Raises:
+        ModelReplyError: when neither reply gives the object.
+    """
+    listing = "\n\n".join(f"[{n}] {p['text']}" for n, p in enumerate(hits, start=1))
+    reply = verifier.ask(ALTERNATIVES["text"],
+                         f"Question: {question}\n\n{listing}\n\n{ALTERNATIVES_REMINDER}")
+    try:
+        return check_reply(parse_json_reply(reply, "object"), ["answers"])
+    except ValueError:
+        words = strip_thinking(reply)[-MAX_JUDGEMENT:]
+        return ask_json(verifier, ALTERNATIVES_JSON["text"],
+                        f"Question: {question}\n\nYour judgement:\n{words}", ["answers"])
 
 
 def _number(value, count):

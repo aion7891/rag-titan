@@ -9,7 +9,8 @@ The verification cascade of a written question, cheapest check first.
 3. closed book: if the verifier answers right without documents, it drops (or is tagged
    "parametric" and kept, with keep_parametric=True)
 4. alternatives: other passages that answer it too become alternative_evidence; one that answers
-   differently is a conflict, and the question waits for review (verify/alternatives.py)
+   differently is a conflict, and the question waits for review (verify/alternatives.py); so
+   does a question whose check 4 could not be read
 5. type: the type is confirmed from the record; a numeric answer's numbers must be in the quotes
 Then the confidence is the product of the factors (verify/confidence.py), and the difficulty is
 measured.
@@ -74,6 +75,8 @@ def verify_question(record, verifier, index, same_model, keep_parametric=False,
     checked = {**record, **_other_evidence(found), "task_type": confirmed,
                **_without_signals(difficulty({**record, "task_type": confirmed}, index))}
     decision = "review" if found["conflicts"] else decide(value, accept_at, review_at)
+    if decision == "accept" and not found["checked"]:
+        decision = "review"  # check 4 could not run: other passages may answer it differently
     return _result(checked, decision, value, factors, None, trip, book, tags, found)
 
 
@@ -101,6 +104,9 @@ def _result(record, decision, value, factors, why, trip, book, tags=(), found=No
         first = found["conflicts"][0]
         note = (f"conflict: {first['doc_id']}@{first['start']}-{first['end']} answers "
                 f"differently ({first['answer'][:80]!r}): check which document is right")
+    elif found and not found["checked"] and decision == "review":
+        note = ("other passages not checked (the verifier's reply could not be read): check "
+                "that no other document answers it differently")
     summary = None if found is None else {
         "checked": found["checked"], "alternatives": len(found["alternative_evidence"]),
         "related": len(found["related_evidence"]), "conflicts": len(found["conflicts"]),

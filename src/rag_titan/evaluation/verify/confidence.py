@@ -28,7 +28,7 @@ CONFLICT = 0.4
 
 
 def round_trip_factor(f1):
-    """The round-trip factor of an agreeing answer (token F1 0.5 to 1): 1, whatever the F1."""
+    """The round-trip factor of an agreeing answer: 1, whatever its token F1 (0 to 1)."""
     if not 0 <= f1 <= 1:
         raise ValueError(f"f1 must be between 0 and 1, got {f1!r}")
     return 1.0

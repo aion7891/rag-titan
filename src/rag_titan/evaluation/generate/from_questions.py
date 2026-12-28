@@ -14,7 +14,7 @@ for review as "unanswerable": a person should confirm the documents really do no
 
 from rag_titan.evaluation.adapters.documents import DocumentSource
 from rag_titan.evaluation.adapters.placement import locate
-from rag_titan.evaluation.generate.checks import LEAKS, question_problems
+from rag_titan.evaluation.generate.checks import LEAKS, answer_facts, question_problems
 from rag_titan.evaluation.generate.outputs import free_path, write_outputs
 from rag_titan.evaluation.generate.passages import split_passages
 from rag_titan.evaluation.generate.prompts import EVIDENCE
@@ -80,8 +80,8 @@ def _candidate(question, number, context):
                        "no passage answers it: check it is not in the documents")
     reply, fact = found
     record = {**draft, "expected_answer": reply["expected_answer"],
-              "required_facts": reply["required_facts"], "expected_evidence": [fact],
-              "answerable": True, "task_type": "fact"}
+              "required_facts": answer_facts(reply["required_facts"], question),
+              "expected_evidence": [fact], "answerable": True, "task_type": "fact"}
     problems = question_problems({**reply, "question": question}, [fact["quote"]])
     # your question may name its source or be short; the model's answer may not leak
     problems = [p for p in problems if not p.startswith(("the question", "it refers"))]
@@ -119,5 +119,6 @@ def _evidence(question, hits, generator):
     start, end = span
     fact = {"doc_id": passage["doc_id"], "start": passage["start"] + start,
             "end": passage["start"] + end, "quote": passage["text"][start:end]}
-    facts = reply["required_facts"] if isinstance(reply["required_facts"], list) else []
+    facts = [str(item) for item in reply["required_facts"]] \
+        if isinstance(reply["required_facts"], list) else []
     return {"expected_answer": str(reply["answer"]), "required_facts": facts}, fact

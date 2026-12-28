@@ -48,7 +48,8 @@ def writer_reply(messages):
         passage = re.search(r"\[1\] (.*?)(\n\n\[|\Z)", user, re.S).group(1)
         quote = sentences(passage)[0]
         return json.dumps({"passage": 1, "quote": quote, "answer": quote,
-                           "required_facts": [quote.split()[-2]]})
+                           "required_facts": [(re.findall(r"\d+ \w+", quote)
+                                               or [quote.split()[-2]])[0]]})
     return verifier_reply(messages)          # one model in both roles
 
 

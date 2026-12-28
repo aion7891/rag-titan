@@ -1,8 +1,8 @@
 # Golden generation reference
 
 How `generate_golden()` and `golden_from_questions()` write and check golden questions: every
-step, check, threshold and output, and what the B1 benchmark measured. For a walk-through,
-see the recipe [Generate a golden set](cookbook/generate-golden.md).
+step, check, threshold and output, and what the benchmarks B1 and B2 measured. For a
+walk-through, see the recipe [Generate a golden set](cookbook/generate-golden.md).
 
 ## The two functions
 
@@ -74,6 +74,7 @@ problem, then the candidate is dropped.
 | no leak | no "the passage", "the document", "according to the", "mentioned above", ... |
 | self-contained | does not start with "it", "they", "this", ... and has no "this policy", "that rule" |
 | facts in answer | every required fact is copied from the expected answer |
+| facts add | at least one required fact is more than words of the question ("Pemba C3 drone" for "Where are Pemba C3 drones built?" is not: every answer holds it); the others are left out of the record |
 | answer from evidence | at least 70% of the answer's content words are in the quotes |
 | not a copy | the question is not more than 80% the same as a quote |
 
@@ -81,9 +82,9 @@ problem, then the candidate is dropped.
 
 | Check | What the verifier does | Fails when |
 |---|---|---|
-| round trip | answers the question from the evidence alone | it misses a required fact, its token F1 with the expected answer is under 0.5, or it says it cannot answer |
+| round trip | answers the question from the evidence alone | it misses a required fact (whole words: "7 hours" is not in "37 hours"), or it says it cannot answer; a record whose facts all repeat the question needs token F1 0.5 or more with the expected answer instead |
 | closed book | answers without any document | it answers right: the question tests memory, not your documents (unless `keep_parametric`) |
-| alternatives | judges the 10 best other passages (BM25) in one call: which answer it, with a quote, and which are only on the topic | never drops; a passage that answers differently is a **conflict**, and the question waits for review |
+| alternatives | judges the 10 best other passages (BM25) in one call: which answer it, with a quote, and which are only on the topic | never drops; a passage that answers differently is a **conflict**, and the question waits for review; so does a question whose check could not be read |
 | type | code confirms the type from the record | a numeric answer's numbers are not in the quote (factor 0.6) |
 
 **Alternatives.** Policies repeat: the same rule in two handbooks. A RAG that retrieves the
@@ -97,9 +98,12 @@ second copy found the answer too, so the record keeps it:
 
 Scoring counts a retrieved alternative as found (see
 [alternatives in scoring](stage-evaluation.md#a-query)). A quote that is not in its passage
-is ignored (counted as `unverified`), not trusted. A reply
-that cannot be read leaves the question as it was, tagged `alternatives_unchecked`, and its
-`checks` list leaves out `"alternatives"`. A conflict's `note` names the passage and its answer;
+(counted as `unverified`) never makes an alternative, but the passage still gets the round
+trip: a different answer is a conflict, with the whole passage as its span. A reply in words
+instead of JSON is turned into JSON by a short second call that sees only that reply (prompt
+`alt-json-1`; qwen3:4b answered in words 44% of the time in B1). A reply that still cannot be
+read sends the question to review, tagged `alternatives_unchecked`, with a note; its `checks`
+list leaves out `"alternatives"`. A conflict's `note` names the passage and its answer;
 a person decides which document is right. `check_golden` checks these spans like
 `expected_evidence`. Unanswerable questions skip this check: their search check is the same idea.
 
@@ -119,7 +123,7 @@ Confidence is the product of one factor per check:
 
 | Factor | Value |
 |---|---|
-| round trip | 1 when the verifier's answer agrees (every required fact, F1 0.5 or more) |
+| round trip | 1 when the verifier's answer agrees (see the round trip above) |
 | closed book | 1 (a correct closed-book answer drops the question instead) |
 | alternatives | 1 if no other passage answers, 0.95 if some answer the same, 0.4 if one conflicts |
 | type | 1, or 0.6 when a numeric answer's numbers are not in the quote |
@@ -130,13 +134,14 @@ conflict always waits for review, whatever its confidence: it is a real problem 
 documents, worth a person's look. With the same model writing and checking, a question with an
 alternative gets 0.9 × 0.95 = 0.855 and waits for review too.
 
-!!! note "Why the round-trip factor is 1"
-    The design scaled it with F1 (0.7 at F1 0.5 up to 1.0 at F1 1.0). On real documents that
-    sent right answers to review only because the verifier worded them differently: in a run
-    on three short policies, all 8 such questions were right, and in B1, 61 of 62. The
-    required facts say whether an answer is right; F1 mostly says how it is phrased. F1 0.5
-    stays the floor below which an answer disagrees. These values are starting points until
-    they are calibrated against human labels (benchmark B2).
+!!! note "Why the round-trip factor is 1, and the facts decide"
+    The design scaled the factor with F1 (0.7 at F1 0.5 up to 1.0 at F1 1.0), and an answer
+    under F1 0.5 disagreed. Both measured how an answer is worded, not whether it is right:
+    on three short policies all 8 questions the scaling sent to review were right, and in B2
+    the F1 floor alone dropped 72 of 100 human labels (a right one-sentence answer to "triplet
+    oxygen" has F1 0.27) while catching none of the 200 corrupted ones. Since 0.16.3 the
+    required facts decide, as whole words, and F1 0.5 decides only for a record with no fact
+    that adds to its question.
 
 Every written record carries `"validated": false` and a validation block:
 `{"method": "auto", "confidence": 1.0, "checks": [...]}`. Only a person sets `validated`.
@@ -249,7 +254,9 @@ to its provider.
 Does the generator write correct labels? B1 answers it on a corpus where the truth is known by
 construction: 120 made-up product sheets ("The Nimbra K4 kettle comes with a warranty of 18
 months.") rendered from a table of 960 facts, with 2 attributes left out of every sheet. Every
-product, value and person is invented, so a model cannot know an answer from training. Code
+product, value and person is invented, so a model cannot know an answer from training. Since
+0.16.3 it adds 30 catalog pages of short notes that repeat 240 sheet facts: half word for word,
+half with the value changed ("lasts 37 hours" for 7), to test the alternatives check. Code
 scores every accepted record against the table:
 
 | Measured | Definition |
@@ -257,33 +264,95 @@ scores every accepted record against the table:
 | answer precision | the expected answer holds every value of the fact its evidence points at |
 | evidence precision | an evidence span covers a planted fact sentence and holds its values |
 | unanswerable validity | the product asked about lacks the attribute, or does not exist |
+| alternative recall | of the word-for-word copies of a record's fact, the share in its `alternative_evidence` |
+| conflict recall | of the changed copies, the share in its `conflicting_evidence` |
+| conflicts accepted | accepted records with a changed copy (each should wait for review) |
 
-Run with `gemma3:4b` writing and `qwen3:4b` checking, 150 questions asked, seed 7:
+Run with `gemma3:4b` writing and `qwen3:4b` checking, 150 questions asked, 30 catalogs, seed 7:
 
 | Result | Value | 95% lower bound | Target |
 |---|---|---|---|
-| answer precision | **125 / 125** | 97.0% | 97% or more |
-| evidence precision | **125 / 125** | 97.0% | 99% or more |
-| unanswerable validity | **21 / 21** (2 checked by hand) | 84.5% | 98% or more |
-| accepted questions that name their product | 123 / 125 | | |
-| yield | 60%: 146 accepted, 96 dropped, of 242 candidates | | |
+| answer precision | **116 / 116** | 96.8% | 97% or more |
+| evidence precision | **116 / 116** | 96.8% | 99% or more |
+| unanswerable validity | **21 / 21** (1 checked by hand) | 84.5% | 98% or more |
+| questions waiting for review that are right | 20 / 20 | | |
+| alternative recall | **24 / 25** (precision 24 / 25) | | 90% or more |
+| conflict recall | **19 / 20** | | |
+| conflicts accepted | **1** | | 0 |
+| yield | 55%: 137 accepted, 20 waiting for review, of 251 candidates | | |
 
-Accepted by type: fact 64, procedural 32, numeric 22, conditional 7, unanswerable 21. A first
-run from an empty cache took about an hour on a laptop (about 660 model calls); later runs
-reuse the cache.
+Accepted by type: fact 61, procedural 30, numeric 22, conditional 3, unanswerable 21. A first
+run from an empty cache took 7.3 hours on a laptop (about 660 model calls; the alternatives
+check judges 10 passages in one call, about a minute each for qwen3:4b); later runs reuse the
+cache.
 
-What these numbers do **not** show yet:
+The first run of 0.16.3 found what these numbers needed: a required fact was found inside a
+bigger number ("7 hours" in "37 hours"), facts that only repeat the question made any answer
+agree, and qwen3:4b judged the passages in words instead of JSON 44% of the time, so 30 of 150
+kept records were never checked for other passages. With whole-word facts, the "facts add"
+check, the short JSON call and a review for an unread check, conflicts accepted went from 4 to
+1 and alternative recall from 79% to 96%.
 
-- **Small samples.** No accepted label was wrong, but 125 records only prove precision above
-  97.0% at 95% confidence, and 21 unanswerable ones above 84.5%. The evidence target (99%)
-  needs a larger run.
-- **Ambiguous questions.** 2 accepted questions do not name their product ("How do I reset the
-  router?"): their label is right for their evidence, but other sheets answer them too. Finding
-  other passages that also answer a question is the alternatives check of 0.16.3.
+What these numbers do **not** show:
+
+- **The one accepted conflict.** The checker named the wrong passage and changed the quote
+  ("designed by Ida Marsh" for "designed by the engineer Ida Marsh"), so the copy was never
+  checked. Review a sample: a person sees it in the documents.
+- **Ambiguous questions.** "How do I reset the router?" names no product: 6 router sheets give
+  6 answers, all are flagged as conflicts and it waits for review. That is the right outcome,
+  but the scorer counts those 5 extra conflicts against precision (19 / 24).
+- **Small samples.** 116 records only prove precision above 96.8% at 95% confidence, and 21
+  unanswerable ones above 84.5%. The evidence target (99%) needs a larger run.
 - **Incomplete answers.** On real documents, a question can miss an exception it does not ask
   about (a hotel limit of 150 euros, with 220 in three cities). The planted corpus has no
-  exceptions, so B1 cannot measure this. Review a sample.
-- **Calibration.** The confidence factors and lines are not yet fitted to human labels (B2).
+  exceptions, so B1 cannot measure this.
 
-Run it yourself, with any models: `python tools/benchmarks/b1_run.py --size 150` (needs a
-clone of the repository; it writes a `.b1.json` report beside the golden set).
+Run it yourself, with any models: `python tools/benchmarks/b1_run.py --size 150 --catalogs 30`
+(needs a clone of the repository; it writes a `.b1.json` report beside the golden set).
+
+## Benchmark B2
+
+Does the checker accept labels people wrote, and reject wrong ones? B2 takes 100 answerable
+questions of SQuAD 2.0 dev (Rajpurkar et al., 2018; CC BY-SA 4.0; downloaded on demand, never
+committed), 3 per Wikipedia article at most. Each becomes a golden record: the first human
+answer, as required fact the shortest answer within it that someone marked ("Adriatic" in "the
+Adriatic"), and the paragraph as evidence. Each also gets two corrupted copies, 200 in all:
+
+| Corruption | What changes | The checker should |
+|---|---|---|
+| answer swapped | the answer of another question of the same article, not in the paragraph | reject it |
+| evidence moved | another paragraph of the article, without the answer, as evidence | reject it |
+
+All 300 go through `verify_question()` with `qwen3:4b` checking and `keep_parametric=True`
+(a question the model answers without the paragraph is tagged, not dropped):
+
+| Result | Value | 95% lower bound | Target |
+|---|---|---|---|
+| corrupted rejected | **200 / 200** (100 swapped, 100 moved) | 98.1% | 95% or more |
+| human labels accepted | **68 / 100** | | 90% or more |
+| human labels accepted or waiting for review | 86 / 100 | | |
+| confidence 0.9 or more that is a human label | 68 / 68 | 94.7% | |
+| answered without the paragraph (tagged parametric) | 13 / 100 | | |
+
+No wrong label was accepted, and no human label landed between 0.6 and 0.9. Of the 32 human
+labels not accepted:
+
+- **18 wait for review as conflicts.** SQuAD questions are written for one paragraph and often
+  do not name their subject ("What is the size of the school's endowment?"), so another
+  paragraph of the article answers something else: the North Sea for the Meuse, Aristotle for
+  Newtonian mechanics. Some are real differences between paragraphs ($32 billion in 2011
+  against $37.6 billion). In your own set, a question that does not name its subject is worth
+  rewording anyway.
+- **14 are dropped.** 8 for the form of the human answer: "Turing machines" for the
+  verifier's "Turing machine", "74,000 (BP" cut inside a bracket, an answer already in its
+  question ("Mercury" for a mercury vapor turbine); 3 times the verifier could not answer; 3
+  times it answered something else from the paragraph.
+
+So the accept line holds (everything at 0.9 or more was right, here and in B1), and the 90%
+target is missed for reasons of SQuAD's question style, not wrong labels. The confidence
+factors are still not fitted: every record scored 1, 0.95, 0.4 or 0, so B2 has nothing in
+the middle to fit them to.
+
+Run it yourself: `python tools/benchmarks/b2_run.py --size 100` (needs a clone of the
+repository; it downloads SQuAD 2.0 dev, about 4 MB, into `.rag_titan_eval/b2/` and writes
+`b2.json` there).

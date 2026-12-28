@@ -8,6 +8,7 @@ The code checks of a written question: no model, only rules.
 | leakage | no "the passage", "this document", "according to the text", "mentioned above", ... |
 | dangling reference | no start with "it", "they", "this"...; no "this policy" without a name |
 | facts in answer | every required fact is in the expected answer (check_golden() needs it) |
+| facts add | at least one required fact is not just words of the question |
 | answer in evidence | at least 70% of the answer's content words are in the quotes |
 | not a copy | the question is not more than 80% the same as a quote |
 """
@@ -37,6 +38,26 @@ def content_words(text):
     return {word[:-1] if len(word) > 3 and word.endswith("s") else word for word in words}
 
 
+def answer_facts(facts, question):
+    """
+    The required facts that add something to the question.
+
+    A fact whose content words are all in the question ("Pemba C3 drone" for "Where are
+    Pemba C3 drones built?") is in every answer, right or wrong, so it proves nothing.
+
+    Args:
+        facts: the required facts of a record.
+        question: its question.
+    """
+    asked = {word for word in content_words(question) if len(word) > 1}
+    kept = []
+    for fact in facts:
+        words = {word for word in content_words(fact) if len(word) > 1}
+        if not words or not words <= asked:
+            kept.append(fact)
+    return kept
+
+
 def question_problems(reply, quotes):
     """
     Return the problems of a written question as sentences ([] when it passes every check).
@@ -53,8 +74,8 @@ def question_problems(reply, quotes):
             not all(isinstance(fact, str) and fact.strip() for fact in facts):
         return ["required_facts must be a list of 1 to 3 non-empty texts"]
     return (_shape(question) + _leaks(question, answer) + _dangling(question)
-            + _facts_in_answer(facts, answer) + _in_evidence(answer, quotes)
-            + _copies(question, quotes))
+            + _facts_in_answer(facts, answer) + _facts_add(facts, question)
+            + _in_evidence(answer, quotes) + _copies(question, quotes))
 
 
 def question_text_problems(question):
@@ -90,6 +111,13 @@ def _dangling(question):
 def _facts_in_answer(facts, answer):
     missing = [fact for fact in facts if fact.lower().strip() not in answer.lower()]
     return [f"required facts not copied from the expected answer: {missing}"] if missing else []
+
+
+def _facts_add(facts, question):
+    if answer_facts(facts, question):
+        return []
+    return ["the required facts only repeat the question: copy the words of the answer that "
+            "the question does not say"]
 
 
 def _in_evidence(answer, quotes):

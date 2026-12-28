@@ -163,7 +163,7 @@ $t(A)$ and $t(Y)$ their normalised token sequences.
 | Answer Token Recall | `answer_recall` | $\dfrac{\#\text{matched token occurrences}}{\lvert t(Y) \rvert}$ | How much of the reference answer is represented. |
 | Answer F1 | `answer_f1` | $\dfrac{2 P_a R_a}{P_a + R_a}$ | Balance answer token precision and recall. |
 | ROUGE-L F1 | `rouge_l_f1` | $\dfrac{2 P_{LCS} R_{LCS}}{P_{LCS} + R_{LCS}}$ | Longer answers: overlap by longest common subsequence, so word order counts. |
-| Required Fact Coverage | `required_fact_coverage` | $\dfrac{\#\text{required facts in the answer}}{\#\text{required facts}}$ | Are the mandatory facts present? Matched as phrases, ignoring case. |
+| Required Fact Coverage | `required_fact_coverage` | $\dfrac{\#\text{required facts in the answer}}{\#\text{required facts}}$ | Are the mandatory facts present? Matched as whole words, ignoring case ("7 hours" is not in "37 hours"). |
 | Citation Precision | `citation_precision` | $\dfrac{\#\text{correct cited ids}}{\#\text{cited ids}}$ | Do the citations point to the right sources? |
 | Citation Recall | `citation_recall` | $\dfrac{\#\text{correct cited ids}}{\#\text{expected ids}}$ | Is every expected source cited? |
 | Citation F1 | `citation_f1` | $\dfrac{2PR}{P+R}$ | Balance citation precision and recall. |

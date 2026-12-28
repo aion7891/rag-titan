@@ -31,23 +31,44 @@ class ModelReplyError(ValueError):
         self.reply = reply
 
 
-def parse_json_reply(text):
+def parse_json_reply(text, shape=None):
     """
     Return the first JSON value in a reply: inside a code fence if there is one, else anywhere.
 
-    Raises a ValueError when the reply holds no JSON value.
+    With a shape, the first value of that shape is returned, so a "[1]" in the words before an
+    object is skipped; when the reply has none, the first value of any shape is (check_reply()
+    then names the problem).
+
+    Args:
+        text: the model's reply.
+        shape: None, "object" or "list".
+
+    Raises:
+        ValueError: when the reply holds no JSON value.
     """
-    text = strip_thinking(text)
-    candidates = FENCE.findall(text) + [text]
-    decoder = json.JSONDecoder()
-    for candidate in candidates:
-        for start, char in enumerate(candidate):
-            if char in "{[":
+    values = _json_values(strip_thinking(text))
+    if not values:
+        raise ValueError("the reply has no JSON")
+    wanted = [value for value in values if shape and isinstance(value, SHAPES[shape])]
+    return (wanted or values)[0]
+
+
+def _json_values(text):
+    """The top-level JSON values of the code fences, then of the whole text, in order."""
+    decoder, values = json.JSONDecoder(), []
+    for candidate in FENCE.findall(text) + [text]:
+        start = 0
+        while start < len(candidate):
+            if candidate[start] in "{[":
                 try:
-                    return decoder.raw_decode(candidate, start)[0]
-                except json.JSONDecodeError:
+                    value, end = decoder.raw_decode(candidate, start)
+                    values.append(value)
+                    start = end  # a value inside this one is not a reply of its own
                     continue
-    raise ValueError("the reply has no JSON")
+                except json.JSONDecodeError:
+                    pass
+            start += 1
+    return values
 
 
 def check_reply(value, required_keys=(), shape="object"):
@@ -86,7 +107,7 @@ def ask_json(llm, instructions, user_input, required_keys=(), shape="object"):
     for attempt in range(2):
         reply = llm.ask(instructions, prompt)
         try:
-            return check_reply(parse_json_reply(reply), required_keys, shape)
+            return check_reply(parse_json_reply(reply, shape), required_keys, shape)
         except ValueError as error:
             problem = str(error)
             prompt = (f"{user_input}\n\nYour last reply could not be used: {problem}. "

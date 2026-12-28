@@ -8,9 +8,14 @@ the documents are the only source. Each fact records its product, attribute, the
 correct answer must contain and where its sentence is in the document, so a generated
 question can be checked by code. Some attributes are left out of each sheet on purpose
 (they are "absent"), which is what a good unanswerable question asks about.
+
+With catalogs=N, N catalog pages repeat fact sentences of the sheets (CATALOG_FACTS each): half
+word for word (another passage that answers the same, an alternative), half with another value
+(the documents contradict each other, a conflict). Each copy is a fact too, with "copy_of".
 """
 
 import random
+import re
 
 BRANDS = ["Corvel", "Nimbra", "Taskon", "Velura", "Ostrik", "Pemba", "Quirro", "Halvex",
           "Lumato", "Drevin", "Sarkel", "Ombria", "Fennick", "Yaltro", "Brisca", "Mordane",
@@ -44,6 +49,9 @@ ATTRIBUTES = {
 }
 INTRO = "This sheet describes the {e}, one of the products sold by the company in 2026."
 ABSENT_PER_SHEET = 2
+CATALOG = "Catalog page {n}: short notes on several products."
+CATALOG_FACTS = 8
+COPIED = ("warranty", "weight", "price", "battery", "assembly", "designer", "case", "refund")
 
 
 def product_names(count, rng):
@@ -84,13 +92,15 @@ def render_sheet(entity, rng):
     return text, facts, sorted(absent)
 
 
-def build_corpus(count=120, seed=7):
+def build_corpus(count=120, seed=7, catalogs=0):
     """
     Render `count` product sheets; return (documents, truth).
 
     Args:
         count: how many product sheets to make.
         seed: the random seed; the same seed gives the same corpus.
+        catalogs: how many catalog pages repeat facts of the sheets (0: none, the corpus of
+            0.16.2 exactly).
 
     Returns:
         documents is {file name: text}; truth is {"facts": [...], "absent": {file: [...]},
@@ -106,4 +116,34 @@ def build_corpus(count=120, seed=7):
         documents[doc_id] = text
         truth["facts"] += [dict(fact, doc_id=doc_id) for fact in facts]
         truth["absent"][doc_id], truth["entities"][doc_id] = absent, entity
+    if catalogs:
+        add_catalogs(documents, truth, catalogs, random.Random(f"{seed}:catalogs"))
     return documents, truth
+
+
+def add_catalogs(documents, truth, count, rng):
+    """Add `count` catalog pages of copied facts, alternately the same and a changed value."""
+    sources = [fact for fact in truth["facts"] if fact["attribute"] in COPIED]
+    picked = rng.sample(sources, min(len(sources), count * CATALOG_FACTS))
+    for page in range(count):
+        doc_id, text = f"catalog-{page + 1:02d}.md", CATALOG.format(n=page + 1)
+        for number, fact in enumerate(picked[page * CATALOG_FACTS:(page + 1) * CATALOG_FACTS]):
+            sentence = documents[fact["doc_id"]][fact["start"]:fact["end"]]
+            same = number % 2 == 0
+            values = fact["values"] if same else [changed(fact, rng)]
+            if not same:      # whole words only: the 4 of "K4" is part of the product's name
+                sentence = re.sub(rf"(?<!\w){re.escape(fact['values'][0])}(?!\w)", values[0],
+                                  sentence, count=1)
+            text += " "
+            truth["facts"].append({**fact, "doc_id": doc_id, "values": values, "same": same,
+                                   "copy_of": f"{fact['doc_id']}:{fact['attribute']}",
+                                   "start": len(text), "end": len(text) + len(sentence)})
+            text += sentence
+        documents[doc_id] = text
+
+
+def changed(fact, rng):
+    """Another value of the fact's attribute than the one it has."""
+    _, _, choices = ATTRIBUTES[fact["attribute"]]
+    others = [str(value) for value in choices if str(value) != fact["values"][0]]
+    return rng.choice(others)

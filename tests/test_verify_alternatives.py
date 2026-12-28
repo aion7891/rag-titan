@@ -7,7 +7,13 @@ from rag_titan.evaluation import check_golden
 from rag_titan.evaluation.generate.passages import split_passages
 from rag_titan.evaluation.verify import PassageIndex, verify_question
 from rag_titan.evaluation.verify.alternatives import find_alternatives
-from rag_titan.evaluation.verify.prompts import ALTERNATIVES, CANNOT, CLOSED_BOOK, ROUND_TRIP
+from rag_titan.evaluation.verify.prompts import (
+    ALTERNATIVES,
+    ALTERNATIVES_JSON,
+    CANNOT,
+    CLOSED_BOOK,
+    ROUND_TRIP,
+)
 from rag_titan.llm import FunctionLLM
 
 DOCUMENTS = {
@@ -41,14 +47,14 @@ def judge_all(user):
     return {"answers": answers, "related": [n for t, n in shown.items() if "Hotels" in t]}
 
 
-def checker(judge=judge_all, calls=None):
+def checker(judge=judge_all, calls=None, convert=lambda user: "still no idea"):
     """A scripted verifier: the judge for check 4, the evidence's own number for the round trip."""
     def reply(messages):
         system, user = messages[0]["content"], messages[-1]["content"]
         if calls is not None:
             calls.append(system)
-        if system == ALTERNATIVES["text"]:
-            answer = judge(user)
+        if system in (ALTERNATIVES["text"], ALTERNATIVES_JSON["text"]):
+            answer = (judge if system == ALTERNATIVES["text"] else convert)(user)
             return answer if isinstance(answer, str) else json.dumps(answer)
         if system == ROUND_TRIP["text"]:
             found = re.search(r"allowance (?:is|of) (\d+) euros", user.split("Evidence:")[1])
@@ -105,11 +111,14 @@ def test_a_passage_that_cannot_answer_alone_is_only_related():
                                           "end": len(DOCUMENTS["hotel.md"])}]
 
 
-def test_an_unreadable_reply_keeps_the_question_and_says_check_4_was_not_done():
-    result = verify_question(RECORD, checker(lambda user: "no idea"), INDEX, False)
-    assert result["decision"] == "accept" and "alternatives_unchecked" in result["tags"]
+def test_an_unreadable_reply_sends_the_question_to_review_saying_check_4_was_not_done():
+    calls = []
+    result = verify_question(RECORD, checker(lambda user: "no idea", calls), INDEX, False)
+    assert result["decision"] == "review" and "alternatives_unchecked" in result["tags"]
+    assert result["confidence"] == 1 and result["note"].startswith("other passages not checked")
     assert "alternatives" not in result["record"]["validation"]["checks"]
     assert result["alternatives"]["checked"] is False
+    assert calls.count(ALTERNATIVES["text"]) == 1 and calls.count(ALTERNATIVES_JSON["text"]) == 2
 
 
 def test_no_other_passage_on_the_topic_costs_no_call():
