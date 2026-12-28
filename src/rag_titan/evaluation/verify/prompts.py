@@ -36,5 +36,27 @@ question? Reply with a JSON object: {"answers": [the numbers of those passages]}
 ANSWERS_REMINDER = ('Reply with only the JSON object {"answers": [numbers]}, for example '
                     '{"answers": [3]} or {"answers": []}. No other text.')
 
+ALTERNATIVES = {"version": "alt-1", "text": """\
+Read the question and the numbered passages. Judge each passage on its own:
+- it answers the question: copy the exact words of the passage that answer it;
+- it is on the same topic but does not answer the question;
+- it is unrelated: leave it out.
+Reply with a JSON object: {"answers": [{"passage": number, "quote": "exact words"}],
+"related": [numbers]}. Use empty lists when no passage fits."""}
+ALTERNATIVES_REMINDER = ('Reply with only the JSON object, for example {"answers": [{"passage": '
+                         '2, "quote": "..."}], "related": [4]} or {"answers": [], "related": '
+                         '[]}. No other text.')
+
+# When the verifier judged the passages in words (44% of qwen3:4b's replies in B1): a short
+# call turns its own words into the JSON, without the ten passages again.
+ALTERNATIVES_JSON = {"version": "alt-json-1", "text": """\
+You judged numbered passages against a question, in words. Turn your judgement into a JSON
+object: {"answers": [{"passage": number, "quote": "the exact words you quoted"}],
+"related": [numbers]}. "answers" holds the passages you said answer the question, "related"
+the ones you said are on the topic but do not answer it. Use empty lists when you said no
+passage fits. Reply with only the JSON object."""}
+
 VERSIONS = {"round_trip": ROUND_TRIP["version"], "closed_book": CLOSED_BOOK["version"],
-            "near_miss": NEAR_MISS["version"], "answers": ANSWERS["version"]}
+            "near_miss": NEAR_MISS["version"], "answers": ANSWERS["version"],
+            "alternatives": ALTERNATIVES["version"],
+            "alternatives_json": ALTERNATIVES_JSON["version"]}

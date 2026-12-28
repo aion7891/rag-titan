@@ -108,6 +108,8 @@ def build_setups(args):
 
 def run_evaluate(args):
     """Print the report for `rag-titan evaluate`, then the questions that went wrong."""
+    if args.require_validated and not args.golden:
+        raise SystemExit("rag-titan evaluate: --require-validated needs --golden")
     if args.runs:
         run_evaluate_runs(args)
         return

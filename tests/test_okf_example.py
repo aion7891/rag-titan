@@ -19,6 +19,9 @@ from rag_titan.okf.documents import okf_documents
 ROOT = Path(__file__).parent.parent
 EXAMPLES = ROOT / "examples"
 BUNDLE = EXAMPLES / "okf_bundle"
+# the source package on PyPI has the tests but not docs/ and examples/: skip before reading
+if not (ROOT / "docs").is_dir() or not EXAMPLES.is_dir():
+    pytest.skip("docs/ and examples/ are only in the repository", allow_module_level=True)
 PAGE = (ROOT / "docs" / "okf.md").read_text(encoding="utf-8")
 
 pytestmark = pytest.mark.skipif(not BUNDLE.is_dir(), reason="examples are only in the repo")

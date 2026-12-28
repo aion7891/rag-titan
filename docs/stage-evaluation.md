@@ -187,6 +187,8 @@ has a warning and leaves the span metrics unmeasured.
 | `id` | all | unique id (required) |
 | `expected_chunk_ids` | retrieval, reranking | gold chunk ids |
 | `relevance` | retrieval, reranking | graded gold labels `{chunk_id: grade}`, e.g. 3 = perfect, 1 = related |
+| `alternative_chunk_ids` | retrieval, reranking, root causes | other chunks that answer the question too: one list per alternative, e.g. `[["c7"], ["c9", "c10"]]` |
+| `related_chunk_ids` | retrieval, reranking | chunks on the topic that do not answer it (grade 1 in nDCG) |
 | `expected_evidence` | retrieval, augmentation | exact quotes, or `{"start", "end", "doc_id"}` spans |
 | `retrieved_ids` | retrieval, reranking | what the retriever returned, best first |
 | `reranked_ids` | reranking | what the reranker returned |
@@ -205,6 +207,19 @@ has a warning and leaves the span metrics unmeasured.
 A quote in `expected_evidence` must occur **exactly once** in the documents;
 otherwise give a span. Quotes are the best gold labels: they do not change
 when you change the chunker.
+
+**Another copy of the answer counts.** When a question has `alternative_chunk_ids`, each
+way to the answer counts: its gold chunks, or the chunks of one alternative.
+
+| Metric | With alternatives |
+|---|---|
+| Recall@K, Hit@K, MRR@K, AP@K | the best of the ways: a list with only the alternative gets recall 1 |
+| Precision@K | the share of the top K that belongs to any way |
+| nDCG@K | graded: gold 3, alternative 2, related 1 |
+| root causes | the evidence counts as kept when one alternative is kept |
+
+A query with neither `alternative_chunk_ids` nor `related_chunk_ids` is scored exactly as
+before. Context and citation scores still compare with the gold evidence only.
 
 ### Embeddings
 
@@ -549,6 +564,10 @@ The gold chunks of a question come from the first of these it has:
 | `expected_chunk_ids` or `relevance` | the chunk ids you wrote |
 | `expected_evidence` (quotes) | the chunks that hold the quotes |
 | `required_evidence_ids` (`"hr.pdf"`, `"hr.pdf#p4"`) | **every** chunk of the file or page |
+
+With quotes or spans, a question's `alternative_evidence` and `related_evidence` (written by
+[the generator's check 4](golden-generation.md#verification), or by you) become its
+`alternative_chunk_ids` and `related_chunk_ids` the same way.
 
 So the [questions file](evaluation.md#the-questions-file) you already have
 works too. With file labels a file split into many chunks has many gold

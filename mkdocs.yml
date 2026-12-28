@@ -74,7 +74,7 @@ nav:
       - Every stage: stage-evaluation.md
       - Metrics: evaluation-metrics.md
       - Analysis (ranges, failure codes): analysis-reference.md
-      - Golden generation (checks, confidence, B1): golden-generation.md
+      - Golden generation (checks, confidence, B1, B2): golden-generation.md
       - Compare chunkers and RAG types: evaluation.md
   - Build a RAG:
       - RAG types: rag-types.md

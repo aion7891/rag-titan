@@ -4,7 +4,13 @@ import json
 import re
 
 from rag_titan.evaluation.generate.prompts import EVIDENCE, FACTS, WRITE
-from rag_titan.evaluation.verify.prompts import ANSWERS, CLOSED_BOOK, NEAR_MISS, ROUND_TRIP
+from rag_titan.evaluation.verify.prompts import (
+    ALTERNATIVES,
+    ANSWERS,
+    CLOSED_BOOK,
+    NEAR_MISS,
+    ROUND_TRIP,
+)
 from rag_titan.llm import FunctionLLM
 
 DOCUMENTS = {
@@ -42,7 +48,8 @@ def writer_reply(messages):
         passage = re.search(r"\[1\] (.*?)(\n\n\[|\Z)", user, re.S).group(1)
         quote = sentences(passage)[0]
         return json.dumps({"passage": 1, "quote": quote, "answer": quote,
-                           "required_facts": [quote.split()[-2]]})
+                           "required_facts": [(re.findall(r"\d+ \w+", quote)
+                                               or [quote.split()[-2]])[0]]})
     return verifier_reply(messages)          # one model in both roles
 
 
@@ -54,6 +61,8 @@ def verifier_reply(messages):
         return "I DO NOT KNOW"
     if system == ANSWERS["text"]:
         return json.dumps({"answers": []})
+    if system == ALTERNATIVES["text"]:
+        return json.dumps({"answers": [], "related": []})
     raise AssertionError(f"unexpected prompt: {system[:40]}")
 
 

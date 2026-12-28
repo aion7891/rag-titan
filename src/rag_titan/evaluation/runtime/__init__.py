@@ -7,7 +7,12 @@ CachedLLM remembers every reply and limits real calls; ask_json() gets checked J
 reply. Nothing here is needed to evaluate a RAG: only to write golden questions with a model.
 """
 
-from rag_titan.evaluation.runtime.cached_llm import BudgetExhausted, CachedLLM, cache_key
+from rag_titan.evaluation.runtime.cached_llm import (
+    BudgetExhausted,
+    CachedLLM,
+    ModelUnavailable,
+    cache_key,
+)
 from rag_titan.evaluation.runtime.json_reply import (
     ModelReplyError,
     ask_json,
@@ -16,5 +21,5 @@ from rag_titan.evaluation.runtime.json_reply import (
     strip_thinking,
 )
 
-__all__ = ["BudgetExhausted", "CachedLLM", "ModelReplyError", "ask_json", "cache_key",
-           "check_reply", "parse_json_reply", "strip_thinking"]
+__all__ = ["BudgetExhausted", "CachedLLM", "ModelReplyError", "ModelUnavailable", "ask_json",
+           "cache_key", "check_reply", "parse_json_reply", "strip_thinking"]

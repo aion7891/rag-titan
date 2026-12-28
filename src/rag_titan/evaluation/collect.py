@@ -17,6 +17,7 @@ import time
 
 from rag_titan.evaluation.end_to_end import NOT_ANSWERED
 from rag_titan.evaluation.golden import GOLD_KEYS, gold_chunk_ids, load_golden
+from rag_titan.evaluation.golden_evidence import other_chunk_ids
 
 # a citation marker in an answer, e.g. "[chunk_3]" or "[chunk_3, page 2]"
 MARKER = re.compile(r"\s*\[([^\[\]]*)\]")
@@ -52,7 +53,8 @@ def collect_dataset(rag, files, questions, include_embeddings=False):
 
     raw_chunks = rag.pipeline.chunker.chunk(loaded)
     chunks = [_as_eval_chunk(chunk, documents) for chunk in raw_chunks]
-    queries = [_run_question(rag, record, gold_chunk_ids(record, raw_chunks, documents))
+    queries = [_run_question(rag, record, gold_chunk_ids(record, raw_chunks, documents),
+                             _other_ids(record, raw_chunks, documents))
                for record in questions]
 
     dataset = {"documents": documents, "chunks": chunks, "queries": queries}
@@ -84,7 +86,16 @@ def _as_eval_chunk(chunk, documents):
     return item
 
 
-def _run_question(rag, record, gold_ids):
+def _other_ids(record, raw_chunks, documents):
+    """The chunks of the record's alternative and related evidence (none with own labels)."""
+    if "expected_chunk_ids" in record or "relevance" in record \
+            or not record.get("expected_evidence"):
+        return {}
+    return other_chunk_ids(record, raw_chunks, documents,
+                           keys=("source", "start_offset", "end_offset"))
+
+
+def _run_question(rag, record, gold_ids, other_ids):
     """Ask one golden question and record what every stage produced."""
     start = time.perf_counter()
     result = rag.rag.run(record["question"])
@@ -94,6 +105,7 @@ def _run_question(rag, record, gold_ids):
     query.update({key: record[key] for key in GOLD_KEYS if key in record})
     if gold_ids is not None:
         query["expected_chunk_ids"] = gold_ids
+        query.update(other_ids)
 
     for step, key in (("retrieve", "retrieved_ids"), ("rerank", "reranked_ids")):
         outputs = [item["output"] for item in result["steps"] if item["step"] == step]

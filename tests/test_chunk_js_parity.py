@@ -60,7 +60,9 @@ PYTHON = {
     "word": lambda c: WordChunker(c["size"], c["overlap"]),
 }
 
-pytestmark = pytest.mark.skipif(shutil.which("node") is None, reason="needs Node.js")
+SCRIPTS = Path(__file__).parent.parent / "docs" / "assets" / "javascripts"
+pytestmark = pytest.mark.skipif(shutil.which("node") is None or not SCRIPTS.is_dir(),
+                                reason="needs Node.js and docs/ (only in the repository)")
 
 
 def cases():

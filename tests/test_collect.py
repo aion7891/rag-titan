@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 import pytest
+from conftest import needs_examples
 from test_cli_evaluate import fake_parts
 
 import rag_titan.app as app
@@ -91,6 +92,7 @@ def test_file_and_page_labels_are_a_fallback(rag_and_files):
     assert report["retrieval"]["summary"]["hit_at_k"] == 1
 
 
+@needs_examples
 def test_existing_questions_file_works_with_the_bridge(rag_and_files):
     rag, _ = rag_and_files
     files = sorted(str(path) for path in (EXAMPLES / "sample_docs").glob("*.md"))
@@ -154,6 +156,7 @@ def test_errors(rag_and_files, tmp_path):
                                       "expected_evidence": ["not in the files"]}])
 
 
+@needs_examples
 def test_example_golden_quotes_are_in_the_sample_docs():
     texts = [path.read_text(encoding="utf-8") for path in (EXAMPLES / "sample_docs").glob("*.md")]
     for record in load_golden(EXAMPLES / "golden_questions.json"):

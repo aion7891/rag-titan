@@ -12,7 +12,7 @@ it fails again it is dropped, and the problems say why.
 
 import json
 
-from rag_titan.evaluation.generate.checks import question_problems
+from rag_titan.evaluation.generate.checks import answer_facts, question_problems
 from rag_titan.evaluation.generate.prompts import TYPE_GUIDE, WRITE
 from rag_titan.evaluation.runtime import ask_json
 
@@ -69,7 +69,8 @@ def build_record(record_id, reply, facts, task_type, provenance):
         "id": record_id,
         "question": reply["question"].strip(),
         "expected_answer": reply["expected_answer"].strip(),
-        "required_facts": [fact.strip() for fact in reply["required_facts"]],
+        "required_facts": answer_facts([fact.strip() for fact in reply["required_facts"]],
+                                       reply["question"]),
         "expected_evidence": [{"doc_id": fact["doc_id"], "start": fact["start"],
                                "end": fact["end"], "quote": fact["quote"]} for fact in facts],
         "answerable": True,

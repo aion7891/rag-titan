@@ -3,6 +3,7 @@
 from pathlib import Path
 
 import pytest
+from conftest import needs_examples
 
 from rag_titan.evaluation import check_golden, profile_documents, sample_documents
 
@@ -136,6 +137,7 @@ def test_check_golden_ready_needs_validation():
     assert check_golden(golden, {"hr.md": "No such text."})["ready"] is False
 
 
+@needs_examples
 def test_example_golden_set_has_no_problems():
     documents = {path.name: path.read_text(encoding="utf-8")
                  for path in (EXAMPLES / "sample_docs").glob("*.md")}

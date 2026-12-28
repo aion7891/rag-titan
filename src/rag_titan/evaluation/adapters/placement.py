@@ -16,6 +16,7 @@ be "not measured" instead of 0.
 
 import re
 
+from rag_titan.evaluation.golden_evidence import scored_spans
 from rag_titan.evaluation.stages.spans import evidence_spans
 
 
@@ -74,14 +75,20 @@ def _find(chunk, documents):
 
 
 def stand_in_gold(golden, placed, documents):
-    """Return a chunk for each piece of gold evidence that no placed chunk overlaps."""
+    """
+    Return a chunk for each piece of gold evidence that no placed chunk overlaps.
+
+    Alternative and related evidence get one too, so a graded score knows the best possible
+    list even when the system never returned those passages.
+    """
     extra, seen = [], set()
     for record in golden:
         if record.get("answerable") is False or "expected_chunk_ids" in record \
                 or "relevance" in record or not record.get("expected_evidence"):
             continue
         try:
-            spans = evidence_spans(record["expected_evidence"], documents)
+            spans = evidence_spans(record["expected_evidence"], documents) + scored_spans(
+                record, documents)
         except ValueError as error:
             raise ValueError(f"Question {record['id']!r}: {error}")
         for span in spans:

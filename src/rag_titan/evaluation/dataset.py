@@ -20,7 +20,9 @@ What your RAG did (the run) is copied as it is: labels never come from it.
 
 from rag_titan.evaluation.collect import split_citations
 from rag_titan.evaluation.golden import GOLD_KEYS, load_golden
+from rag_titan.evaluation.golden_evidence import other_chunk_ids
 from rag_titan.evaluation.stages.spans import as_documents, evidence_spans
+from rag_titan.evaluation.trust import check_level, is_trusted, why_untrusted
 
 # what a run may contain: the outputs your RAG produced, under rag-titan's names
 RUN_KEYS = {"id", "question", "retrieved_ids", "reranked_ids", "context_ids", "context",
@@ -41,7 +43,9 @@ def build_dataset(chunks, runs, golden, documents, require_validated=True):
             "answer", latencies, ... (see RUN_KEYS).
         golden: golden questions, a JSON file path or a list of dicts.
         documents: {name: text} of the documents your chunks come from.
-        require_validated: refuse golden questions a person has not reviewed.
+        require_validated: how checked each golden question must be: True (a person
+            validated it), "batch" (or its batch passed an audit), "auto" (or the generator
+            accepted it), False (any). See trust.py.
     """
     documents = as_documents(documents=documents)
     placed = place_chunks(chunks, documents)
@@ -114,13 +118,24 @@ def _doc_of(chunk, documents):
 
 
 def check_reviewed(golden, require_validated):
-    """Refuse unreviewed golden questions: a score is only as good as its labels."""
-    waiting = [record["id"] for record in golden if record.get("validated") is not True]
-    if require_validated and waiting:
-        raise ValueError(f"Golden questions not reviewed yet: {', '.join(map(str, waiting))}. "
-                         "Check them and set validated to true, or pass "
-                         "require_validated=False")
-    return golden
+    """
+    Refuse golden questions checked less than require_validated asks: a score is only as good
+    as its labels. True: a person validated each one; "batch": or an audit accepted its batch;
+    "auto": or the generator accepted it; False: use them all (see trust.py).
+    """
+    check_level(require_validated)
+    waiting = [record for record in golden if not is_trusted(record, require_validated)]
+    if not waiting:
+        return golden
+    if require_validated is True:
+        raise ValueError("Golden questions not reviewed yet: "
+                         f"{', '.join(str(record['id']) for record in waiting)}. Check them "
+                         "and set validated to true, or pass require_validated=False")
+    shown = ", ".join(f"{record['id']} ({why_untrusted(record)})" for record in waiting[:10])
+    more = f" and {len(waiting) - 10} more" if len(waiting) > 10 else ""
+    raise ValueError(f"Golden questions not checked enough for require_validated="
+                     f"{require_validated!r}: {shown}{more}. Review them, or pass a looser "
+                     "require_validated")
 
 
 def _query(run, number, by_id, by_question, placed, documents):
@@ -144,7 +159,8 @@ def _query(run, number, by_id, by_question, placed, documents):
 
 
 def _add_gold_ids(query, placed, documents):
-    """Gold chunk ids = the chunks that hold (part of) an evidence quote."""
+    """Gold chunk ids = the chunks that hold (part of) an evidence quote; the chunks of
+    alternative and related evidence go to alternative_chunk_ids and related_chunk_ids."""
     if "expected_chunk_ids" in query or "relevance" in query or not query.get("expected_evidence"):
         return
     if not documents:      # quotes cannot be placed without the documents
@@ -154,6 +170,7 @@ def _add_gold_ids(query, placed, documents):
         doc == chunk["doc_id"] and chunk["start"] < end and chunk["end"] > start
         for doc, start, end in spans)]
     query.setdefault("expected_citations", query["expected_chunk_ids"])
+    query.update(other_chunk_ids(query, placed, documents))
 
 
 def _add_citations(query, placed):

@@ -83,11 +83,24 @@ def required_fact_coverage(answer, facts):
     Share of the required facts written in the answer (case does not matter).
 
         Required Fact Coverage = #required facts found in the answer / #required facts
+
+    A fact counts as whole words only: "7 hours" is not found in "37 hours".
     """
     if not facts:
         return None
-    lowered = answer.lower()
-    return sum(fact.lower() in lowered for fact in facts) / len(facts)
+    return sum(fact_found(fact, answer) for fact in facts) / len(facts)
+
+
+def fact_found(fact, text):
+    """
+    True when the fact is written in the text as whole words (case does not matter).
+
+    Args:
+        fact: a short text such as "45 days".
+        text: the text to look in.
+    """
+    pattern = rf"(?<!\w){re.escape(fact.strip())}(?!\w)"
+    return bool(fact.strip()) and re.search(pattern, text, re.IGNORECASE) is not None
 
 
 def citation_scores(citations, expected):

@@ -46,8 +46,9 @@ def evaluate_any(rag, golden, files=None, documents=None, k=5, workers=1,
             asked only for the documents that matter.
         k: how many retrieved results are scored per question.
         workers: questions asked at the same time (threads), for slow models or services.
-        require_validated: True refuses golden questions no person has checked. By default
-            they are used, and the report says how many were checked.
+        require_validated: True refuses golden questions no person has checked; "batch"
+            also accepts audited batches and "auto" questions the generator accepted (see
+            trust.py). By default all are used, and the report says how many were checked.
         baseline: an earlier report (path or dict): what got worse beyond noise is listed.
         show: print the summary.
 

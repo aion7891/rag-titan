@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 import pytest
+from conftest import needs_examples
 
 from rag_titan import cli
 from rag_titan.evaluation import evaluate_file
@@ -19,6 +20,7 @@ def data_file(rag_dataset, tmp_path):
     return path
 
 
+@needs_examples
 def test_example_data_file_matches_the_test_dataset(rag_dataset):
     sample = json.loads((EXAMPLES / "rag_evaluation_sample.json").read_text(encoding="utf-8"))
     assert sample == rag_dataset

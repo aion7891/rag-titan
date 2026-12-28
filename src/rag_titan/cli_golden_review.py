@@ -1,0 +1,43 @@
+"""
+`rag-titan golden review FILE` and `rag-titan golden audit FILE`: a person checks the labels.
+
+    rag-titan golden review golden.json              # every question, one at a time
+    rag-titan golden audit golden.json --size 100    # a random sample decides for the batch
+
+Both save after every answer and keep golden.original.json; wrong questions go to
+golden.rejected.jsonl. See evaluation/generate/review.py and audit.py.
+"""
+
+from rag_titan.evaluation.generate.audit import audit_golden
+from rag_titan.evaluation.generate.review import review_golden
+
+ACTIONS = ["review", "audit"]
+DEFAULT_AUDIT_SIZE = 100
+
+
+def add_review_arguments(golden):
+    """Describe the words `review FILE` and `audit FILE` of `rag-titan golden`."""
+    golden.add_argument("action", nargs="?", choices=ACTIONS,
+                        help="review: check every question; audit: check a random sample "
+                             "(--size, default 100) and accept the batch when it is good")
+    golden.add_argument("file", nargs="?", help="the golden file to review or audit")
+
+
+def run_review(args):
+    """Run `golden review` or `golden audit` on the file."""
+    if not args.file:
+        raise SystemExit(f"rag-titan golden {args.action}: give the golden file, for example "
+                         f"rag-titan golden {args.action} golden.json")
+    if args.questions or args.verify or args.files:
+        raise SystemExit(f"rag-titan golden {args.action}: works on a golden file alone; "
+                         "drop --questions, --files and --verify")
+    if args.action == "review" and args.size is not None:
+        raise SystemExit("rag-titan golden review: checks every question; for a sample use "
+                         "rag-titan golden audit FILE --size N")
+    try:
+        if args.action == "review":
+            review_golden(args.file)
+        else:
+            audit_golden(args.file, size=args.size or DEFAULT_AUDIT_SIZE, seed=args.seed)
+    except (FileNotFoundError, ValueError) as error:
+        raise SystemExit(f"rag-titan golden {args.action}: {error}")

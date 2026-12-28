@@ -2,12 +2,14 @@
 B1: are the labels of generated golden questions right? Run on demand, with real models.
 
     python tools/benchmarks/b1_run.py --size 40 --generator gemma3:4b --verifier qwen3:4b
+    python tools/benchmarks/b1_run.py --size 150 --catalogs 30     # with copied facts (check 4)
 
 Builds the planted corpus (tools/benchmarks/b1_corpus.py), runs generate_golden() on it with
 two local Ollama models, scores every accepted and review question against the fact table by
 code, and writes golden.b1.json next to the golden set. Replies are cached in the workspace,
 so a rerun with the same options costs no model calls. Targets (design 2.6, B1): answer
-precision 97% or more, evidence precision 99% or more, unanswerable validity 98% or more.
+precision 97% or more, evidence precision 99% or more, unanswerable validity 98% or more;
+with --catalogs, alternative recall 90% or more and no conflict accepted.
 """
 
 import argparse
@@ -17,6 +19,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))    # tools/ is not a package
+from b1_alternatives import score_alternatives  # noqa: E402
 from b1_corpus import build_corpus  # noqa: E402
 from b1_score import score_records  # noqa: E402
 
@@ -28,6 +31,8 @@ def options():
     parser.add_argument("--size", type=int, default=40, help="questions to ask for")
     parser.add_argument("--sheets", type=int, default=120, help="product sheets in the corpus")
     parser.add_argument("--seed", type=int, default=7)
+    parser.add_argument("--catalogs", type=int, default=0,
+                        help="catalog pages that copy facts (half changed): tests check 4")
     parser.add_argument("--generator", default="gemma3:4b")
     parser.add_argument("--verifier", default="qwen3:4b")
     parser.add_argument("--workers", type=int, default=1)
@@ -59,6 +64,14 @@ def report_lines(scores, quality, seconds):
     lines.append(f"  types: {quality['types']}  short: {quality['short']}")
     lines.append(f"  dropped because: {quality['drop_reasons']}")
     lines.append(f"  calls: {quality['calls']}  time: {seconds / 60:.1f} min")
+    if scores.get("alternatives"):
+        found = scores["alternatives"]
+        lines.append(f"Check 4 on {found['records']} records with copies: alternative recall "
+                     f"{percent(found['alternative_recall'])} (target 90%), precision "
+                     f"{percent(found['alternative_precision'])}; conflict recall "
+                     f"{percent(found['conflict_recall'])}, precision "
+                     f"{percent(found['conflict_precision'])}; conflicts accepted "
+                     f"{found['conflicts_accepted']} (target 0)")
     wrong = [row for row in scores["accept"]["rows"] if row.get("answer_ok") is False
              or row.get("evidence_ok") is False or ("valid" in row and row["valid"] is not True)]
     lines += [f"  look at {row['id']} ({row['task_type']}): {row['question']} -> "
@@ -73,7 +86,7 @@ def main():
 
     args = options()
     out = Path(args.out)
-    documents, truth = build_corpus(args.sheets, args.seed)
+    documents, truth = build_corpus(args.sheets, args.seed, args.catalogs)
     started = time.time()
     result = generate_golden(documents=documents, size=args.size,
                              llm=OllamaLLM(args.generator), verifier=OllamaLLM(args.verifier),
@@ -83,6 +96,10 @@ def main():
     seconds = time.time() - started
     scores = {"accept": score_records(result["questions"], documents, truth),
               "review": score_records(result["review"], documents, truth)}
+    if args.catalogs:
+        scores["alternatives"] = score_alternatives(
+            [(r, "accept") for r in result["questions"]] +
+            [(r, "review") for r in result["review"]], truth)
     report = {"options": vars(args), "seconds": round(seconds), "quality": result["quality"],
               "scores": scores, "golden": result["path"]}
     golden = Path(result["path"])

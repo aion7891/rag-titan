@@ -14,6 +14,9 @@ from rag_titan.okf.trust import (
     trust_tier,
 )
 
+# reading OKF bundles needs PyYAML (pip install "rag-titan[okf]"); skip without it
+pytest.importorskip("yaml")
+
 GENERATED = {"by": "reference_agent/gemini-2.5-pro", "at": "2026-06-20T14:00:00Z"}
 UTC = timezone.utc
 

@@ -32,7 +32,8 @@
 - [x] Loaders: TXT and Markdown (`TextLoader`), available since 0.3.0
 - [ ] Loaders: HTML, CSV
 - [x] Golden questions written from your documents and checked by a second model (`generate_golden`, `rag-titan golden --size`), and your own questions given checked evidence (`golden_from_questions`, `--verify`), with a reply cache, a call limit and the B1 benchmark, available since 0.16.2
-- [ ] Golden questions: comparison, multi-hop and summary types, other passages that also answer (alternatives), duplicates, `rag-titan golden review` / `audit`
+- [x] Golden questions you can trust: other passages that also answer (alternatives, scored as right) and documents that contradict each other (conflicts), `rag-titan golden review` / `audit`, `require_validated` levels (`"batch"`, `"auto"`), a cloud checker (`--verifier-provider`) and the B2 benchmark on SQuAD 2.0, available since 0.16.3
+- [ ] Golden questions: comparison, multi-hop and summary types, rebalancing and top-up
 - [x] Evaluate any RAG with one call (`evaluate_any`, `FunctionRag`, `RagAdapter`), from logs (`rag-titan evaluate --runs`), and compare two setups beyond noise (`rag-titan compare`), available since 0.16.1
 - [x] Evaluation analysis: error ranges, a failure code for every failed question, the funnel, slices by question type and topic, the weakness map, regressions beyond noise, `rag-titan evaluate --golden` (also closes stage evaluation from CLI runs, confidence intervals and the scorecard breakdown by task type), available since 0.16.0
 - [x] Open Knowledge Format bundles: read and validate (v0.3, v0.2 readable), `rag-titan okf validate` / `info`, index with trust tiers and current-only filtering (`OKF_INCLUDE`, `OKF_MIN_TRUST`), available since 0.15.3

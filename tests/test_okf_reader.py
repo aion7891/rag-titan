@@ -11,6 +11,8 @@ import rag_titan.okf.frontmatter as frontmatter_module
 from rag_titan.okf import parse_frontmatter, read_bundle
 from rag_titan.okf.frontmatter import split_frontmatter
 
+pytest.importorskip("yaml")  # reading OKF bundles needs PyYAML (pip install "rag-titan[okf]")
+
 CONCEPT = ("---\ntype: Metric\ntitle: Gross margin\ntags: [finance]\n---\n"
            "# Definition\nRevenue minus cost.\n")
 
@@ -186,9 +188,7 @@ def test_a_zip_reads_like_the_folder_and_unsafe_entries_are_skipped(bundle_dir, 
             if path.is_file():
                 zipped.write(path, "acme/" + path.relative_to(bundle_dir).as_posix())
         zipped.writestr("acme/../evil.md", "---\ntype: Evil\n---\n")
-
     from_zip, from_folder = read_bundle(archive), read_bundle(bundle_dir)
-
     assert [c["id"] for c in from_zip["concepts"]] == [c["id"] for c in from_folder["concepts"]]
     assert from_zip["metadata"] == from_folder["metadata"]
     assert ("acme/../evil.md", "a zip entry outside the bundle: not read") in messages(from_zip)

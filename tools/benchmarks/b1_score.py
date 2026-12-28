@@ -52,8 +52,8 @@ def score_answerable(record, documents, facts_by_doc, entities):
                                       for fact in matched for value in fact["values"])
     named = any(fact["entity"].lower() in record["question"].lower() for fact in matched)
     doc_ids = {span["doc_id"] for span in record.get("expected_evidence") or []}
-    named = named or any(entities[doc_id].lower() in record["question"].lower()
-                         for doc_id in doc_ids)
+    named = named or any(doc_id in entities and entities[doc_id].lower()
+                         in record["question"].lower() for doc_id in doc_ids)   # catalogs: none
     return {"evidence_ok": evidence_ok and bool(matched), "answer_ok": answer_ok,
             "names_product": named, "facts": [f"{f['doc_id']}:{f['attribute']}" for f in matched]}
 

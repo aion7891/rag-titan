@@ -6,6 +6,76 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.16.3] - 2026-12-28
+
+Golden labels you can trust, and cheaply: the generator now finds other passages that answer a
+question too (and flags documents that contradict each other), a RAG that retrieves such a
+passage is scored as right, and a person can review every question or audit a sample in the
+terminal. `require_validated` chooses how checked the questions must be. A second benchmark
+(B2, SQuAD 2.0) measures the checker on labels people wrote. Nothing new to install.
+
+### Added
+- **Other passages that answer (check 4).** Each generated question's 10 best-matching other
+  passages are judged by the checking model in one call. One that gives the same answer
+  becomes `alternative_evidence` (with a quote found by code); one only on the topic,
+  `related_evidence`; one that gives a **different** answer, `conflicting_evidence` with the
+  model's answer and a `note`: the question waits for review, whatever its confidence. An
+  agreeing alternative sets the factor 0.95, a conflict 0.4. `load_golden()` and
+  `check_golden()` check these spans like `expected_evidence`.
+- **Alternatives in scoring.** Recall, hit rate, MRR and average precision count the gold
+  chunks and each alternative as ways to answer: retrieving either is right. nDCG grades gold
+  3, alternative 2, related 1. A golden set without these fields scores exactly as before.
+- **`rag-titan golden review FILE`** and **`review_golden(path)`**: one question per screen,
+  `c` correct, `w` wrong (moved to `FILE.rejected.jsonl` with your reason), `e` edit the answer
+  and required facts, `s` skip, `q` quit. Every answer is saved at once (never a half-written
+  file), and `FILE.original.json` keeps the first version.
+- **`rag-titan golden audit FILE --size 100`** and **`audit_golden(path, size=100)`**: a random
+  sample in each question type, marked right or wrong; the 95% Wilson upper bound of the error
+  rate decides. At 10% or less, every question the generator accepted gets
+  `{"method": "batch", "error_upper": ...}`.
+- **`require_validated` levels** for `evaluate_any()` and `build_dataset()`, and
+  **`--require-validated yes|batch|auto`** on `rag-titan evaluate --golden`: `True` (a person
+  checked each), `"batch"` (or an accepted audit batch), `"auto"` (or accepted by the
+  generator's checks, confidence 0.9 or more). The refusal names up to 10 questions and why.
+  Defaults unchanged.
+- **Cloud checkers: `--verifier-provider`** (and `rag_titan.verifier_llm.build_verifier_llm()`):
+  a checking model from another provider reads only its own key variable (`ANTHROPIC_API_KEY`,
+  `OPENAI_API_KEY`, ...) and default address, never `LLM_API_KEY` or `LLM_BASE_URL`. A missing
+  key stops before the first call.
+- **A clean stop when a model goes away.** A failed call (server down, network, key refused)
+  raises `ModelUnavailable` (`rag_titan.evaluation.runtime`); the run writes what is done,
+  `stopped` in the quality file says why, and the same command resumes from the cache.
+- **Benchmark B1 with catalogs** and **benchmark B2** (`tools/benchmarks/`, in the repository).
+  B1 (gemma3:4b writing, qwen3:4b checking, 150 questions, 30 catalog pages that copy or
+  change 240 facts): answer precision 116/116, evidence 116/116, unanswerable 21/21,
+  alternative recall 24/25, conflict recall 19/20, 1 conflict accepted. B2 (SQuAD 2.0 dev, 100
+  human labels and 200 corrupted copies, downloaded on demand): 200/200 corrupted rejected,
+  68/100 human accepted and 18 more waiting for review, every record at confidence 0.9 or more
+  right.
+- Docs: review and audit in the recipe [Generate a golden set](https://aion7891.github.io/rag-titan/cookbook/generate-golden/),
+  rerun for real with 0.16.3; the [golden generation reference](https://aion7891.github.io/rag-titan/golden-generation/)
+  with check 4, the fact rules, review and audit, cloud models, B1 and B2; alternatives in
+  [Evaluating every stage](https://aion7891.github.io/rag-titan/stage-evaluation/); the trust
+  levels in [Evaluate your own RAG](https://aion7891.github.io/rag-titan/cookbook/any-rag/).
+
+### Changed
+- **The required facts decide the round trip.** An answer agrees when it holds every required
+  fact that adds to the question; token F1 0.5 decides only for a record with none. In B2 the
+  F1 floor alone dropped 72 of 100 right human labels and caught no corrupted one.
+- **A required fact must add to the question.** Facts that only repeat the question's words
+  ("Pemba C3 drone" for "Where are Pemba C3 drones built?") are left out of new records; a
+  written question with no other fact fails the code checks and is rewritten.
+- `ask_json()` and `parse_json_reply(text, shape)` take the first JSON value of the shape asked
+  for, so a "[1]" in the words before an object is no longer read as the reply.
+- A reply in words to check 4 is turned into JSON by a short second call (prompt
+  `alt-json-1`); a question whose check 4 still cannot be read waits for review
+  (`alternatives_unchecked`).
+
+### Fixed
+- **`required_fact_coverage` matches whole words:** "7 hours" is no longer found in "37 hours".
+  Answer scores with a required fact inside a longer number or word can change.
+- Tests that need `docs/` or `examples/` skip in the PyPI source package instead of failing.
+
 ## [0.16.2] - 2026-12-27
 
 Golden questions from your documents, checked by a second model: `rag-titan golden --files

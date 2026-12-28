@@ -14,6 +14,9 @@ from rag_titan.chunking import HeadingChunker, MarkdownChunker, ParagraphChunker
 
 ROOT = Path(__file__).parent.parent
 EXAMPLES = ROOT / "examples"
+# the source package on PyPI has the tests but not docs/ and examples/: skip before reading
+if not (ROOT / "docs").is_dir() or not EXAMPLES.is_dir():
+    pytest.skip("docs/ and examples/ are only in the repository", allow_module_level=True)
 PAGE = (ROOT / "docs" / "chunking.md").read_text(encoding="utf-8")
 DOCS = EXAMPLES / "structured_docs"
 

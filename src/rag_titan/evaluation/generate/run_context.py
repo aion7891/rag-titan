@@ -11,7 +11,12 @@ from pathlib import Path
 
 from rag_titan.evaluation.generate.facts import extract_facts
 from rag_titan.evaluation.generate.prompts import VERSIONS as GENERATE_PROMPTS
-from rag_titan.evaluation.runtime import BudgetExhausted, CachedLLM, ModelReplyError
+from rag_titan.evaluation.runtime import (
+    BudgetExhausted,
+    CachedLLM,
+    ModelReplyError,
+    ModelUnavailable,
+)
 from rag_titan.evaluation.verify.confidence import ACCEPT_AT, REVIEW_AT
 from rag_titan.evaluation.verify.index import PassageIndex
 from rag_titan.evaluation.verify.prompts import VERSIONS as VERIFY_PROMPTS
@@ -65,9 +70,10 @@ def waves(items, work, workers, still_wanted, keep):
     """
     Run `work` on the items `workers` at a time, in order, while still_wanted(item) says so.
 
-    Returns None, or why the run stopped (the call limit). Results are kept in item order, so
-    the same seed, cache and number of workers give the same result. More workers can give a
-    slightly different set: questions in one wave are written before they know each other.
+    Returns None, or why the run stopped (the call limit, or a model that could not answer).
+    Results are kept in item order, so the same seed, cache and number of workers give the same
+    result. More workers can give a slightly different set: questions in one wave are written
+    before they know each other.
     """
     position = 0
     while position < len(items):
@@ -82,9 +88,16 @@ def waves(items, work, workers, still_wanted, keep):
             results = _map(work, wave, workers)
         except BudgetExhausted as error:
             return str(error)
+        except ModelUnavailable as error:
+            return stop_reason(error)
         for result in results:
             keep(result)
     return None
+
+
+def stop_reason(error):
+    """Why a run stopped on a failed model call, and how to go on."""
+    return f"{error}. Rerun the same command to resume: the finished replies are cached"
 
 
 def _map(work, wave, workers):

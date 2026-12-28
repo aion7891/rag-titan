@@ -9,6 +9,9 @@ import pytest
 from rag_titan import cli
 from rag_titan.okf.validate import validate_bundle
 
+# reading OKF bundles needs PyYAML (pip install "rag-titan[okf]"); skip without it
+pytest.importorskip("yaml")
+
 GOOD = {
     "index.md": '---\nokf_version: "0.3"\ntitle: Acme\nlicense: CC-BY-4.0\n---\n# Metrics\n',
     "log.md": "# Directory Update Log\n\n## 2026-05-22\n* **Update**: margin.\n",
