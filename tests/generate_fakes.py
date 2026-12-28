@@ -3,7 +3,7 @@
 import json
 import re
 
-from rag_titan.evaluation.generate.prompts import EVIDENCE, FACTS, WRITE
+from rag_titan.evaluation.generate.prompts import EVIDENCE, FACTS, PARAPHRASE, WRITE
 from rag_titan.evaluation.verify.prompts import (
     ALTERNATIVES,
     ANSWERS,
@@ -41,6 +41,10 @@ def writer_reply(messages):
         fact = (re.findall(r"\d+ \w+", quote) or [" ".join(words[-2:])])[0]
         return json.dumps({"question": f"What should staff know about {subject} at work?",
                            "expected_answer": quote, "required_facts": [fact]})
+    if system == PARAPHRASE["text"]:       # rewords the evidence's words: reversed, so unique
+        task = json.loads(user.split("\n\nYour last")[0])
+        words = [w[::-1] if w.lower() in task["avoid"] else w for w in task["question"].split()]
+        return json.dumps({"question": " ".join(words)})
     if system == NEAR_MISS["text"]:
         question = re.search(r"Question: (.*)", user).group(1)
         return json.dumps({"question": question.replace("know about", "know about the weekly")})

@@ -103,6 +103,25 @@ LINKED_GUIDE = {
                "each point gives one required fact.",
 }
 
+PARAPHRASE = {"version": "paraphrase-1", "text": """\
+You reword one test question for a question-answering system, so it asks exactly the same thing
+in other words.
+
+Reply with a JSON object: {"question": ...}.
+
+Rules:
+- Same meaning, same answer: keep every name, code, number and condition as it is.
+- Replace the words listed in "avoid" (they are the words of the evidence) with other words or
+  a description, so a system that only matches words finds it harder; one that understands the
+  question should not.
+- The question must make sense on its own. Never say "the passage" or "the document".
+- One question of 5 to 40 words, ending in "?".
+
+Example: {"question": "How many books can one library card borrow?", "avoid": ["books",
+"borrow", "card", "library"]}
+Example reply: {"question": "What is the most titles a single lending account may take out at
+once?"}"""}
+
 EVIDENCE = {"version": "evidence-1", "text": """\
 You find the evidence for a question in numbered passages, to test a question-answering system.
 
@@ -116,4 +135,4 @@ Code checks the quote against the passage. If no passage answers the question, r
 {"passage": 0, "quote": "", "answer": "", "required_facts": []}."""}
 
 VERSIONS = {"facts": FACTS["version"], "write": WRITE["version"], "linked": LINKED["version"],
-            "evidence": EVIDENCE["version"]}
+            "paraphrase": PARAPHRASE["version"], "evidence": EVIDENCE["version"]}

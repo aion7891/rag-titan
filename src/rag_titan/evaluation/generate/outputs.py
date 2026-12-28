@@ -39,8 +39,14 @@ def write_outputs(path, records, candidates, quality):
 
 
 def quality_of(candidates, records, plan, calls, stopped):
-    """The numbers of a generation run: counts, yield, types, difficulty and what is missing."""
-    counts = {decision: sum(c["decision"] == decision for c in candidates)
+    """
+    The numbers of a generation run: counts, yield, types, styles, difficulty, what is missing.
+
+    Counts, yield and drop reasons are of the written questions; style rewrites (copies of
+    accepted ones) are counted by style, and their drops are in the candidates file.
+    """
+    written = [c for c in candidates if not c.get("requested_style")]
+    counts = {decision: sum(c["decision"] == decision for c in written)
               for decision in ("accept", "review", "drop", "surplus")}
     kept = list(records)
     types, levels = {}, {}
@@ -49,20 +55,28 @@ def quality_of(candidates, records, plan, calls, stopped):
         if record.get("difficulty"):
             levels[record["difficulty"]] = levels.get(record["difficulty"], 0) + 1
     accepted = {}
-    for candidate in candidates:
+    for candidate in written:
         if candidate["decision"] == "accept":
             kind = candidate["record"]["task_type"]
             accepted[kind] = accepted.get(kind, 0) + 1
     short = {kind: wanted - accepted.get(kind, 0) for kind, wanted in plan["types"].items()
              if accepted.get(kind, 0) < wanted}
     reasons = {}
-    for candidate in candidates:
+    for candidate in written:
         if candidate["decision"] == "drop":
             reason = candidate["dropped_because"].split(":")[0]
             reasons[reason] = reasons.get(reason, 0) + 1
-    return {"wanted": plan["size"], "written": len(kept), "candidates": len(candidates),
-            **counts, "yield": counts["accept"] / len(candidates) if candidates else 0.0,
-            "types": types, "difficulty": levels, "short": short, "drop_reasons": reasons,
+    styles = {}
+    for record in kept:
+        styles[record.get("style", "natural")] = styles.get(record.get("style", "natural"), 0) + 1
+    rewrites = {style: wanted - styles.get(style, 0) for style, wanted in
+                (plan.get("styles") or {}).items() if style != "natural"
+                and styles.get(style, 0) < wanted}
+    return {"wanted": plan["size"], "written": len(kept), "candidates": len(written),
+            **counts, "yield": counts["accept"] / len(written) if written else 0.0,
+            "planned": {"types": dict(plan["types"]), "styles": dict(plan.get("styles") or {})},
+            "types": types, "styles": styles, "difficulty": levels, "short": short,
+            "short_styles": rewrites, "drop_reasons": reasons,
             "alternatives": sum(bool(r.get("alternative_evidence")) for r in kept),
             "conflicts": sum("conflict" in (c.get("tags") or []) for c in candidates),
             "moved": dict(plan.get("moved") or {}), "calls": calls, "stopped": stopped}
@@ -76,12 +90,17 @@ def summary_text(quality, documents, path):
              f"dropped {quality['drop']}"]
     if quality["types"]:
         lines.append("  types: " + ", ".join(f"{k} {v}" for k, v in quality["types"].items()))
+    if set(quality.get("styles") or {}) - {"natural"}:
+        lines.append("  styles: " + ", ".join(f"{k} {v}" for k, v in quality["styles"].items()))
     if quality["difficulty"]:
         lines.append("  difficulty: " + ", ".join(f"{k} {v}" for k, v in
                                                   sorted(quality["difficulty"].items())))
     if quality["short"]:
         lines.append("  short of the plan: " + ", ".join(f"{k} {v}" for k, v in
                                                          quality["short"].items()))
+    if quality.get("short_styles"):
+        lines.append("  rewrites short of the plan: " + ", ".join(
+            f"{k} {v}" for k, v in quality["short_styles"].items()))
     if quality.get("moved"):
         lines.append("  too few linked passages, written as one-passage questions: " + ", ".join(
             f"{k} {v}" for k, v in quality["moved"].items()))

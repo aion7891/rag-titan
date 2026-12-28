@@ -33,7 +33,8 @@ def test_the_candidates_and_the_quality_numbers_are_written_beside_it(tmp_path):
     result, _ = run(tmp_path)
     trail = (tmp_path / "golden.candidates.jsonl").read_text(encoding="utf-8").splitlines()
     quality = json.loads((tmp_path / "golden.quality.json").read_text(encoding="utf-8"))
-    assert len(trail) == quality["candidates"] >= quality["written"]
+    written = [line for line in trail if "requested_style" not in json.loads(line)]
+    assert len(written) == quality["candidates"] and len(trail) > len(written)   # + rewrites
     assert {json.loads(line)["decision"] for line in trail} <= {"accept", "review", "drop",
                                                                 "surplus"}
     assert "Golden set:" in result["summary"] and "Not checked by a person yet" in result["summary"]

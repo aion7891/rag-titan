@@ -15,8 +15,9 @@ from rag_titan.evaluation.generate.generate import generate_golden
 from rag_titan.evaluation.generate.passages import split_passages
 from rag_titan.evaluation.generate.plan import TYPE_MIX, make_plan, shares
 from rag_titan.evaluation.generate.review import review_golden
+from rag_titan.evaluation.generate.styles import STYLE_MIX
 from rag_titan.evaluation.generate.writer import build_record, pick_facts, write_question
 
-__all__ = ["TYPE_MIX", "audit_golden", "build_record", "content_words", "extract_facts",
-           "generate_golden", "golden_from_questions", "make_plan", "pick_facts",
+__all__ = ["STYLE_MIX", "TYPE_MIX", "audit_golden", "build_record", "content_words",
+           "extract_facts", "generate_golden", "golden_from_questions", "make_plan", "pick_facts",
            "question_problems", "review_golden", "shares", "split_passages", "write_question"]

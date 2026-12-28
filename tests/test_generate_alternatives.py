@@ -20,10 +20,11 @@ def contradicting(messages):
 
 
 def run(tmp_path, **options):
+    """A run of 4 natural questions (no style rewrites: they only copy accepted questions)."""
     return generate_golden(documents=DOCUMENTS, size=4, llm=FunctionLLM(writer_reply, model="w"),
                            verifier=FunctionLLM(contradicting, model="checker"),
                            output=tmp_path / "golden.json", workspace=tmp_path / "ws",
-                           show=False, **options)
+                           styles=None, show=False, **options)
 
 
 def test_conflicts_wait_for_review_with_their_evidence_and_a_note(tmp_path):
