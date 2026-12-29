@@ -17,18 +17,25 @@ that was stopped, costs nothing for what was already asked.
 import random
 
 from rag_titan.evaluation.adapters.documents import DocumentSource
-from rag_titan.evaluation.generate.candidates import answerable_candidate, unanswerable_candidate
+from rag_titan.evaluation.generate.candidates import (
+    answerable_candidate,
+    linked_candidate,
+    unanswerable_candidate,
+)
 from rag_titan.evaluation.generate.outputs import free_path, quality_of, summary_text, write_outputs
 from rag_titan.evaluation.generate.passages import split_passages
 from rag_titan.evaluation.generate.plan import make_plan
+from rag_titan.evaluation.generate.rebalance import harden_easy, top_up_rounds
+from rag_titan.evaluation.generate.rewrites import rewrite_stage
 from rag_titan.evaluation.generate.run_context import make_context, model_calls, waves
+from rag_titan.evaluation.generate.styles import STYLE_MIX, style_counts
 from rag_titan.evaluation.stages.text import tokenize
 
 
 def generate_golden(files=None, documents=None, size=50, llm=None, verifier=None,
                     output="golden.json", workspace=".rag_titan_eval", seed=0, mix=None,
-                    workers=1, max_calls=None, keep_parametric=False, include_review=False,
-                    show=True):
+                    styles=STYLE_MIX, workers=1, max_calls=None, keep_parametric=False,
+                    include_review=False, show=True):
     """
     Write a golden question set for the documents; return {"questions", "review", "quality",
     "summary", "path"}.
@@ -42,6 +49,8 @@ def generate_golden(files=None, documents=None, size=50, llm=None, verifier=None
         workspace: the folder of the reply cache.
         seed: the same seed (and cache) gives the same golden set.
         mix: {task_type: share} of the question types; default plan.TYPE_MIX.
+        styles: {style: share} of the wordings, inside size; default styles.STYLE_MIX (70%
+            natural, the rest rewrites of accepted questions); None for natural ones only.
         workers: questions asked at the same time (threads).
         max_calls: the most real calls to each model; the run stops cleanly at the limit.
         keep_parametric: keep questions the verifier answers without the documents.
@@ -56,7 +65,8 @@ def generate_golden(files=None, documents=None, size=50, llm=None, verifier=None
         raise ValueError("generate_golden reads the whole documents: give files= or a dict")
     texts = DocumentSource(files, documents).documents_for(set())
     passages = [p for name, text in sorted(texts.items()) for p in split_passages(name, text)]
-    plan = make_plan(passages, size, mix, seed)
+    counts = style_counts(size, styles)
+    plan = {**make_plan(passages, counts["natural"], mix, seed), "size": size, "styles": counts}
     context = make_context(llm, verifier, passages, workspace, max_calls, keep_parametric)
     candidates, stopped = _run(plan, context, workers, seed)
 
@@ -75,24 +85,20 @@ def generate_golden(files=None, documents=None, size=50, llm=None, verifier=None
 
 
 def _run(plan, context, workers, seed):
-    """Write and verify the answerable questions, then the unanswerable ones; number them."""
+    """
+    Write and verify the answerable questions (topped up, easy ones hardened), then the
+    unanswerable ones, then the style rewrites; number them.
+    """
     wanted = dict(plan["types"])
     done = {kind: 0 for kind in wanted}
-    candidates, stopped = [], None
-
-    def open_type(item):
-        return done.get(item[1]["task_type"], 0) < wanted.get(item[1]["task_type"], 0)
-
-    def ask(item):
-        number, item_seed = item
-        facts = context["facts"](item_seed["passage"])
-        return answerable_candidate(item_seed, facts, context,
-                                    random.Random(f"{seed}:{number}"))
+    candidates = []
 
     def keep(candidate):
         _count(candidate, done, wanted, candidates, context)
 
-    stopped = waves(list(enumerate(plan["seeds"])), ask, workers, open_type, keep)
+    stopped = _answerable(plan, context, workers, seed, (done, wanted, keep))
+    if not stopped:
+        stopped = harden_easy(candidates, context, workers)
     _number(candidates)              # unanswerable questions point to their source by its id
     sources = [c["record"] for c in candidates if c["decision"] == "accept"]
     if not stopped and wanted.get("unanswerable"):
@@ -100,7 +106,47 @@ def _run(plan, context, workers, seed):
                         lambda item: unanswerable_candidate(item[1], context), workers,
                         lambda item: done["unanswerable"] < wanted["unanswerable"], keep)
     _number(candidates)
+    for candidate in candidates:
+        if candidate.get("record"):
+            candidate["record"].setdefault("style", "natural")
+    rewrites = {style: n for style, n in plan.get("styles", {}).items() if style != "natural"}
+    if not stopped and rewrites:     # rewrites point to their original by its id
+        stopped = rewrite_stage(candidates, rewrites, context, workers, seed)
+        _number(candidates)
     return candidates, stopped
+
+
+def _answerable(plan, context, workers, seed, counting):
+    """The waves of answerable seeds, then up to TOP_UP_ROUNDS rounds for the types short."""
+    done, wanted, keep = counting
+
+    def open_type(item):
+        return done.get(item[1]["task_type"], 0) < wanted.get(item[1]["task_type"], 0)
+
+    def ask(item):
+        number, item_seed = item
+        rng = random.Random(f"{seed}:{number}")
+        if "passages" in item_seed:              # comparison, multi-hop, summary
+            facts = [context["facts"](passage) for passage in item_seed["passages"]]
+            return linked_candidate(item_seed, facts, context, rng)
+        return answerable_candidate(item_seed, context["facts"](item_seed["passage"]),
+                                    context, rng)
+
+    def still_short():
+        return {kind: wanted[kind] - done.get(kind, 0) for kind in wanted
+                if kind != "unanswerable" and done.get(kind, 0) < wanted[kind]}
+
+    def run_wave(extra):           # numbers go on, so every seed has its own random generator
+        more = [(len(items) + number, item_seed) for number, item_seed in enumerate(extra)]
+        items.extend(more)
+        return waves(more, ask, workers, open_type, keep)
+
+    items = list(enumerate(plan["seeds"]))
+    stopped, plan["top_ups"] = waves(items, ask, workers, open_type, keep), 0
+    if not stopped:
+        stopped, plan["top_ups"] = top_up_rounds(context["index"].passages, still_short,
+                                                 run_wave, seed)
+    return stopped
 
 
 def _number(candidates):

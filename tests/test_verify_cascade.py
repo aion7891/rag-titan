@@ -95,6 +95,11 @@ def test_a_numeric_answer_with_a_number_not_in_the_quote_goes_to_review():
     result = verify_question(odd, verifier("The daily meal allowance is 40 euros, 45 on "
                                            "Sundays."), INDEX, False)
     assert result["factors"]["type"] == 0.6 and result["decision"] == "review"
+    same = verify_question(odd, verifier("The daily meal allowance is 40 euros, 45 on "
+                                         "Sundays."), INDEX, same_model=True)
+    assert same["decision"] == "drop"                             # 0.6 x 0.9 is below 0.60
+    assert same["dropped_because"] == "low confidence: 0.54 (type 0.6, models 0.9)"
+    assert "type" in same["record"]["validation"]["checks"]          # every check ran
 
 
 def test_the_type_is_confirmed_from_the_record():

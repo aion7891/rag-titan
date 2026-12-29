@@ -22,6 +22,8 @@ from rag_titan.evaluation.stages.text import tokenize
 LEAKS = ("the passage", "this passage", "the document", "this document", "the text says",
          "this text", "according to the", "mentioned above", "the above", "the excerpt",
          "the context", "the following", "the article", "given facts", "the facts")
+# the labels of linked facts: "found in passage A2", "passages A and B" (not "passageway B")
+LABEL_LEAK = re.compile(r"\bpassages?\s+[a-e]\d?\b", re.I)
 DANGLING_START = {"it", "they", "them", "this", "that", "these", "those", "he", "she", "its"}
 VAGUE = re.compile(r"\b(this|that|these|those) (policy|rule|rules|document|section|text|case|"
                    r"process|procedure|item|one|requirement)\b")
@@ -58,21 +60,22 @@ def answer_facts(facts, question):
     return kept
 
 
-def question_problems(reply, quotes):
+def question_problems(reply, quotes, max_facts=3):
     """
     Return the problems of a written question as sentences ([] when it passes every check).
 
     Args:
         reply: the writer's JSON object: "question", "expected_answer", "required_facts".
         quotes: the evidence quotes it was written from.
+        max_facts: the most required facts (a summary has one per passage, up to 5).
     """
     question, answer = reply.get("question"), reply.get("expected_answer")
     facts = reply.get("required_facts")
     if not isinstance(question, str) or not isinstance(answer, str) or not answer.strip():
         return ["question and expected_answer must be non-empty texts"]
-    if not isinstance(facts, list) or not 1 <= len(facts) <= 3 or \
+    if not isinstance(facts, list) or not 1 <= len(facts) <= max_facts or \
             not all(isinstance(fact, str) and fact.strip() for fact in facts):
-        return ["required_facts must be a list of 1 to 3 non-empty texts"]
+        return [f"required_facts must be a list of 1 to {max_facts} non-empty texts"]
     return (_shape(question) + _leaks(question, answer) + _dangling(question)
             + _facts_in_answer(facts, answer) + _facts_add(facts, question)
             + _in_evidence(answer, quotes) + _copies(question, quotes))
@@ -98,6 +101,7 @@ def _shape(question):
 
 def _leaks(question, answer):
     found = [phrase for phrase in LEAKS if phrase in question.lower() or phrase in answer.lower()]
+    found += [match.group() for text in (question, answer) for match in LABEL_LEAK.finditer(text)]
     return [f'it refers to its source ("{found[0]}"): name the subject instead'] if found else []
 
 

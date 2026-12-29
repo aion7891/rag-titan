@@ -2,6 +2,7 @@
 One candidate question, from its seed to a decision.
 
     candidate = answerable_candidate(seed, facts, context, rng)
+    candidate = linked_candidate(seed, [facts_a, facts_b], context, rng)    # several passages
     candidate["decision"]          # "accept", "review" or "drop"
     candidate["dropped_because"]   # why, when dropped
 
@@ -9,6 +10,7 @@ A candidate never raises for a bad model reply: an unusable reply drops that can
 reason, and the run goes on. Only the call limit (BudgetExhausted) stops the run.
 """
 
+from rag_titan.evaluation.generate.linked import SKIPPED, offer_facts, write_linked
 from rag_titan.evaluation.generate.unanswerable import (
     near_miss,
     unanswerable_decision,
@@ -44,15 +46,50 @@ def answerable_candidate(seed, facts, context, rng):
         provenance = {**context["provenance"], "seed_passage": seed["passage"]["id"],
                       "requested_type": seed["task_type"]}
         record = build_record(None, reply, chosen, seed["task_type"], provenance)
-        result = verify_question(record, context["verifier"], context["index"],
-                                 context["same_model"], context["keep_parametric"],
-                                 context["accept_at"], context["review_at"])
+        return {**base, **_verified(record, context)}
     except ModelReplyError as error:
         return _dropped(base, f"model reply: {error}")
-    return {**base, **{key: result[key] for key in ("record", "decision", "confidence",
-                                                     "dropped_because", "round_trip",
-                                                     "closed_book", "tags", "note",
-                                                     "alternatives")}}
+
+
+def linked_candidate(seed, facts_per_passage, context, rng):
+    """
+    Write and verify one question that needs several passages; return the candidate.
+
+    Args:
+        seed: {"passage", "passages", "task_type", "terms"} from the plan.
+        facts_per_passage: the checked facts of each of the seed's passages, in seed order.
+        context: the run context (see answerable_candidate()).
+        rng: the random generator of this seed.
+    """
+    base = {"passage": seed["passage"]["id"], "requested_type": seed["task_type"],
+            "passages": [passage["id"] for passage in seed["passages"]]}
+    offered = offer_facts(facts_per_passage, seed["terms"], context["used"], rng,
+                          seed["task_type"])
+    if not offered:
+        return _dropped(base, "no unused fact in one of the linked passages")
+    try:
+        reply, chosen, problems = write_linked(context["generator"], offered, seed)
+        if problems == [SKIPPED]:
+            return _dropped(base, f"skipped: {SKIPPED}")
+        if problems:
+            return _dropped(base, f"code checks: {problems[0]}")
+        provenance = {**context["provenance"], "seed_passage": seed["passage"]["id"],
+                      "seed_passages": base["passages"], "shared_terms": list(seed["terms"]),
+                      "requested_type": seed["task_type"]}
+        record = build_record(None, reply, chosen, seed["task_type"], provenance)
+        return {**base, **_verified(record, context)}
+    except ModelReplyError as error:
+        return _dropped(base, f"model reply: {error}")
+
+
+def _verified(record, context):
+    """The verification cascade's part of a candidate."""
+    result = verify_question(record, context["verifier"], context["index"],
+                             context["same_model"], context["keep_parametric"],
+                             context["accept_at"], context["review_at"])
+    return {key: result[key] for key in ("record", "decision", "confidence", "dropped_because",
+                                         "round_trip", "closed_book", "tags", "note",
+                                         "alternatives")}
 
 
 def unanswerable_candidate(source, context):

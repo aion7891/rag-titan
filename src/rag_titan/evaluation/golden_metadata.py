@@ -18,6 +18,8 @@ KNOWN_METADATA = {
     "difficulty_score": "number from 0 to 1",
     "topic": "name of the subject the question is about",
     "hops": "how many passages the answer needs (whole number, at least 1)",
+    "evidence_order": "multi-hop: the positions of the evidence spans in the order they must be "
+                      "found, e.g. [0, 1]",
     "style": "how the question is worded (natural, paraphrase, keyword, noisy)",
     "weight": "how much the question counts in weighted scores (number above 0)",
     "smoke": "True for the small fast subset",
@@ -35,6 +37,8 @@ def check_metadata(record):
     for key in KNOWN_METADATA:
         if key in record and record[key] is not None:
             problem = _problem(key, record[key])
+            if problem is None and key == "evidence_order":
+                problem = _order_problem(record[key], record.get("expected_evidence"))
             if problem:
                 raise ValueError(f"Question {record.get('id')!r}: '{key}' {problem}, "
                                  f"got {record[key]!r}")
@@ -53,9 +57,20 @@ def _problem(key, value):
     if key == "hops":
         ok = isinstance(value, int) and not isinstance(value, bool) and value >= 1
         return None if ok else "must be a whole number of at least 1"
+    if key == "evidence_order":
+        whole = isinstance(value, list) and all(
+            isinstance(n, int) and not isinstance(n, bool) and n >= 0 for n in value)
+        return None if whole and value else "must be a list of span positions (0, 1, ...)"
     if key == "smoke":
         return None if isinstance(value, bool) else "must be true or false"
     return None if isinstance(value, dict) else "must be a dict"
+
+
+def _order_problem(order, evidence):
+    """An evidence order must name every evidence span once."""
+    if isinstance(evidence, list) and sorted(order) != list(range(len(evidence))):
+        return f"must list each of the {len(evidence)} evidence spans once"
+    return None
 
 
 def _is_number(value):

@@ -153,6 +153,7 @@ you add `--force`. See [Build a golden set](cookbook/golden-set.md).
 rag-titan golden --files docs/ --size 50 --verifier-model qwen3:4b
 rag-titan golden --files docs/ --questions questions.txt --verify --verifier-model qwen3:4b
 rag-titan golden --files docs/ --size 50 --verifier-provider anthropic   # local writer, Claude checks
+rag-titan golden --files docs/ --size 50 --mix "fact=3,multi_hop=2" --styles none
 ```
 
 With `--size`, a model writes questions from your documents and a second model checks each one;
@@ -161,7 +162,10 @@ candidate and why it was dropped) and `golden.quality.json`. With `--verify`, yo
 keep their wording and get their evidence found and checked; one that fails a check is kept for
 review with a note. The writing model is the one of your settings (`LLM_PROVIDER`,
 `LLM_MODEL`); `--verifier-model` picks the checking model and `--verifier-provider` its provider,
-which then uses only its own key variable (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, ...). Replies are
+which then uses only its own key variable (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, ...). `--mix` sets the
+shares of the question types (comparison, multi-hop and summary need several passages) and
+`--styles` the shares of the wordings (`natural`, `paraphrase`, `keyword`, `noisy`; `none` for
+natural questions only); both go with `--size`, and the shares need not add up to 1. Replies are
 cached, so a rerun is free, and an existing file is never overwritten. See
 [Generate a golden set](cookbook/generate-golden.md) and the
 [reference](golden-generation.md).
@@ -237,6 +241,8 @@ indexed as a bundle. See [OKF knowledge bundles](okf.md).
 | `review FILE`, `audit FILE` | golden | a person checks each question, or a sample of `--size` (default 100, `--seed` 0) |
 | `--size`      | golden      | generate this many questions from `--files` with a model |
 | `--verify`    | golden      | with `--questions`: find and check the evidence with the models |
+| `--mix`       | golden      | with `--size`: shares of the question types, e.g. `fact=3,multi_hop=2` (default: the [default mix](golden-generation.md#the-plan)) |
+| `--styles`    | golden      | with `--size`: shares of the wordings, e.g. `natural=7,keyword=3`, or `none` (default: natural 70, paraphrase 15, keyword 10, noisy 5) |
 | `--verifier-model` | golden | the checking model (default: the writing model) |
 | `--verifier-provider` | golden | the checking model's provider, with its own key only (default: the writing model's) |
 | `--workers`, `--max-calls`, `--seed` | golden | model calls at once (default 1), the most real calls to each model, the seed (default 0) |

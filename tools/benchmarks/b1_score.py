@@ -103,8 +103,13 @@ def share(rows, key):
 
 
 def numbers_of(rows):
-    """Answer and evidence precision, product naming and unanswerable validity."""
-    answerable = [row for row in rows if "answer_ok" in row]
+    """
+    Answer and evidence precision, product naming and unanswerable validity.
+
+    Multi-hop records are left out: their answer need not repeat the bridge (the designer), so
+    they have their own number (b1_hops.py).
+    """
+    answerable = [row for row in rows if "answer_ok" in row and row["task_type"] != "multi_hop"]
     unanswerable = [row for row in rows if "valid" in row]
     return {"answer_precision": share(answerable, "answer_ok"),
             "evidence_precision": share(answerable, "evidence_ok"),

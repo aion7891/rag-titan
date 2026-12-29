@@ -12,8 +12,8 @@ Steps and conditions come before numbers: "hold the button for 15 seconds, then 
 is a procedure that happens to hold a number. A number is a number on its own: the 6 of a
 product code such as "V6" is not an amount (the B1 benchmark found both).
 
-Records with evidence in several passages keep the type they were written for: comparison,
-multi-hop and summary questions are confirmed by the verifier (0.16.3).
+Records with evidence in several spans keep the type they were written for: comparison,
+multi-hop and summary questions are tested by check 5 (verify/by_type.py).
 """
 
 import re

@@ -25,7 +25,8 @@ mine = golden_from_questions(["How many leave days do I get?"], files=["docs/"],
 | `output` | `golden.json` | where to write; an existing file is never overwritten (`-v2`, `-v3`, ...) |
 | `workspace` | `.rag_titan_eval` | the folder of the reply cache `cache.sqlite` |
 | `seed` | 0 | the same seed, cache and `workers` give the same set |
-| `mix` | the default mix | `{task_type: share}` of the question types |
+| `mix` | the default mix | `{task_type: share}` of the question types (see [the plan](#the-plan)) |
+| `styles` | 70 / 15 / 10 / 5 | `{style: share}` of `natural`, `paraphrase`, `keyword`, `noisy`, inside `size`; `None` writes natural questions only (see [styles](#styles)) |
 | `workers` | 1 | questions written at the same time (threads) |
 | `max_calls` | none | the most real calls to each model; the run stops cleanly at the limit |
 | `keep_parametric` | False | keep questions the verifier answers without the documents (tagged `parametric`) |
@@ -35,7 +36,7 @@ mine = golden_from_questions(["How many leave days do I get?"], files=["docs/"],
 `generate_golden()` returns `{"questions", "review", "quality", "summary", "path"}`:
 accepted records, records waiting for review, the quality numbers, the printed summary and the
 path written. `golden_from_questions()` returns the same without `quality`. On the command line:
-`rag-titan golden --files docs/ --size 50` and
+`rag-titan golden --files docs/ --size 50 --mix fact=1,multi_hop=1 --styles none` and
 `rag-titan golden --files docs/ --questions questions.txt --verify` (see [Command line](cli.md#generate-golden-questions)).
 
 ## The plan
@@ -45,17 +46,32 @@ The documents are split into passages of about 200 words at paragraph and senten
 seeds. Questions are spread over documents by the **square root** of their word count: a
 document four times longer gets twice as many questions.
 
-| Type | Default share | What it asks |
-|---|---|---|
-| `fact` | 43% | one stated fact |
-| `procedural` | 21% | how to do a task; the answer gives the steps |
-| `numeric` | 14% | a number, amount, date or duration |
-| `conditional` | 7% | an answer that depends on a condition or exception |
-| `unanswerable` | 14% | a near miss the documents do not answer |
+| Type | Default share | What it asks | Passages |
+|---|---|---|---|
+| `fact` | 30% | one stated fact | 1 |
+| `procedural` | 15% | how to do a task; the answer gives the steps | 1 |
+| `numeric` | 10% | a number, amount, date or duration | 1 |
+| `conditional` | 5% | an answer that depends on a condition or exception | 1 |
+| `comparison` | 10% | the same kind of value of two things ("Which is heavier, ...?") | 2 |
+| `multi_hop` | 15% | one passage leads to the other ("the town of the designer of ...") | 2 |
+| `summary` | 5% | what several passages say about one thing | 3 to 5 |
+| `unanswerable` | 10% | a near miss the documents do not answer | – |
 
-Shares are rounded by largest remainder, so they add up to `size`. The plan has 1.7 times more
-seeds than questions, because many candidates fail a check. Comparison, multi-hop and summary
-questions come in 0.16.3.
+Shares are rounded by largest remainder, so they add up to `size` (with the default
+[styles](#styles), 70% of them are written questions and 30% their rewrites). The plan has 1.7
+times more seeds than questions, because many candidates fail a check. `mix` replaces the
+default, for example `{"fact": 1, "multi_hop": 1}` (`--mix fact=1,multi_hop=1`).
+
+**Linked passages.** Comparison, multi-hop and summary seeds come from a **passage graph**
+(`generate/graph.py`, code only, no embeddings). Two passages are linked when they share a rare
+term: a name, an acronym, a code ("K4") or a number with a unit ("850 grams") found in 2 to
+max(5, 1% of the passages) passages. They must come from different documents (or be 5 passages
+apart in one) and not be near copies (90% of the smaller one's content words or more: product
+sheets written from one template share 50 to 90%, a real copy 98%). Each passage keeps its 5
+best edges, by the summed IDF of the shared terms. Pairs seed comparison and multi-hop
+questions; 3 to 5 passages that share one term seed a summary. When a corpus has fewer links than
+the mix asks for, the rest are written as one-passage questions, and the summary says so
+("too few linked passages, written as one-passage questions: multi_hop 3").
 
 ## Writing a question
 
@@ -77,6 +93,26 @@ problem, then the candidate is dropped.
 | facts add | at least one required fact is more than words of the question ("Pemba C3 drone" for "Where are Pemba C3 drones built?" is not: every answer holds it); the others are left out of the record |
 | answer from evidence | at least 70% of the answer's content words are in the quotes |
 | not a copy | the question is not more than 80% the same as a quote |
+| no labels | no "passage A2" or "passage B" (the labels of [linked facts](#questions-on-several-passages)) |
+
+### Questions on several passages
+
+The writing model sees up to 3 unused facts of each passage, labelled A1, A2, B1, ... and
+returns the labels its answer uses (`"facts": ["A1", "B1"]`); those facts become the evidence.
+Small models write better with the right facts first (`generate/offer.py`): a multi-hop writer
+sees only the facts that name the shared term, and a comparison writer gets the two facts
+phrased most alike as A1 and B1 ("weighs 910 grams" next to "weighs 510 grams", not next to
+"costs 382 euros"). A writer that finds nothing sensible to ask replies `{"skip": true}`; the
+seed is dropped without a retry. Code then checks, with one retry that names the problem:
+
+| Type | Rule |
+|---|---|
+| all | a fact of every passage is used (a summary: of 3 passages at least) |
+| comparison, summary | every passage gives a required fact |
+| multi-hop | the question does not write the shared term (one passage would answer it) |
+| multi-hop | every required fact is in the last hop's passage: a required fact of each passage ("the amber light ... and the green light") asks two things side by side; a first-hop fact that only repeats the question and the shared term is taken out of the required facts |
+
+A multi-hop record keeps the writer's order: its evidence starts with the first hop.
 
 ## Verification
 
@@ -84,8 +120,8 @@ problem, then the candidate is dropped.
 |---|---|---|
 | round trip | answers the question from the evidence alone | it misses a required fact (whole words: "7 hours" is not in "37 hours"), or it says it cannot answer; a record whose facts all repeat the question needs token F1 0.5 or more with the expected answer instead |
 | closed book | answers without any document | it answers right: the question tests memory, not your documents (unless `keep_parametric`) |
-| alternatives | judges the 10 best other passages (BM25) in one call: which answer it, with a quote, and which are only on the topic | never drops; a passage that answers differently is a **conflict**, and the question waits for review; so does a question whose check could not be read |
-| type | code confirms the type from the record | a numeric answer's numbers are not in the quote (factor 0.6) |
+| alternatives | one passage of evidence: judges the 10 best other passages (BM25) in one call, which answer it, with a quote, and which are only on the topic; several: [copies and second hops](#check-4-for-several-passages) | never drops; a passage that answers differently is a **conflict**, and the question waits for review; so does a question whose check could not be read |
+| type | code confirms the type from the record, then tests it | a numeric answer's numbers are not in the quote; a comparison or summary passage gives no required fact; a multi-hop question one passage answers alone (factor 0.6) |
 
 **Alternatives.** Policies repeat: the same rule in two handbooks. A RAG that retrieves the
 second copy found the answer too, so the record keeps it:
@@ -117,6 +153,27 @@ a person decides which document is right. `check_golden` checks these spans like
 | a required fact holds a number on its own ("45 days"; not the 6 of "V6") | numeric |
 | otherwise | fact |
 
+### Type tests for several passages
+
+Check 5 (`verify/by_type.py`): a multi-hop question gets
+the round trip with each whole passage alone: if one answers it, it becomes a one-passage
+question on that passage (`reclassified`, factor 0.6, so it waits for review). Check 5 runs
+before check 4, so a reclassified question still gets check 4. Every record gets `hops` (its
+evidence passages) and a multi-hop one `evidence_order` (its spans, first hop first).
+
+### Check 4 for several passages
+
+No single other passage can stand in for evidence in two passages, so two other checks run
+instead:
+
+| Check | How | Result |
+|---|---|---|
+| copies (`verify/copies.py`, code only) | for each evidence sentence, sentences elsewhere that name its subject (the first name or code in it) and share half of its content words or more | words only left out or added: `alternative_evidence`; a word or number replaced ("costs 375 euros" where the sheet says "costs 347 euros"): a **conflict**, the question waits for review |
+| second hops (`verify/hops.py`, multi-hop) | every other passage that holds the shared term (5 at most) gets the round trip together with the first hop | the same answer: an alternative; **another answer**: the question has several right answers and waits for review, tagged `several_answers`; "cannot answer": related |
+
+A copy in other words is not found, and a first-hop description that fits several products
+("the router with a 30-month warranty") is not caught: see [B1](#benchmark-b1).
+
 ## Confidence
 
 Confidence is the product of one factor per check:
@@ -126,11 +183,12 @@ Confidence is the product of one factor per check:
 | round trip | 1 when the verifier's answer agrees (see the round trip above) |
 | closed book | 1 (a correct closed-book answer drops the question instead) |
 | alternatives | 1 if no other passage answers, 0.95 if some answer the same, 0.4 if one conflicts |
-| type | 1, or 0.6 when a numeric answer's numbers are not in the quote |
+| type | 1, or 0.6 when check 5 failed or reclassified the question |
 | models | 1, or 0.9 when the same model writes and checks |
 
-**0.9 and above** is accepted, **0.6 to 0.9** waits for review, **below 0.6** is dropped. A
-conflict always waits for review, whatever its confidence: it is a real problem in the
+**0.9 and above** is accepted, **0.6 to 0.9** waits for review, **below 0.6** is dropped (with
+the reason "low confidence: 0.57 (alternatives 0.95, type 0.6)"). A conflict, or several
+answers to a multi-hop question, always waits for review, whatever its confidence: it is a real problem in the
 documents, worth a person's look. With the same model writing and checking, a question with an
 alternative gets 0.9 × 0.95 = 0.855 and waits for review too.
 
@@ -160,6 +218,37 @@ changes one detail ("laptop" → "tablet", "V2" → "V1"). A near miss is kept w
 
 The record gets `"answerable": false` and `provenance.variant_of`, the id of its source.
 
+## Styles
+
+Users do not type the evidence's words. After the unanswerable questions, accepted answerable
+questions are rewritten; the answer, evidence and required facts stay the same, so a RAG is
+tested on the wording only:
+
+| Style | Default share | Made by | Tests a RAG on |
+|---|---|---|---|
+| `natural` | 70% | the written question | the baseline |
+| `paraphrase` | 15% | the writing model (prompt `paraphrase-1`) | vocabulary mismatch |
+| `keyword` | 10% | code: 2 to 5 content words, names, codes and numbers first ("color mordane r7 parsec h3") | short search-box queries |
+| `noisy` | 5% | code: lowercase, no "?", two letters of one word swapped | typing in a hurry |
+
+A paraphrase must keep every name, code and number, use fewer of the evidence's words than the
+original **and** leave 10% more of its words out of the evidence ("for each traveller" instead
+of "for travellers" is not a paraphrase), not write a shared term, and pass the round trip.
+Each rewrite gets `style`, `provenance.variant_of` (its original) and `provenance.rewrite`; the
+original gets `"style": "natural"`. Rewrites count inside `size`; `styles=None`
+(`--styles none`) turns them off, and `--styles natural=8,keyword=2` changes the shares.
+
+## Rebalancing
+
+| Step | What it does |
+|---|---|
+| top-up | a type short of its plan gets new seeds, up to 2 more rounds, while it is short and the run is not stopped |
+| harden | easy accepted answerable questions above the 30% easy share are paraphrased, easiest first; a paraphrase that is accepted and no longer easy replaces the wording in place (`provenance.hardened_from`) |
+| report | the difficulty against the 30 / 40 / 30 target, and what is short |
+
+Some documents only have easy questions: the summary says how far the set is from the target
+("difficulty short of the 30/40/30 target: medium 3, hard 4") instead of forcing it.
+
 ## Difficulty
 
 Measured by code from the record and the passages:
@@ -171,7 +260,7 @@ $$D = 0.35\,g + 0.20\,h + 0.30\,d + 0.15\,r$$
 | $g$, lexical gap | share of the question's content words that are not in the evidence |
 | $h$, hops | (evidence passages − 1) / 2, at most 1 |
 | $d$, distractors | other passages BM25 scores at least 90% as high as the gold one, among the top 50: min(count, 10) / 10 |
-| $r$, reasoning | 0 for fact, numeric, procedural; 0.5 for conditional; 1 for multi-hop |
+| $r$, reasoning | 0 for fact, numeric, procedural; 0.5 for conditional, comparison, summary; 1 for multi-hop |
 
 Below 0.30 is `easy`, up to 0.55 `medium`, above that `hard`. The record keeps `difficulty` and
 `difficulty_score`, which the [analysis](analysis-reference.md) uses for slices.
@@ -194,7 +283,7 @@ Questions answered right without documents are kept (they are yours) and tagged 
 |---|---|
 | `golden.json` | accepted records (and review ones with `include_review`), ids `g-0001`, ... (`q-0001`, ... for your questions) |
 | `golden.candidates.jsonl` | every candidate with `decision`, `confidence`, `dropped_because`, the verifier's answers, tags, `note` and the `alternatives` counts |
-| `golden.quality.json` | `wanted`, `written`, `candidates`, counts per decision, `yield`, `types`, `difficulty`, `short`, `drop_reasons`, `alternatives` (questions with one), `conflicts`, `calls`, `stopped` |
+| `golden.quality.json` | `wanted`, `written`, `candidates`, counts per decision, `yield` (of written questions; rewrites are not candidates), `planned`, `types`, `styles`, `difficulty`, `difficulty_target`, `short`, `short_styles`, `short_difficulty`, `moved`, `top_ups`, `hardened`, `drop_reasons`, `alternatives` (questions with one), `conflicts`, `calls`, `stopped` |
 
 Every model reply is cached in `workspace/cache.sqlite` under a hash of the model and the
 messages. A rerun costs no calls; a stopped run resumes. A candidate that is accepted but of a
@@ -202,7 +291,8 @@ type that already has enough is marked `surplus`; one with the wording or the ev
 question is dropped as a duplicate. With `workers` above 1, questions in one wave are written
 before they know about each other, so the set can differ slightly from a run with 1 worker.
 
-Prompts are versioned (`facts-1`, `write-2`, `evidence-1`, `rt-1`, `cb-1`, `nm-1`, `ans-2`, `alt-1`) and
+Prompts are versioned (`facts-1`, `write-2`, `linked-3`, `paraphrase-1`, `evidence-1`, `rt-1`,
+`cb-1`, `nm-1`, `ans-2`, `alt-1`, `alt-json-1`) and
 the versions are stored in each record's `provenance`, so a set can be traced to the prompts that
 made it.
 
@@ -268,7 +358,8 @@ scores every accepted record against the table:
 | conflict recall | of the changed copies, the share in its `conflicting_evidence` |
 | conflicts accepted | accepted records with a changed copy (each should wait for review) |
 
-Run with `gemma3:4b` writing and `qwen3:4b` checking, 150 questions asked, 30 catalogs, seed 7:
+Run with `gemma3:4b` writing and `qwen3:4b` checking, 150 questions asked, 30 catalogs, seed 7
+(0.16.3, one-passage questions only; 0.16.4 is [below](#b1-with-questions-on-several-passages-0164)):
 
 | Result | Value | 95% lower bound | Target |
 |---|---|---|---|
@@ -307,8 +398,75 @@ What these numbers do **not** show:
   about (a hotel limit of 150 euros, with 220 in three cities). The planted corpus has no
   exceptions, so B1 cannot measure this.
 
-Run it yourself, with any models: `python tools/benchmarks/b1_run.py --size 150 --catalogs 30`
-(needs a clone of the repository; it writes a `.b1.json` report beside the golden set).
+### B1 with questions on several passages (0.16.4)
+
+0.16.4 adds 40 people pages: the sheets name made-up engineers as designers (3 products each at
+most), and each engineer gets a page with their studio town, studies and start year. "In which
+town is the studio of the designer of the Nimbra K4 kettle?" then needs the sheet and the page,
+and neither says both. Code also scores:
+
+| Measured | Definition |
+|---|---|
+| multi-hop validity | the evidence is a planted bridge (a designer sentence and that designer's page), or a hop the truth makes unique: an attribute hop ("the projector that costs 375 euros": no other projector does) or a same-value hop ("the item with the same price as the Ostrik F6": only these two have it); the question does not name the bridge; the answer holds the value; no evidence is a changed copy |
+| comparisons right | the evidence holds the same attribute of two products, and the answer both values |
+| rewrites kept | a rewrite's original is in the set, with the same answer, evidence and required facts |
+
+Run with **gemma4** writing and qwen3:4b checking, 150 questions asked, 30 catalogs, 40 people
+pages, seed 7 (190 documents). gemma3:4b wrote no linked question that passed, in 18 tries on a
+small version of the corpus: it used one passage only, compared different kinds of values, or
+cited "passage A2". A writer of gemma4's size is the smallest that works here.
+
+| Result | Value | 95% lower bound | Target |
+|---|---|---|---|
+| answer precision | **114 / 114** | 96.7% | 97% or more |
+| evidence precision | **114 / 114** | 96.7% | 99% or more |
+| comparisons right | **10 / 10** | 72.2% | |
+| rewrites that kept their labels | **45 / 45** (22 paraphrase, 15 keyword, 8 noisy) | 92.1% | |
+| unanswerable validity | 9 / 10, and 1 to check by hand (a product the corpus does not have) | | 98% or more |
+| questions waiting for review that are right | 16 / 17 | | |
+| alternative recall, written questions | **16 / 18** (precision 19 / 19) | | 90% or more |
+| conflict recall, written questions | **20 / 22** (precision 20 / 23) | | |
+| conflicts accepted, written questions | **2** | | 0 |
+| multi-hop validity | **0 / 1** | | 90% or more |
+| yield | 32%: 80 written questions accepted, 24 waiting for review, of 252 candidates | | |
+
+Accepted by type: fact 55, procedural 23, numeric 17, comparison 10, conditional 9,
+unanswerable 10, multi-hop 1; plus 45 rewrites. A first run from an empty cache took 4.2 hours on
+a laptop (about 1,100 model calls). Rewrites repeat their original's check 4, so they are
+counted apart: 9 have copies, and 2 of them are accepted on a conflict (their originals').
+
+What the runs found, and what changed because of it:
+
+- **Linked questions on a changed copy.** The first full run accepted 12 written questions whose
+  evidence included a catalog copy with a changed value, because check 4 was skipped for
+  evidence in several passages. The [copy check](#check-4-for-several-passages) brought it to 2
+  (both one-passage questions, as the 1 of 0.16.3), and conflict recall from 7 / 22 to 20 / 22.
+  Its line (half the content words) comes from the corpus: true copies share 56% or more, other
+  sentences on the same product 36% at most.
+- **Multi-hop questions with several answers.** "What other product is assembled in the same
+  factory as the Mordane R7 kettle?" had a second right answer on a third sheet. The
+  [second-hop check](#check-4-for-several-passages) sends such a question to review.
+- **Two things side by side.** "What light blinks after resetting the kettle, and what light
+  after resetting the speaker?" passed as multi-hop; the last-hop rule now drops it.
+- **Keyword rewrites without their subject.** Cut after 5 words, a long question became "color
+  light blinks after resetting"; names and codes now come first.
+
+What these numbers do **not** show:
+
+- **Multi-hop is not ready to trust.** Of the 8 multi-hop questions gemma4 wrote that were not
+  dropped, 1 was accepted, and it is wrong: "Where is the router that comes with a 30-month
+  warranty assembled?" fits several routers, and no check sees that the first hop is
+  ambiguous. 6 of the 7 waiting for review are built on a changed copy, which is why they wait;
+  the 7th is a right designer question. gemma4 mostly hops through catalog copies, and half of
+  B1's copies are changed, far more than in most document sets. Review every multi-hop question
+  before you use it.
+- **Copies in other words.** The copy check compares words; a copy that rephrases a fact is not
+  found, and one that both adds and leaves out words counts as a conflict (a person looks).
+- **Small samples.** 10 comparisons only prove precision above 72% at 95% confidence.
+
+Run it yourself, with any models: `python tools/benchmarks/b1_run.py --size 150 --catalogs 30
+--people 40 --generator gemma4:latest --verifier qwen3:4b` (needs a clone of the repository; it
+writes a `.b1.json` report beside the golden set).
 
 ## Benchmark B2
 

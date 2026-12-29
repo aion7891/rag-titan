@@ -64,6 +64,67 @@ TYPE_GUIDE = {
                    "answer must state it.",
 }
 
+LINKED = {"version": "linked-3", "text": """\
+You write one test question for a question-answering system that needs facts from more than
+one passage, from the labelled facts you are given and nothing else.
+
+Reply with a JSON object: {"question": ..., "expected_answer": ..., "required_facts": [...],
+"facts": [...]}.
+
+Rules:
+- Each fact has a label: "A2" is the second fact of passage A. Use at least one fact of every
+  passage, and list the labels of all the facts the answer uses in "facts".
+- The question must make sense to someone who has never seen the documents: name what it is
+  about. Never say "the passage", "the document", "the text" or "mentioned above".
+- "expected_answer": one to three full sentences that answer the question, using only the
+  facts you list.
+- "required_facts": one to three short strings, each copied exactly from expected_answer, that
+  any correct answer must contain (a summary: one per passage). A word that is only in the
+  question is not a required fact.
+- "shared" lists the words the passages have in common. Follow the type guidance you are given.
+- If the facts give no sensible question of this type (a comparison needs two things with the
+  same kind of value), reply {"skip": true} instead of forcing one.
+
+Example facts: {"A1": "The reading room of the city library was designed by Mira Holt.",
+"B1": "Mira Holt trained as an architect in Lisbon."}, shared ["mira holt"]. Type: multi_hop.
+Example reply: {"question": "Where did the designer of the city library's reading room
+train?", "expected_answer": "The reading room was designed by Mira Holt, who trained in
+Lisbon.", "required_facts": ["Lisbon"], "facts": ["A1", "B1"]}"""}
+
+# what a question that needs several passages must ask
+LINKED_GUIDE = {
+    "comparison": "Compare the same property of two different things, one from passage A and "
+                  "one from passage B (which is larger, cheaper, sooner; how they differ). "
+                  "Name both things; the answer states both values and the comparison. One "
+                  "required fact comes from each passage.",
+    "multi_hop": "Ask a question that needs both passages in turn: it names something of one "
+                  "passage, that passage links it to a shared word, and the other passage "
+                  "answers about that word. Never write the shared words in the question. List "
+                  "\"facts\" in that order: the fact the question starts from first.",
+    "summary": "Ask for an overview of the shared subject (\"What ...?\" or \"List ...\") that "
+               "needs a fact from every passage; the answer gives one point from each, and "
+               "each point gives one required fact.",
+}
+
+PARAPHRASE = {"version": "paraphrase-1", "text": """\
+You reword one test question for a question-answering system, so it asks exactly the same thing
+in other words.
+
+Reply with a JSON object: {"question": ...}.
+
+Rules:
+- Same meaning, same answer: keep every name, code, number and condition as it is.
+- Replace the words listed in "avoid" (they are the words of the evidence) with other words or
+  a description, so a system that only matches words finds it harder; one that understands the
+  question should not.
+- The question must make sense on its own. Never say "the passage" or "the document".
+- One question of 5 to 40 words, ending in "?".
+
+Example: {"question": "How many books can one library card borrow?", "avoid": ["books",
+"borrow", "card", "library"]}
+Example reply: {"question": "What is the most titles a single lending account may take out at
+once?"}"""}
+
 EVIDENCE = {"version": "evidence-1", "text": """\
 You find the evidence for a question in numbered passages, to test a question-answering system.
 
@@ -76,5 +137,5 @@ Reply with a JSON object:
 Code checks the quote against the passage. If no passage answers the question, reply
 {"passage": 0, "quote": "", "answer": "", "required_facts": []}."""}
 
-VERSIONS = {"facts": FACTS["version"], "write": WRITE["version"],
-            "evidence": EVIDENCE["version"]}
+VERSIONS = {"facts": FACTS["version"], "write": WRITE["version"], "linked": LINKED["version"],
+            "paraphrase": PARAPHRASE["version"], "evidence": EVIDENCE["version"]}
