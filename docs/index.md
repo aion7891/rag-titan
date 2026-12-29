@@ -11,6 +11,7 @@ hide:
 
 [Already have a RAG? Evaluate it →](cookbook/index.md#choose-your-path){ .md-button .md-button--primary }
 [New here? Get started →](getting-started.md){ .md-button }
+[No test questions? Generate them →](#golden-data){ .md-button }
 
 RAG lets a language model answer questions about *your* documents. It first
 **finds** the most relevant pieces of text, then asks the model to **answer
@@ -36,6 +37,9 @@ With `rag-titan` you get:
 - **Find the stage that fails.** Score chunking, embedding, retrieval, reranking,
   context and answers of **any** RAG system from its logged outputs, with a 0 to 100
   scorecard and regression checks. → [Evaluating every stage](stage-evaluation.md)
+- **Generate your golden data.** No test questions yet? rag-titan writes them from
+  your documents (question, answer and the quote that proves it), a second model
+  checks each one, and two more models judge the set. → [Golden data](#golden-data)
 - **Already have a RAG?** Evaluate it in 6 simple steps, no model needed.
   → [Evaluation cookbook](cookbook/index.md#choose-your-path)
 - **Watch it work in your browser.** The [RAG playground](rag-playground.md) lights
@@ -54,12 +58,37 @@ print(rag.ask("How many leave days do I get?"))
 
 ![rag-titan overview](assets/images/overview.svg)
 
+## Golden data
+
+To evaluate a RAG you need **golden data**: questions with the right answer and the
+passage that proves it. rag-titan writes them from your documents, checks each one
+with a second model, and lets two more models judge the set before you trust it:
+
+![How rag-titan makes golden data: a model writes 32 candidate questions from 3 documents, another model and code checks drop 23, golden.json keeps 8, two blind judges mark 5 pass and 3 fix, a person reviews, then rag-titan evaluate uses only judged records](assets/images/golden-flow.svg)
+
+```bash
+rag-titan golden --files docs/ --size 12 --verifier-model qwen3:4b    # 1. write and check
+rag-titan golden judge golden.json --files docs/                      # 2. two blind judges
+rag-titan golden review golden.json                                   # 3. you fix what they found
+```
+
+Every number in the picture comes from a real run with local models. The judges
+caught a record whose answer left out that trips abroad also need the finance
+office's approval: the model that checked it while writing had let it through.
+
+[Generate a golden set →](cookbook/generate-golden.md){ .md-button .md-button--primary }
+[Judge it →](golden-judge.md){ .md-button }
+[Write a brief →](golden-brief.md){ .md-button }
+
 ## Where to go next
 
 | I want to...                         | Read                                   |
 |--------------------------------------|----------------------------------------|
 | install it and ask my first question | [Getting started](getting-started.md)  |
 | learn evaluation with copy-and-run recipes | [Evaluation cookbook](cookbook/index.md) |
+| generate golden questions from my documents | [Generate a golden set](cookbook/generate-golden.md) |
+| check my golden set before I trust it | [Judge your golden set](golden-judge.md) |
+| say who asks and what to test | [Write a brief](golden-brief.md) |
 | run RAG types in my browser          | [RAG playground](rag-playground.md)    |
 | choose a RAG type                    | [RAG types](rag-types.md)              |
 | compare setups on my own questions   | [Evaluating RAG](evaluation.md)        |

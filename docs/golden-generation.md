@@ -2,7 +2,11 @@
 
 How `generate_golden()` and `golden_from_questions()` write and check golden questions: every
 step, check, threshold and output, and what the benchmarks B1 and B2 measured. For a
-walk-through, see the recipe [Generate a golden set](cookbook/generate-golden.md).
+walk-through, see the recipe [Generate a golden set](cookbook/generate-golden.md). To say who
+asks and what to test, see [Write a brief](golden-brief.md); to check the finished set with
+two more models, see [Judge your golden set](golden-judge.md).
+
+![How rag-titan makes golden data: a model writes candidate questions, another model and code checks drop most of them, golden.json keeps the rest, two blind judges check them, a person reviews, then rag-titan evaluate uses only judged records](assets/images/golden-flow.svg)
 
 ## The two functions
 
@@ -32,6 +36,7 @@ mine = golden_from_questions(["How many leave days do I get?"], files=["docs/"],
 | `keep_parametric` | False | keep questions the verifier answers without the documents (tagged `parametric`) |
 | `include_review` | False | also write the questions waiting for review, each with `"decision"` |
 | `show` | True | print the summary |
+| `brief` | None | what to test: a brief file or its text (`rag-titan golden brief` writes one), or None for the default; see [Write a brief](golden-brief.md) (`generate_golden` only) |
 
 `generate_golden()` returns `{"questions", "review", "quality", "summary", "path"}`:
 accepted records, records waiting for review, the quality numbers, the printed summary and the

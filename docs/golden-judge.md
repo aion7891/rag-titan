@@ -34,12 +34,10 @@ The third, "When must you submit a leave request?", was flagged as unclear by mi
 
 ## How a record is judged
 
-```text
-record ─► code checks ─► judge A ─┐   the same message: B never sees A's labels
-          (no model)  └► judge B ─┴► code compares the outcome of each open check
-                                        agree     ─► their score
-                                        disagree  ─► adjudicator ─► pass / fail / unsure
-```
+![How the golden judge checks a record: code checks first, then judge A (gemma4:latest) and judge B (gemma3:4b) label it blind from the same message; code compares them, an adjudicator settles what they disagree on, and each record ends pass, fix or unsure](assets/images/judge-flow.svg)
+
+The counts are from the run above: of the checks on recipe 8's records, code decided 22, the
+two judges agreed on 33 and the adjudicator settled 9.
 
 1. **Code first.** Code decides what it can be sure of, with no model. A number that isn't in
    the evidence, a quote that isn't in the documents and evidence under the brief's Skip all

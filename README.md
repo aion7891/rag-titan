@@ -25,7 +25,7 @@
 
 ## Why rag-titan?
 
-- **Many RAG types, one API.** Two today (`simple`, `adaptive`), with more on the way. Switch with one word: `rag_type="adaptive"`.
+- **Many RAG types, one API.** Seven today (`simple`, `adaptive`, `parent_child`, `hyde`, `rag_fusion`, `corrective`, `iterative`). Switch with one word: `rag_type="adaptive"`.
 - **Runs 100% locally** with [Ollama](https://ollama.com), so your documents never leave your machine. Or let **Claude**, **OpenAI**, **Gemini**, **OpenRouter** or **Hugging Face** write the answers (`LLM_PROVIDER=claude`, `openai`, `gemini`, ... and your key), or a local LM Studio or vLLM server: nothing extra to install. [Setup →](https://aion7891.github.io/rag-titan/configuration/#openai-gemini-openrouter-hugging-face-and-local-servers)
 - **Grounded answers.** The model answers only from your files and cites the chunks it used.
 - **Search by meaning, by exact words, or both.** `RETRIEVER=hybrid` fuses vector and BM25 keyword search (RRF), so error codes and ids are found as well as questions in other words. On the [help desk example](https://aion7891.github.io/rag-titan/retrieval/) the right file came first for 6 of 6 questions with hybrid, 5 with vectors alone and 3 with keywords alone. `HYBRID_DENSE_WEIGHT`, `HYBRID_BM25_WEIGHT` and `RRF_KEEP_TOP` tune the fusion.
@@ -35,6 +35,7 @@
 - **Watch every step, in your browser.** The [RAG playground →](https://aion7891.github.io/rag-titan/rag-playground/) runs the real package (Pyodide) side by side for any chunker and RAG type, and lights up each step on a live flow diagram: click a step to see the chunks it found. Recorded answers work instantly; a live mode with your own Ollama is work in progress.
 - **PDF, Word, Markdown and text files**, with paragraphs, headings and pages kept for the chunkers.
 - **Measure, don't guess.** Compare any chunker with any RAG type on your own questions in one command (`rag-titan evaluate`): recall, MRR, nDCG, answered rate and p95 time, plus every step of a run with `--trace`. [Evaluating RAG →](https://aion7891.github.io/rag-titan/evaluation/)
+- **Generate your golden data.** No test questions yet? `rag-titan golden` writes them from your documents (question, answer and the quote that proves it), a second model checks each one, and `rag-titan golden judge` has two more models judge the set blind. A short brief says who asks and what to skip. [Golden data →](https://aion7891.github.io/rag-titan/cookbook/generate-golden/)
 - **Find the stage that fails, in any RAG system.** Pass the logged outputs of your pipeline (rag-titan or not) and get 70+ metrics for chunking, embedding, retrieval, reranking, context, answers and end to end, a 0 to 100 scorecard, root-cause hints and regression checks. No LLM judge. [Evaluating every stage →](https://aion7891.github.io/rag-titan/stage-evaluation/)
 - **Easy to read, easy to change.** Short files, plain Python, and a docstring on every class. Swap any part by inheriting one base class.
 
@@ -45,7 +46,7 @@ pip install rag-titan
 ollama pull gemma3:4b && ollama pull nomic-embed-text
 ```
 
-The plain install has all three RAG types, the SQLite store, every retriever,
+The plain install has all seven RAG types, the SQLite store, every retriever,
 the keyword, MMR and LLM rerankers, evaluation and the CLI. Four features need an
 extra; `[all]` installs every one of them:
 
@@ -124,6 +125,49 @@ $ rag-titan ask --files docs/*.md --question "Can I work from Spain for a month?
 
 Real runs with `gemma3:4b` on the sample policies in `examples/sample_docs/`. Search-only scoring
 (`--retrieval-only`, no LLM) and the Python API are in **[Evaluating RAG →](https://aion7891.github.io/rag-titan/evaluation/)**
+
+## Generate and check golden data
+
+To evaluate a RAG you need **golden data**: questions with the right answer and the passage that
+proves it. Writing them by hand is slow. rag-titan writes them from your documents, checks them
+with a second model, and lets two more models judge the set before you trust it:
+
+<p align="center">
+  <a href="https://aion7891.github.io/rag-titan/cookbook/generate-golden/"><img src="https://cdn.jsdelivr.net/gh/aion7891/rag-titan@main/docs/assets/images/golden-flow.svg" alt="How rag-titan makes golden data: a model writes 32 candidate questions from 3 documents, another model and code checks drop 23, golden.json keeps 8, two blind judges mark 5 pass and 3 fix, a person reviews, then rag-titan evaluate uses only judged records" width="100%"></a>
+</p>
+
+```bash
+export LLM_PROVIDER=ollama LLM_MODEL=gemma3:4b
+rag-titan golden --files docs/ --size 12 --verifier-model qwen3:4b    # 1. write and check
+rag-titan golden judge golden.json --files docs/                      # 2. two blind judges
+rag-titan golden review golden.json                                   # 3. you fix what they found
+rag-titan evaluate --golden golden.json --files docs/ --require-validated judged
+```
+
+Or from Python:
+
+```python
+from rag_titan.evaluation import generate_golden, judge_golden
+from rag_titan.llm import OllamaLLM
+
+made = generate_golden(files=["docs/"], size=12,
+                       llm=OllamaLLM("gemma3:4b"), verifier=OllamaLLM("qwen3:4b"))
+judge_golden(made["path"], files=["docs/"],                # the golden.json it wrote
+             judge=OllamaLLM("gemma4:latest"), reviewer=OllamaLLM("gemma3:4b"))
+```
+
+Every record of `golden.json` carries its evidence quote, and code checks each quote word for
+word. In the real run above the judges caught a record whose answer left out that trips abroad
+also need the finance office's approval. The model that checked it while writing had let it
+through. Tell it what matters with a brief: `rag-titan golden brief --files docs/` writes one to
+edit (who asks, what to focus on, what to skip), and `--brief golden-brief.md` uses it.
+
+| See it run | Read |
+|---|---|
+| Generate a golden set in 3 steps, from the command line or Python | [Recipe 8: Generate a golden set →](https://aion7891.github.io/rag-titan/cookbook/generate-golden/) |
+| Two blind models judge every record, and how accurate they are | [Judge your golden set →](https://aion7891.github.io/rag-titan/golden-judge/) |
+| Steer what is asked: who asks, focus, skip, out of scope | [Write a brief →](https://aion7891.github.io/rag-titan/golden-brief/) |
+| Every argument and check of the generator | [Golden generation reference →](https://aion7891.github.io/rag-titan/golden-generation/) |
 
 ## Evaluate every stage of any RAG system
 
@@ -209,12 +253,7 @@ See **[Evaluate your own RAG →](https://aion7891.github.io/rag-titan/cookbook/
 Using rag-titan itself? `rag.evaluate_stages(files, "golden.json")` collects the data for you.
 Your own RAG? `rag-titan golden` drafts your golden questions and `build_dataset()` turns your
 logs into the data file, see **[Evaluate your own RAG →](https://aion7891.github.io/rag-titan/cookbook/any-rag/)**.
-No questions yet? `rag-titan golden --files docs/ --size 50` writes them from your documents
-(facts, steps, numbers, comparisons, multi-hop and summaries, some reworded as a user would type
-them) and checks each one with a second model; `rag-titan golden review golden.json` lets you confirm them
-one by one, or `golden audit` a sample, see **[Generate a golden set in 3 steps →](https://aion7891.github.io/rag-titan/cookbook/generate-golden/#quick-start-a-golden-set-in-3-steps)**.
-Before you trust them, `rag-titan golden judge golden.json --files docs/` has two local models check
-every record blind to each other, with code checking each quote they give, see **[Judge your golden set →](https://aion7891.github.io/rag-titan/golden-judge/)**.
+No questions yet? See **[Generate and check golden data](#generate-and-check-golden-data)** above.
 Every formula is on the **[Evaluation metrics →](https://aion7891.github.io/rag-titan/evaluation-metrics/)** page,
 and the guide is **[Evaluating every stage →](https://aion7891.github.io/rag-titan/stage-evaluation/)**
 
@@ -312,6 +351,16 @@ Click any picture to open its page.
   </tr>
   <tr>
     <td width="50%" valign="top">
+      <a href="https://aion7891.github.io/rag-titan/cookbook/generate-golden/"><img src="https://cdn.jsdelivr.net/gh/aion7891/rag-titan@main/docs/assets/images/golden-flow.svg" alt="Golden data: written from your documents, checked by a second model, judged by two more"></a>
+      <p><b><a href="https://aion7891.github.io/rag-titan/cookbook/generate-golden/">Generate golden data</a></b><br>Questions, answers and evidence written from your documents, checked and judged.</p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://aion7891.github.io/rag-titan/golden-judge/"><img src="https://cdn.jsdelivr.net/gh/aion7891/rag-titan@main/docs/assets/images/judge-flow.svg" alt="How the golden judge checks a record: code first, two blind judges, an adjudicator"></a>
+      <p><b><a href="https://aion7891.github.io/rag-titan/golden-judge/">Judge your golden set</a></b><br>Two blind models check every record; code checks every quote.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
       <a href="https://aion7891.github.io/rag-titan/building-blocks/"><img src="https://cdn.jsdelivr.net/gh/aion7891/rag-titan@main/docs/assets/images/indexing.svg" alt="Indexing pipeline"></a>
       <p><b><a href="https://aion7891.github.io/rag-titan/building-blocks/">Building blocks</a></b><br>Load → chunk → embed → store, with the data at every step.</p>
     </td>
@@ -340,6 +389,7 @@ Click any picture to open its page.
 | Run RAG types in my browser and watch each step | [RAG playground](https://aion7891.github.io/rag-titan/rag-playground/) |
 | Try the chunkers on my own text | [Chunk playground](https://aion7891.github.io/rag-titan/playground/) |
 | Compare chunkers and RAG types on my questions | [Evaluating RAG](https://aion7891.github.io/rag-titan/evaluation/) |
+| Generate golden questions from my documents, then judge them | [Generate a golden set](https://aion7891.github.io/rag-titan/cookbook/generate-golden/), [Judge it](https://aion7891.github.io/rag-titan/golden-judge/) |
 | Evaluate the RAG I already built, step by step | [Evaluation cookbook](https://aion7891.github.io/rag-titan/cookbook/) |
 | Score every stage of any RAG pipeline | [Evaluating every stage](https://aion7891.github.io/rag-titan/stage-evaluation/) |
 | Look up a metric and its formula | [Evaluation metrics](https://aion7891.github.io/rag-titan/evaluation-metrics/) |

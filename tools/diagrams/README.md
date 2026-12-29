@@ -95,6 +95,25 @@ python tools/diagrams/make_brief_flow.py           # draw the image
 python tools/diagrams/make_brief_flow.py --check   # fail if it is out of date
 ```
 
+# Golden data diagrams
+
+`make_golden_flow.py` draws `docs/assets/images/golden-flow.svg` for the README, the home page
+and recipe 8: documents → a model writes → another model checks → `golden.json` → two blind
+judges → a person reviews → evaluate. `make_judge_flow.py` draws
+`docs/assets/images/judge-flow.svg` for [Judge your golden set](../../docs/golden-judge.md):
+code checks, judge A and B, the comparison, the adjudicator and the status, with a real fix.
+
+Both get their numbers from `golden_replay.py`, which **replays recipe 8's recorded run**
+(generation, then the judge, as in the terminal demos), so every count is real and no model
+runs. `golden_flow_parts.py` holds the shared cards, chips and arrows.
+
+```bash
+python tools/diagrams/make_golden_flow.py           # draw the images
+python tools/diagrams/make_judge_flow.py
+python tools/diagrams/make_golden_flow.py --check   # fail if one is out of date
+python tools/diagrams/make_judge_flow.py --check
+```
+
 # Complete guide: the step diagram and its terminal
 
 `make_eval_steps.py` draws `docs/assets/images/eval-steps.svg`: the seven steps of

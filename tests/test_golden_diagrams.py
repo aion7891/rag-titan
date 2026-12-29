@@ -1,0 +1,61 @@
+"""Tests that the golden diagrams of the README and docs show recipe 8's real numbers.
+
+golden-flow.svg (generate, check, judge, review, evaluate) and judge-flow.svg (how one record
+is judged) replay the recorded runs, with no model. If the generator or the judge changes,
+redraw them: python tools/diagrams/make_golden_flow.py and tools/diagrams/make_judge_flow.py.
+"""
+
+import importlib.util
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).parent.parent
+TOOLS = ROOT / "tools" / "diagrams"
+KIT = ROOT / "docs" / "assets" / "cookbook" / "generate"
+
+# the source package on PyPI has the tests but not docs/ and tools/
+pytestmark = pytest.mark.skipif(not KIT.is_dir(), reason="the docs are only in the repository")
+
+
+def load_script(monkeypatch, name):
+    """Import a script of tools/diagrams (not a package), beside its parts."""
+    monkeypatch.syspath_prepend(str(TOOLS))
+    spec = importlib.util.spec_from_file_location(name, TOOLS / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+@pytest.mark.parametrize("name", ["make_golden_flow", "make_judge_flow"])
+def test_the_golden_diagrams_are_up_to_date(monkeypatch, name):
+    """If this fails, the generator or the judge changed: run the script to redraw it."""
+    monkeypatch.setattr(sys, "argv", [f"{name}.py", "--check"])
+    load_script(monkeypatch, name).main()
+
+
+def test_the_flow_diagram_shows_the_real_generation_and_judge_numbers(monkeypatch):
+    numbers = load_script(monkeypatch, "make_golden_flow").flow_numbers()
+    assert numbers["documents"] == ["equipment.md", "leave.md", "travel.md"]
+    assert (numbers["candidates"], numbers["dropped"], numbers["kept"]) == (32, 23, 8)
+    assert (numbers["natural"], numbers["reworded"]) == (4, 4)
+    assert numbers["drops"][0] == ("round trip", 10)               # sorted, most first
+    assert sum(count for _, count in numbers["drops"]) == 23
+    assert numbers["status"] == {"pass": 5, "fix": 3, "unsure": 0}
+    assert "finance office" in numbers["missing"]
+
+
+def test_the_judge_diagram_shows_who_decided_and_a_real_fix(monkeypatch):
+    numbers = load_script(monkeypatch, "make_judge_flow").judge_numbers()
+    assert numbers["decided"] == {"code": 22, "judges": 33, "adjudicator": 9, "unsure": 0}
+    assert numbers["status"] == {"pass": 5, "fix": 3, "unsure": 0}
+    assert numbers["question"].startswith("What steps must be taken")
+    assert numbers["missing"] == "Trips abroad also need the approval of the finance office."
+
+
+def test_both_images_move_but_stand_still_for_reduced_motion():
+    for name in ("golden-flow.svg", "judge-flow.svg"):
+        svg = (ROOT / "docs" / "assets" / "images" / name).read_text(encoding="utf-8")
+        assert "@keyframes" in svg and "prefers-reduced-motion: reduce" in svg
+        assert "<title" in svg and "<desc" in svg
