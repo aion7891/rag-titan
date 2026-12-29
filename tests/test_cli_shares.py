@@ -68,8 +68,9 @@ def test_the_printed_summary_and_the_quality_file_agree(project, capsys):  # noq
 
 
 @pytest.mark.parametrize("options, words", [
-    (["--mix", "fact=1"], "--mix and --styles go with --size"),
-    (["--styles", "none"], "--mix and --styles go with --size"),
+    (["--mix", "fact=1"], "--mix, --styles and --brief go with --size"),
+    (["--styles", "none"], "--mix, --styles and --brief go with --size"),
+    (["--brief", "golden-brief.md"], "--mix, --styles and --brief go with --size"),
     (["--files", "docs", "--size", "4", "--mix", "riddle=1"], "--mix: unknown name 'riddle'"),
     (["--files", "docs", "--size", "4", "--styles", "keyword=1"], "natural must be above 0"),
     (["--files", "docs", "--size", "4", "--styles", "natural=x"], "--styles: the share of"),

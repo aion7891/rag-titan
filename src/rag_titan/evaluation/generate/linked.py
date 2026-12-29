@@ -30,9 +30,10 @@ from rag_titan.evaluation.verify.by_type import CONTRIBUTING
 SKIPPED = "the writer found nothing of this type to ask across these passages"
 
 
-def write_linked(llm, offered, seed):
+def write_linked(llm, offered, seed, guidance=""):
     """
     Return (reply, chosen facts, problems): problems is [] when every check passed.
+    guidance is the brief's block for the writer ("" without one).
 
     A question that fails is written again once, with the problems listed.
 
@@ -43,14 +44,15 @@ def write_linked(llm, offered, seed):
     task = {"type": kind, "guidance": LINKED_GUIDE[kind], "shared": seed["terms"],
             "facts": {label: fact["quote"] for label, fact in offered.items()}}
     user = json.dumps(task, ensure_ascii=False, indent=1)
-    reply = ask_json(llm, LINKED["text"], user)          # the keys are checked below
+    instructions = LINKED["text"] + guidance
+    reply = ask_json(llm, instructions, user)          # the keys are checked below
     if reply.get("skip") is True:
         return reply, [], [SKIPPED]
     chosen, problems = linked_problems(reply, offered, seed)
     if problems:
         again = (f"{user}\n\nYour last question failed these checks: {'; '.join(problems)}. "
                  "Write it again.")
-        reply = ask_json(llm, LINKED["text"], again)
+        reply = ask_json(llm, instructions, again)
         if reply.get("skip") is True:
             return reply, [], [SKIPPED]
         chosen, problems = linked_problems(reply, offered, seed)

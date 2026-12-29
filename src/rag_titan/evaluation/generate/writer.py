@@ -42,9 +42,15 @@ def pick_facts(facts, task_type, rng, used=()):
     return [rng.choice(fitting)]
 
 
-def write_question(llm, facts, task_type):
+def write_question(llm, facts, task_type, guidance=""):
     """
     Return (the writer's reply, problems): problems is [] when the question passed every check.
+
+    Args:
+        llm: the writing model.
+        facts: the chosen facts (pick_facts()).
+        task_type: the type of question to write.
+        guidance: the brief's block for the writer, added after the rules ("" without one).
 
     Raises:
         ModelReplyError: when the model gave no usable JSON object.
@@ -53,12 +59,13 @@ def write_question(llm, facts, task_type):
             "facts": [{"statement": fact["statement"], "quote": fact["quote"]} for fact in facts]}
     user = json.dumps(task, ensure_ascii=False, indent=1)
     quotes = [fact["quote"] for fact in facts]
-    reply = ask_json(llm, WRITE["text"], user, REPLY_KEYS)
+    instructions = WRITE["text"] + guidance
+    reply = ask_json(llm, instructions, user, REPLY_KEYS)
     problems = question_problems(reply, quotes)
     if problems:
         again = (f"{user}\n\nYour last question failed these checks: {'; '.join(problems)}. "
                  "Write it again.")
-        reply = ask_json(llm, WRITE["text"], again, REPLY_KEYS)
+        reply = ask_json(llm, instructions, again, REPLY_KEYS)
         problems = question_problems(reply, quotes)
     return reply, problems
 

@@ -5,6 +5,7 @@
     rag-titan golden --files docs/ --size 50 --verifier-model qwen3:4b --workers 4
     rag-titan golden --files docs/ --size 50 --verifier-provider anthropic
     rag-titan golden --files docs/ --size 50 --mix "fact=3,multi_hop=2" --styles none
+    rag-titan golden --files docs/ --size 50 --brief golden-brief.md
     rag-titan golden --files docs/ --questions questions.txt --verify
 
 The writing model is the one of your settings (LLM_PROVIDER, LLM_MODEL); --verifier-model
@@ -56,8 +57,8 @@ def _shares(mix):
 
 def check_generate_options(args):
     """Stop with a clear message for options that do not go together."""
-    if args.size is None and (args.mix or args.styles):
-        raise SystemExit("rag-titan golden: --mix and --styles go with --size")
+    if args.size is None and (args.mix or args.styles or args.brief):
+        raise SystemExit("rag-titan golden: --mix, --styles and --brief go with --size")
     if args.size is None and not args.verify:
         return False
     if not args.files:
@@ -91,7 +92,7 @@ def run_generate(args):
                             mix=args.mix_shares, styles=args.style_shares,
                             workers=args.workers, max_calls=args.max_calls,
                             keep_parametric=args.keep_parametric,
-                            include_review=args.include_review)
+                            include_review=args.include_review, brief=args.brief)
         else:
             golden_from_questions(read_questions(args.questions), files=args.files, llm=llm,
                                   verifier=verifier, output=args.output,
