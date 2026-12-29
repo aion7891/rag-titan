@@ -212,7 +212,7 @@ logs into the data file, see **[Evaluate your own RAG →](https://aion7891.gith
 No questions yet? `rag-titan golden --files docs/ --size 50` writes them from your documents
 (facts, steps, numbers, comparisons, multi-hop and summaries, some reworded as a user would type
 them) and checks each one with a second model; `rag-titan golden review golden.json` lets you confirm them
-one by one, or `golden audit` a sample, see **[Generate a golden set →](https://aion7891.github.io/rag-titan/cookbook/generate-golden/)**.
+one by one, or `golden audit` a sample, see **[Generate a golden set in 3 steps →](https://aion7891.github.io/rag-titan/cookbook/generate-golden/#quick-start-a-golden-set-in-3-steps)**.
 Every formula is on the **[Evaluation metrics →](https://aion7891.github.io/rag-titan/evaluation-metrics/)** page,
 and the guide is **[Evaluating every stage →](https://aion7891.github.io/rag-titan/stage-evaluation/)**
 
