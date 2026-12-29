@@ -81,6 +81,6 @@ def test_the_same_record_always_gives_the_same_message():
 
 
 def test_the_prompt_asks_for_quotes_and_never_for_a_score():
-    assert JUDGE["version"] == VERSIONS["judge"] == "judge-1"
+    assert JUDGE["version"] == VERSIONS["judge"] == "judge-2"
     assert "exact words" in JUDGE["text"] and "Never use what you know" in JUDGE["text"]
     assert "score" not in JUDGE["text"].lower()

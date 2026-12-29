@@ -3,8 +3,8 @@ Why a check failed, in one sentence a person can act on (shown in `golden review
 
     reason_of("faithfulness", code, labels)    # "claims not in the evidence: 2 (Ask the ...)"
 
-Code's own reason when code decided; else what the judge's labels say, with their quotes;
-else the adjudicator's quote or reason.
+Code's own reason when code decided; else what the failing judge's labels say, with their
+quotes; when the adjudicator decided, its reason follows (its quote only when it gave none).
 """
 
 from rag_titan.evaluation.judge.claims import split_claims
@@ -26,10 +26,11 @@ def reason_of(name, record, code, labels, decision=None):
     """
     if code["checks"][name]["outcome"] != "open":
         return _short(code["checks"][name]["reason"])
+    found = _from_labels(name, record, code, labels) if labels else ""
     if decision:
-        said = decision.get("quote") or decision.get("reason") or "no reason given"
-        return _short(f"the adjudicator: {said}")
-    return _short(_from_labels(name, record, code, labels) or "a judge found a problem")
+        said = decision.get("reason") or decision.get("quote") or "no reason given"
+        return _short(f"{found}; the adjudicator: {said}" if found else f"the adjudicator: {said}")
+    return _short(found or "a judge found a problem")
 
 
 def _from_labels(name, record, code, labels):

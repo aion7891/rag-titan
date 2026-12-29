@@ -6,7 +6,7 @@ the words that prove each label. Code checks every quote (labels.py) and compute
 (scores.py): a judge never gives a score.
 """
 
-JUDGE = {"version": "judge-1", "text": """\
+JUDGE = {"version": "judge-2", "text": """\
 You check one record of a golden question set: a question, the answer we expect, and the
 evidence quoted from the documents. You do not answer the question; you check the record.
 
@@ -18,12 +18,15 @@ Reply with one JSON object holding only those keys:
   supported: the evidence passages say it. contradicted: they say something else.
   not_in_evidence: they do not say it. For supported and contradicted, quote the exact words.
 "answers_question": {"label": "yes" | "partly" | "no", "reason": "..."}
-  Does the expected answer answer the question that was asked?
+  Does the expected answer answer the question that was asked? partly: it leaves out a step,
+  number, name or condition that the question asks for and the evidence gives.
 "facts": one item per numbered required fact:
   {"n": 1, "label": "in_evidence" | "said_differently" | "missing", "quote": "..."}
   Quote the exact words of the evidence passages for in_evidence and said_differently.
 "missing_key_facts": [{"fact": "...", "quote": "..."}]
-  Facts of the evidence that the question needs but no required fact holds; [] when none.
+  Read the evidence quotes sentence by sentence. List each step, number, name or condition
+  that the question asks for but the expected answer leaves out, with the evidence words that
+  give it. Only what the question needs, not extra details. [] when nothing is left out.
 "evidence_proves": {"label": "yes" | "partly" | "no", "reason": "..."}
   Do the evidence quotes alone prove the expected answer?
 "answerable": {"label": "yes" | "no", "quote": "...", "passage": number}
@@ -55,7 +58,7 @@ REPLY = {"claims": (("supported", "contradicted", "not_in_evidence"),
          "clear": (("yes", "no"), (), False),
          "brief": (("fits", "off"), (), False)}
 
-ADJUDICATE = {"version": "adjudicate-1", "text": """\
+ADJUDICATE = {"version": "adjudicate-4", "text": """\
 Two checkers looked at one record of a golden question set and disagreed on some checks. You
 decide those checks. Read the record and its passages first, then both checkers' labels: they
 can both be wrong. Decide from the passages only.
@@ -68,16 +71,21 @@ Proof: for a pass, copy the exact words of the passage that prove it and give th
 number. For a fail, give the reason, and quote the passage when one says something else.
 single_answer: quote the passage that gives the answer (or the other answer). clear_question
 and fits_brief: give a reason.
+answerable is different: it has no outcome. Fill found_in_passages: yes when a passage answers
+the question (quote it and give its number), no when none does, unsure when you cannot tell.
 
 Reply with the JSON object only."""}
 
 # what each check asks, for the adjudicator
 MEANING = {"correctness": "the expected answer is right and answers the question",
            "faithfulness": "every claim of the expected answer is in the evidence passages",
-           "completeness": "the required facts hold every key fact of the answer",
+           "completeness": "the answer leaves out no step, number, name or condition the question "
+                    "asks for and the evidence gives",
            "evidence_fit": "the evidence quotes alone prove the expected answer",
            "single_answer": "the documents give only one right answer",
-           "answerable": "the record is right to say the documents do (or do not) answer it",
+           # answerable: found_in_passages yes or no, never pass or fail (adjudicate.py)
+           "answerable": "does any passage answer the question? found_in_passages yes: quote "
+                         "it; no: nothing to quote",
            "clear_question": "a person understands the question without the documents",
            "fits_brief": "the question fits what the brief says the user wants to test"}
 

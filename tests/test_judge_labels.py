@@ -109,7 +109,7 @@ def test_ask_labels_sends_the_prompt_and_the_view():
     result = ask_labels(judge.llm, view_of(record()))
     system, user = judge.sent[0][0]["content"], judge.sent[0][-1]["content"]
     assert system == JUDGE["text"] and user.startswith("QUESTION: How long")
-    assert result["prompt"] == "judge-1" and result["error"] is None
+    assert result["prompt"] == "judge-2" and result["error"] is None
     assert result["labels"]["claims"][1]["label"] == "supported"
 
 

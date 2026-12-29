@@ -6,6 +6,7 @@ import pytest
 
 from rag_titan.evaluation.brief import load_brief
 from rag_titan.evaluation.judge import CHECKS, code_checks
+from rag_titan.evaluation.judge.rules import holds_fact
 
 DOCS = {
     "it.md": "# Equipment\n\nEvery laptop must be returned within 20 days after the last "
@@ -81,6 +82,21 @@ def test_a_quote_too_short_for_the_answer_fails_evidence_fit():
                                                     "quote": quote}]), DOCS)
     assert result["checks"]["evidence_fit"]["outcome"] == "fail"
     assert "too short" in result["checks"]["evidence_fit"]["reason"]
+
+
+def test_evidence_that_holds_no_required_fact_fails_evidence_fit():
+    other = "The meal allowance is 40 euros per day."
+    start = DOCS["travel.md"].index(other)
+    moved = record(expected_evidence=[{"doc_id": "travel.md", "start": start,
+                                       "end": start + len(other), "quote": other}])
+    check = code_checks(moved, DOCS)["checks"]["evidence_fit"]
+    assert check == {"outcome": "fail",
+                     "reason": "the evidence holds none of the required facts: 20 days"}
+    sound = code_checks(record(required_facts=["20 days", "Last Working Day"]), DOCS)
+    assert sound["checks"]["evidence_fit"]["outcome"] == "open"      # case aside, both are held
+    for fact in ("20-day", "the 20 days limit", "last working day", "day working last"):
+        assert holds_fact(fact, QUOTE), fact
+    assert not holds_fact("30 days", QUOTE) and not holds_fact("first working day", QUOTE)
 
 
 def test_missing_required_facts_or_answer_fail_by_code():

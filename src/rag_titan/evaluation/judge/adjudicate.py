@@ -8,9 +8,12 @@ It reads the same record and passages as the judges, the disputed checks, and bo
 labels for them (the judges never saw each other's). For each check it says pass, fail or
 unsure. Code checks every decision. A pass must quote the passage that proves it (word for
 word); a fail of correctness, faithfulness, completeness or evidence_fit needs a reason (what is
-missing has nothing to quote); single_answer and answerable quote the passage that answers;
-clear_question and fits_brief give a reason. A decision that breaks a rule, or is missing,
-becomes "unsure": a person decides it in `golden review`.
+missing has nothing to quote); single_answer quotes the passage that answers; clear_question
+and fits_brief give a reason. For answerable it fills found_in_passages, yes or no, as the
+judges do ("does a passage answer it?", yes quotes that passage), and code turns that into
+pass or fail for this record: models mixed up what pass and fail mean for an unanswerable
+record, and kept writing pass or fail when only a note asked for yes or no. A decision that
+breaks a rule, or is missing, becomes "unsure": a person decides it in `golden review`.
 """
 
 import json
@@ -67,14 +70,15 @@ def adjudication_message(view, disputed, labels_a, labels_b):
     """
     checks = "\n".join(f"- {name}: {MEANING[name]}" for name in disputed)
     keys = [key for name in disputed for key in KEYS[name]]
-    shape = {"decisions": [{"check": name, "outcome": "", "quote": "", "passage": 0,
+    shape = {"decisions": [{"check": name, **_choice(name), "quote": "", "passage": 0,
                             "reason": ""} for name in disputed]}
     return (render_record(view) + f"\n\nDISPUTED CHECKS:\n{checks}"
             + f"\n\nCHECKER A SAID:\n{_shown(labels_a, keys)}"
             + f"\n\nCHECKER B SAID:\n{_shown(labels_b, keys)}"
             + "\n\nFill in this JSON object and reply with it only. Every quote is copied "
             "exactly from a passage.\n" + json.dumps(shape)
-            + "\nOutcomes: pass or fail or unsure")
+            + "\nOutcomes: pass or fail or unsure"
+            + ("; found_in_passages: yes or no or unsure" if "answerable" in disputed else ""))
 
 
 def check_decisions(reply, record, view, disputed, dropped):
@@ -95,7 +99,9 @@ def check_decisions(reply, record, view, disputed, dropped):
         name, outcome = item.get("check"), str(item.get("outcome") or "").strip().lower()
         if name not in disputed or name in found:
             continue
-        if outcome not in OUTCOMES:
+        if name == "answerable":
+            outcome, why = _answerable(item, record, view)
+        elif outcome not in OUTCOMES:
             why = f"unknown outcome {item.get('outcome')!r}"
         else:
             why = _proof_problem(name, outcome, item, record, view)
@@ -117,12 +123,36 @@ def _proof_problem(name, outcome, item, record, view):
     if name in PASS_NEEDS_QUOTE and outcome == "fail":
         # what is missing has no words to quote; a wrong fail costs a person one look
         return None if (item.get("reason") or item.get("quote")) else "a fail needs a reason"
-    answerable = record.get("answerable", True) is not False
-    if name == "answerable" and (outcome == "pass") != answerable:
-        return None                    # "the documents do not answer it" has nothing to quote
     if find_passage(item.get("quote"), item.get("passage"), view["passages"]) is None:
         return "the quote is in no passage, or in several and the number names none of them"
     return None
+
+
+def _choice(name):
+    """The field a decision of this check fills: found_in_passages for answerable, else outcome."""
+    return {"found_in_passages": ""} if name == "answerable" else {"outcome": ""}
+
+
+def _answerable(item, record, view):
+    """
+    Turn the adjudicator's found_in_passages into this record's outcome; (outcome, why).
+
+    Args:
+        item: its decision: found_in_passages yes, no or unsure (an outcome is not read).
+        record: the golden record.
+        view: its judge_view().
+    """
+    said = str(item.get("found_in_passages") or "").strip().lower()
+    if said == "unsure":
+        return said, None
+    if said not in ("yes", "no"):
+        return said, (f"found_in_passages is {item.get('found_in_passages')!r}, not yes or no "
+                      f"(outcome {item.get('outcome')!r} is not read)")
+    if said == "yes" and find_passage(item.get("quote"), item.get("passage"),
+                                      view["passages"]) is None:
+        return said, "the quote is in no passage, or in several and the number names none of them"
+    record_says = record.get("answerable", True) is not False
+    return ("pass" if (said == "yes") == record_says else "fail"), None
 
 
 def _shown(labels, keys):

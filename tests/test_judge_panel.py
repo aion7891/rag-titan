@@ -5,8 +5,10 @@ import json
 import pytest
 from judge_fakes import DOCS, QUOTE, Judge, index, record
 
+from rag_titan.evaluation.judge import code_checks
 from rag_titan.evaluation.judge.panel import judge_record
 from rag_titan.evaluation.judge.prompts import ADJUDICATE
+from rag_titan.evaluation.judge.reasons import reason_of
 
 
 def clean(**changes):
@@ -143,3 +145,15 @@ def test_the_same_record_and_replies_give_the_same_verdict():
 def test_one_judge_alone_is_refused():
     with pytest.raises(ValueError, match="one judge alone is not a review"):
         judge_record(record(), DOCS, index(), {"judge": Judge(clean()).llm})
+
+
+def test_an_adjudicated_reason_says_what_is_wrong_before_any_quote():
+    item = record()
+    code = code_checks(item, DOCS)
+    labels = {"single_answer": {"label": "no", "quote": "returned within 30 days"}}
+    said = {"outcome": "fail", "quote": "returned within 30 days",
+            "reason": "two passages disagree"}
+    assert reason_of("single_answer", item, code, labels, said) == \
+        "single_answer: no: returned within 30 days; the adjudicator: two passages disagree"
+    assert reason_of("single_answer", item, code, {}, said) == \
+        "the adjudicator: two passages disagree"

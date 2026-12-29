@@ -14,7 +14,7 @@ answer really answers its question is always left to the judges.
 | correctness | a number is not in the evidence, nor worked out from it | never |
 | faithfulness | a claim has such a number | every claim is word for word in it |
 | completeness | no required facts, or one is not in the answer | never |
-| evidence_fit | a quote is not found, or a number sits next to it | never |
+| evidence_fit | a quote is not found, a number is next to it, or no required fact in it | never |
 | single_answer | conflicting_evidence is recorded | never |
 | answerable | marked unanswerable with evidence; answerable without | answerable, quotes found |
 | clear_question | the wording rules fail (keyword, noisy styles: n/a) | never |
@@ -24,7 +24,7 @@ answer really answers its question is always left to the judges.
 from rag_titan.evaluation.brief_match import skip_hits
 from rag_titan.evaluation.generate.checks import question_text_problems
 from rag_titan.evaluation.golden import check_golden
-from rag_titan.evaluation.judge.claims import copied, split_claims
+from rag_titan.evaluation.judge.claims import copied, normal, split_claims
 from rag_titan.evaluation.judge.numbers import compare_numbers, numbers_of
 from rag_titan.evaluation.stages.spans import evidence_spans
 
@@ -120,12 +120,34 @@ def _answer_checks(record, spans, documents, checks):
         checks["faithfulness"] = _outcome("fail", "a claim has a number the evidence lacks")
     elif claims and all(claim["code"] == "copied" for claim in claims):
         checks["faithfulness"] = _outcome("pass", "every claim is word for word in the evidence")
+    facts = record.get("required_facts") or []
     if numbers["elsewhere"]:
         checks["evidence_fit"] = _outcome("fail", "the quote is too short: "
                                           + ", ".join(numbers["elsewhere"])
                                           + " is next to it, not in it")
+    elif facts and not any(holds_fact(fact, quotes) for fact in facts):
+        checks["evidence_fit"] = _outcome("fail", "the evidence holds none of the required "
+                                          "facts: " + "; ".join(facts[:3]))
     checks["completeness"] = _completeness(record, answer)
     return claims
+
+
+def holds_fact(fact, quotes):
+    """
+    True when the quotes hold the required fact: its words, else all its numbers ("24-month"
+    in "24 months"), else all its longer words in any order.
+
+    Args:
+        fact: one required fact.
+        quotes: the evidence quotes' text.
+    """
+    if f" {normal(fact)} " in f" {normal(quotes)} ":
+        return True
+    numbers = {number["value"] for number in numbers_of(fact)}
+    if numbers:
+        return numbers <= {number["value"] for number in numbers_of(quotes)}
+    words = {word for word in normal(fact).split() if len(word) > 2}
+    return bool(words) and words <= set(normal(quotes).split())
 
 
 def _claim(text, quotes, nearby):
