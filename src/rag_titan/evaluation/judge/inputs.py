@@ -9,7 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from rag_titan.evaluation.adapters.documents import DocumentSource
-from rag_titan.evaluation.judge.models import model_id
+from rag_titan.evaluation.judge.models import model_id, steady
 from rag_titan.evaluation.runtime import BudgetExhausted, CachedLLM, ModelUnavailable
 
 ONLY = ("pass", "fix", "unsure", "new")
@@ -21,7 +21,9 @@ def check_roles(judge, reviewer, adjudicator):
         raise ValueError("The golden judge needs a judge and a reviewer, two different models: "
                          "one judge alone is not a review. For example judge=OllamaLLM("
                          "'gemma4:latest'), reviewer=OllamaLLM('gemma3:4b')")
-    raw = {"judge": judge, "reviewer": reviewer, "adjudicator": adjudicator or judge}
+    given = {"judge": judge, "reviewer": reviewer, "adjudicator": adjudicator or judge}
+    copies = {id(llm): steady(llm) for llm in given.values()}   # one per model, as given
+    raw = {role: copies[id(llm)] for role, llm in given.items()}
     known, ids = {}, {}
     for role, llm in raw.items():
         if id(llm) not in known:

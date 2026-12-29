@@ -62,6 +62,19 @@ def role_models(settings, choices=None):
     return models
 
 
+def steady(llm):
+    """
+    The model as a judge needs it: a local Ollama model without options gets a copy with
+    OPTIONS (temperature 0, a fixed seed), so a Python run is as repeatable as the CLI's.
+
+    Args:
+        llm: a rag-titan chat model; one with its own options, or another provider, is kept.
+    """
+    if isinstance(llm, OllamaLLM) and llm.options is None:
+        return OllamaLLM(llm.model, host=llm.host, think=llm.think, options=OPTIONS)
+    return llm
+
+
 def _build(settings, name, model):
     """One model: Ollama with OPTIONS, any other provider with its own key only."""
     if name == "ollama":

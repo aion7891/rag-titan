@@ -14,7 +14,14 @@ from test_judge_run import golden_set, project  # noqa: F401  (the fixture)
 import rag_titan.config as config
 from rag_titan import get_settings
 from rag_titan.evaluation.judge import judge_golden
-from rag_titan.evaluation.judge.models import OPTIONS, cloud_notice, is_cloud, model_id, role_models
+from rag_titan.evaluation.judge.inputs import check_roles
+from rag_titan.evaluation.judge.models import (
+    OPTIONS,
+    cloud_notice,
+    is_cloud,
+    model_id,
+    role_models,
+)
 from rag_titan.llm import AnthropicLLM, FunctionLLM, OllamaLLM, OpenAICompatibleLLM
 
 ENV = ["LLM_PROVIDER", "LLM_MODEL", "LLM_BASE_URL", "LLM_API_KEY", "OPENAI_API_KEY",
@@ -76,6 +83,19 @@ def test_a_local_model_is_known_by_its_digest_and_sends_the_options(fake_ollama)
     assert fake_ollama.requests[-1]["body"]["options"] == OPTIONS
     with pytest.raises(ValueError, match="not pulled: run ollama pull gemma3:4b"):
         model_id(OllamaLLM("gemma3:4b", host=fake_ollama.address))
+
+
+def test_a_plain_local_model_from_python_judges_with_the_options_too(monkeypatch):
+    import rag_titan.evaluation.judge.inputs as inputs
+    monkeypatch.setattr(inputs, "model_id", lambda llm: f"{llm.model}@x")
+    judge, reviewer = OllamaLLM("gemma4:latest", host="http://h:1"), OllamaLLM("gemma3:4b")
+    mine = OllamaLLM("qwen3:4b", options={"temperature": 0.5})
+    raw, _ = check_roles(judge, reviewer, None)
+    assert raw["judge"].options == OPTIONS and raw["judge"] is raw["adjudicator"]
+    assert raw["judge"].host == judge.host and judge.options is None      # a copy
+    assert check_roles(judge, mine, None)[0]["reviewer"] is mine           # its own options
+    cloud = AnthropicLLM("claude-x", api_key="fake-key")
+    assert check_roles(judge, cloud, None)[0]["reviewer"] is cloud
 
 
 def test_an_unreachable_ollama_is_a_clear_error():
