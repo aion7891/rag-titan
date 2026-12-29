@@ -141,6 +141,19 @@ not ranked, and never flagged: with so few its range is about ±18 points.
 Every key is optional, and a wrong value is refused with a message naming the question. The
 slice `answerable` (can the documents answer it?) always exists.
 
+**Robustness by style.** A [generated set](golden-generation.md#styles) rewrites some of its
+questions: each rewrite asks for the same facts, with the same evidence, in other words. So the
+`style` slices compare like with like: a pass rate that falls from `natural` to `paraphrase` is a
+vocabulary problem (search matches words, the user used others), and one that falls to `keyword`
+or `noisy` is about short or misspelt queries. A `RETRIEVAL_MISS` concentrated in these slices
+gets the advice of keyword search or a drafted answer (`retriever="hybrid"` or
+`rag_type="hyde"`). The `hops` slice groups the questions that need 2 or more passages
+(`multi_hop`, `comparison`, `summary`); a `RETRIEVAL_PARTIAL` (one passage found, not the other)
+concentrated in `multi_hop` or `comparison` gets the advice to search more than once
+(`rag_type="iterative"` or `"rag_fusion"`). With the
+default mix of 150 questions, a style slice has 7 to 22 questions: shown, but not ranked below
+30 (see above); ask for a larger set to rank them.
+
 ## Error ranges
 
 All ranges are 95% by default, and repeat exactly for the same `seed`.

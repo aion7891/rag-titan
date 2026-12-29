@@ -50,6 +50,8 @@ def test_a_keyword_rewrite_keeps_2_to_5_content_words_and_negations():
     assert keyword_style("How long do I have to return my laptop after leaving the company?") \
         == "long return laptop after leaving"                     # 5 words at most
     assert keyword_style("What is it?") is None and keyword_style("Where is Saltmere?") is None
+    assert keyword_style("What steps must be taken before booking a business trip?") == \
+        "steps taken before booking business"                    # modal verbs are filler
 
 
 def test_a_keyword_rewrite_keeps_the_names_and_codes_of_a_long_question():

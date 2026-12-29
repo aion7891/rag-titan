@@ -37,8 +37,9 @@ MIN_KEYWORDS, MAX_KEYWORDS = 2, 5
 MIN_GAIN = 0.1        # a paraphrase leaves at least 10% more of its words out of the evidence
 # words a search box does not need, on top of the stop words ("not", "no", "unless" stay)
 FILLER = {"about", "all", "am", "any", "as", "be", "been", "could", "each", "every", "from",
-          "get", "if", "into", "its", "know", "need", "our", "should", "so", "some", "tell",
-          "than", "their", "them", "then", "there", "they", "us", "were", "will", "would"}
+          "get", "if", "into", "its", "know", "may", "might", "must", "need", "our", "shall",
+          "should", "so", "some", "tell", "than", "their", "them", "then", "there", "they",
+          "us", "were", "will", "would"}
 
 
 def style_counts(size, styles):

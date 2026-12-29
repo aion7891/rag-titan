@@ -2,7 +2,7 @@
 
 **Goal:** get a first golden set from your documents in minutes, with every label checked
 by a second model, then review a sample before you trust it.
-**Requirements:** `pip install rag-titan` (0.16.3 or later), [Ollama](https://ollama.com)
+**Requirements:** `pip install rag-titan` (0.16.4 or later), [Ollama](https://ollama.com)
 running, and two small models: `ollama pull gemma3:4b` (writes) and `ollama pull qwen3:4b`
 (checks). Any provider of your [settings](../configuration.md) works the same way.
 
@@ -30,6 +30,13 @@ questions that pass every check are written as accepted. They still start with
 6. **Unanswerable questions.** An accepted question gets one detail changed ("laptop" →
    "tablet"). It is kept only if none of the 20 best-matching passages answers it, and the
    checking model cannot answer it without documents either.
+7. **Questions on several passages.** Comparison, multi-hop and summary questions need two or
+   more passages that name the same thing: a product, a person, a code. Each passage must give
+   part of the answer; a multi-hop question must need both. Documents with too few such links
+   get one-passage questions instead, and the summary says so.
+8. **Rewrites.** Accepted questions are reworded, with the same answer and evidence: in other
+   words (paraphrase), as search keywords, or typed in a hurry with a typo. Your RAG is then
+   tested on the wording too.
 
 Each check that passes, and each factor below, sets a **confidence**: 0.9 and above is
 accepted, 0.6 to 0.9 waits for review, and anything lower is dropped. See the
@@ -51,23 +58,38 @@ rag-titan golden --files docs/ --size 12 --verifier-model qwen3:4b
 ```
 
 ```text
-Golden set: 7 questions from 3 documents (yield 39% of 18 candidates)
-  accepted 7 · waiting for review 0 · dropped 8
-  types: numeric 2, fact 3, unanswerable 2
-  difficulty: easy 5
-  short of the plan: fact 2, procedural 2, conditional 1
-  dropped because: code checks 1, round trip 5, a passage answers it 2
-  model calls: gemma3:4b 24 (cached 2), qwen3:4b 31 (cached 1)
+Golden set: 8 questions from 3 documents (yield 12% of 32 candidates)
+  accepted 4 · waiting for review 1 · dropped 23
+  types: numeric 2, fact 5, unanswerable 1
+  styles: natural 4, paraphrase 2, keyword 1, noisy 1
+  difficulty: easy 5, hard 1, medium 1
+  rebalanced: 2 top-up rounds for short types · 1 easy questions reworded to be harder
+  difficulty short of the 30/40/30 target: medium 2, hard 1 (some documents only have easy questions)
+  short of the plan: fact 1, procedural 2, conditional 1
+  too few linked passages, written as one-passage questions: comparison 1, multi_hop 1
+  dropped because: closed book 4, round trip 10, no unused fact of this kind in the passage 6, code checks 3
+  also answered by other passages: 0 · conflicts (waiting for review): 1
+  model calls: gemma3:4b 0 (cached 44), qwen3:4b 0 (cached 47)
 Written: golden.json (and its .candidates.jsonl and .quality.json)
 Not checked by a person yet: review a sample before you trust the scores.
 ```
 
-Recorded from a real run on a laptop (8.2 minutes). Models do not answer the same way twice,
-so your questions and numbers will differ.
+Recorded from a real run on a laptop (5.9 minutes, 22 real calls to gemma3:4b and 28 to
+qwen3:4b; shown here as the free replay from the cache, which counts every reply as cached). Models do not answer the same way twice, so your
+questions and numbers will differ.
 
-**Asked for 12, got 7.** Most candidates fail a check, and that is the point: a question that
-cannot be verified is not written. "Short of the plan" says which types are missing. Ask for
-more (`--size 20`) or add documents; small 4B models drop more than large ones.
+**Asked for 12, got 8.** 4 written questions were accepted, and 4 rewrites of them make up the
+styles: 2 in other words, 1 as keywords, 1 with a typo. Most candidates fail a check, and that is
+the point: a question that cannot be verified is not written. Here the three policies are short,
+so "no unused fact of this kind" ends 6 candidates: the top-up rounds ran out of facts to ask
+about. "Short of the plan" says which types are missing. Ask for more (`--size 20`) or add
+documents; small 4B models drop more than large ones.
+
+**No comparison or multi-hop question.** The policies are about different things: travel,
+laptops, leave. They share no name or code that would link two passages, so the comparison and
+multi-hop questions of the plan were written as one-passage questions. On documents that name
+the same products, people or systems, they appear. To ask for them only, or to drop the
+rewrites, see [choose the questions](#choose-the-questions).
 
 ## 2. Read what was written
 
@@ -84,8 +106,8 @@ One accepted question from the run:
 ```json
 {
   "id": "g-0001",
-  "question": "What is the deadline for reporting a lost laptop?",
-  "expected_answer": "A lost laptop must be reported to the IT help desk within 24 hours.",
+  "question": "How many hours do you have to report a lost laptop?",
+  "expected_answer": "You have 24 hours to report a lost laptop to the IT help desk.",
   "required_facts": ["24 hours"],
   "expected_evidence": [{"doc_id": "equipment.md", "start": 298, "end": 375,
     "quote": "A lost or stolen laptop must be reported to the IT help desk within 24 hours."}],
@@ -94,11 +116,13 @@ One accepted question from the run:
   "validated": false,
   "provenance": {"generator": "gemma3:4b", "verifier": "qwen3:4b",
                  "prompts": {"write": "write-2", "round_trip": "rt-1", "...": "..."}},
+  "hops": 1,
   "difficulty": "easy",
-  "difficulty_score": 0.175,
+  "difficulty_score": 0.087,
   "validation": {"method": "auto", "confidence": 1.0,
                  "checks": ["quote", "code_checks", "round_trip", "closed_book",
-                            "alternatives", "type"]}
+                            "alternatives", "type"]},
+  "style": "natural"
 }
 ```
 
@@ -106,36 +130,56 @@ The evidence is an offset span with its quote, so `check_golden()` can confirm i
 the document. `provenance` records the models and prompt versions, and `validation` says it was
 checked by models, not by a person. No other passage of these three policies answers it; if
 one did, the record would list it in `alternative_evidence` (or `conflicting_evidence`). The
-unanswerable question made from it points back to it:
+unanswerable question made from it, and its rewrites, point back to it:
 
 ```json
-{"id": "g-0006", "question": "What is the deadline for reporting a lost tablet?",
+{"id": "g-0005", "question": "How many hours do you have to report a lost tablet?",
  "answerable": false, "task_type": "unanswerable", "validated": false,
  "provenance": {"variant_of": "g-0001", "...": "..."}}
+{"id": "g-0006", "question": "Within what timeframe must a missing computer be declared?",
+ "expected_answer": "You have 24 hours to report a lost laptop to the IT help desk.",
+ "required_facts": ["24 hours"], "style": "paraphrase", "difficulty": "easy",
+ "provenance": {"variant_of": "g-0001", "rewrite": "paraphrase", "...": "..."}}
 ```
 
-A dropped candidate, from `golden.candidates.jsonl`:
+The paraphrase keeps the answer and the evidence and changes the words: "missing computer" and
+"declared" are not in the quote, which is what makes it harder for a search. A dropped
+candidate, from `golden.candidates.jsonl`:
 
 ```json
-{"passage": "equipment.md@0-941", "requested_type": "conditional", "decision": "drop",
- "dropped_because": "round trip: the verifier's answer differs (facts 50%, F1 0.63)",
- "round_trip": "Laptops are replaced after four years of use, or sooner if the IT help desk confirms that a repair would cost more than 400 euros."}
+{"passage": "equipment.md@0-941", "requested_type": "procedural", "decision": "drop",
+ "dropped_because": "closed book: answered without the documents",
+ "round_trip": "When a laptop is lost or stolen, the IT help desk locks the device remotely.",
+ "closed_book": "When a laptop is lost or stolen, the IT help desk typically remotely locks the device ..."}
 ```
+
+The checking model knew the answer without the policy: a question like this tests what a model
+already knows, not your documents, so it is dropped.
 
 ## 3. Review a sample
 
 !!! warning "Accepted is not the same as correct"
-    In this run 6 of the 7 accepted questions were right on review. One was incomplete:
+    In this run 6 of the 8 accepted questions were right on review. One was incomplete, and its
+    keyword rewrite with it:
 
     ```json
-    {"id": "g-0005", "question": "What is needed before booking a business trip?",
-     "expected_answer": "A written approval from your team lead is required before booking a business trip.",
-     "required_facts": ["written approval", "team lead"]}
+    {"id": "g-0004", "question": "What steps must be taken prior to scheduling a professional journey?",
+     "expected_answer": "A written approval from your team lead is required before booking any business trip.",
+     "required_facts": ["written approval", "team lead"],
+     "provenance": {"hardened_from": "What is needed before booking a business trip?", "...": "..."}}
     ```
 
     Trips abroad also need the approval of the finance office. The checks cannot see a rule
     the question does not ask about. Fix it (ask about a trip at home, or add the finance
-    office to the answer), then set `"validated": true`.
+    office to the answer), then set `"validated": true`. Its rewrite g-0008 (`steps taken prior
+    scheduling professional`) has the same answer: fix it too, or delete it, since it does not
+    say what the trip is. The question was reworded to be harder from an easy one (see
+    `hardened_from`); rewording does not change what it asks.
+
+    The question waiting for review, "How long does it take to get approval for a trip
+    abroad?" (three working days), is right. The checker took the leave policy's "your team
+    lead approves within five working days" for a contradiction: another rule, not a conflict.
+    Run with `--include-review` to have it in the file, then mark it correct.
 
 Review the questions in the terminal, one at a time:
 
@@ -144,9 +188,9 @@ rag-titan golden review golden.json
 ```
 
 ```text
-[1/7] g-0001  numeric · easy · confidence 1.00
-  Question: What is the deadline for reporting a lost laptop?
-  Answer:   A lost laptop must be reported to the IT help desk within 24 hours.
+[1/8] g-0001  numeric · easy · confidence 1.00
+  Question: How many hours do you have to report a lost laptop?
+  Answer:   You have 24 hours to report a lost laptop to the IT help desk.
   Facts:    24 hours
   Evidence: equipment.md@298-375 'A lost or stolen laptop must be reported to the IT help desk within 24 hours.'
   Is the answer right, complete, and backed by the evidence?
@@ -257,7 +301,7 @@ Every model reply is stored in `.rag_titan_eval/cache.sqlite`. Running the same 
 costs nothing and gives the same set:
 
 ```text
-  model calls: gemma3:4b 0 (cached 26), qwen3:4b 0 (cached 32)
+  model calls: gemma3:4b 0 (cached 44), qwen3:4b 0 (cached 47)
 Written: golden-v2.json (and its .candidates.jsonl and .quality.json)
 ```
 
@@ -269,7 +313,9 @@ each model and still writes a valid set of what was finished. If a model stops a
 
 | Option | Meaning |
 |---|---|
-| `--size` | how many questions to aim for |
+| `--size` | how many questions to aim for, rewrites included |
+| `--mix` | shares of the question types, e.g. `fact=3,multi_hop=2` |
+| `--styles` | shares of the wordings, e.g. `natural=7,keyword=3`, or `none` |
 | `--verifier-model` | the checking model (default: the writing model, which costs a 0.9 factor) |
 | `--verifier-provider` | the checking model's provider (default: the writing model's) |
 | `--workers` | model calls at the same time (default 1) |
@@ -291,6 +337,25 @@ result = generate_golden(files=["docs/"], size=12, llm=OllamaLLM("gemma3:4b"),
                          verifier=OllamaLLM("qwen3:4b"))
 print(result["quality"]["yield"], len(result["questions"]), len(result["review"]))
 ```
+
+### Choose the questions
+
+`--mix` sets the shares of the question types and `--styles` the shares of the wordings. The
+numbers are shares, not counts:
+
+```bash
+# only questions that need two passages, half comparisons and half multi-hop
+rag-titan golden --files docs/ --size 20 --mix comparison=1,multi_hop=1 --verifier-model qwen3:4b
+# written questions only, no rewrites
+rag-titan golden --files docs/ --size 20 --styles none --verifier-model qwen3:4b
+```
+
+The defaults are fact 30, procedural 15, multi-hop 15, numeric 10, comparison 10,
+unanswerable 10, conditional 5 and summary 5 (see [the plan](../golden-generation.md#the-plan)),
+and natural 70, paraphrase 15, keyword 10, noisy 5. A small 4B writer rarely gets a linked
+question through the checks: in [B1](../golden-generation.md#b1-with-questions-on-several-passages-0164)
+gemma3:4b wrote none in 18 tries, and gemma4 was the smallest model that did. Review every
+multi-hop question before you use it.
 
 ## 6. Use cloud models
 
@@ -337,7 +402,10 @@ result = generate_golden(files=["docs/"], size=12, llm=OllamaLLM("gemma3:4b"), v
 Two benchmarks test the generator. [B1](../golden-generation.md#benchmark-b1) uses 120 made-up
 product sheets where the truth is known by construction, plus catalog pages that copy some facts
 and change others. With gemma3:4b writing and qwen3:4b checking, all 116 accepted answerable
-labels were right, and 19 of 20 changed copies were caught as conflicts.
+labels were right, and 19 of 20 changed copies were caught as conflicts. In 0.16.4, with
+gemma4 writing and 40 pages about the products' designers added, all 114 accepted labels
+were right again, and so were all 10 comparisons and all 45 rewrites; multi-hop questions are
+not ready to trust yet (1 accepted, and it was wrong).
 [B2](../golden-generation.md#benchmark-b2) gives the checker 100 labels people wrote (SQuAD 2.0)
 and 200 corrupted ones: it rejected all 200 corrupted, accepted 68 human ones and sent 18 more
 to review. The reference has the numbers, and what they do not show.
