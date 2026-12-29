@@ -28,6 +28,8 @@ Recorded from a real run with Ollama (`gemma3:4b`, `nomic-embed-text`). Live ans
        writes a draft; you review it. → [Build a golden set](golden-set.md#prepare-golden-data-step-by-step).
        No questions yet? `rag-titan golden --files docs/ --size 50` writes and checks them with
        models. → [Generate a golden set in 3 steps](generate-golden.md#quick-start-a-golden-set-in-3-steps)
+       Then `rag-titan golden judge golden.json --files docs/` has two more models judge every
+       record before you trust it. → [Judge your golden set](../golden-judge.md)
     3. **Score it with one call:** `evaluate_any(my_rag, "golden.json", files=["docs/"])`,
        where `my_rag` answers one question and returns what it found (or score its logs:
        `rag-titan evaluate --runs logs.jsonl --golden golden.json --files docs/`).
@@ -67,11 +69,11 @@ system found the right evidence or used it correctly.
 | “I want to run this on real models.” | [5. Evaluate a live rag-titan pipeline](live-pipeline.md) | Actual Ollama outputs, saved data and a stage report |
 | “What should my test questions look like?” | [6. Build a golden question set](golden-set.md) | Reviewed questions, reference answers and evidence labels |
 | “Which kind of question fails, and where?” | [7. Find where it fails](weakness-map.md) | Error ranges, a failure code per question, the funnel and the weakest areas |
-| “I have no questions yet, or too few.” | [8. Generate a golden set](generate-golden.md) (3-step quick start) | Questions written from your documents and checked by a second model, ready to review |
+| “I have no questions yet, or too few.” | [8. Generate a golden set](generate-golden.md) (3-step quick start) | Questions written from your documents, checked by a second model and judged by two more, ready to review |
 
 Follow recipes **1 → 2 → 3** first. Recipes 4 and 5 are alternative ways to collect
 your own data. Recipe 6 helps you make that data useful, recipe 7 shows what to read in the result,
-and recipe 8 writes a first golden set for you.
+and recipe 8 writes a first golden set for you and has it judged.
 
 ## Download everything
 

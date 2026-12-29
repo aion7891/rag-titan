@@ -10,7 +10,7 @@ Python 3.10 or newer is required.
 
 ### Optional extras
 
-The plain install has all three RAG types, the SQLite store, every retriever, the
+The plain install has all seven RAG types, the SQLite store, every retriever, the
 `keyword`, `mmr` and `llm` rerankers, evaluation and the CLI. Four features need an
 extra, and `[all]` installs every one of them:
 

@@ -60,6 +60,12 @@ nav:
       - Install and first answer: getting-started.md
       - Configuration: configuration.md
       - Command line: cli.md
+  - Golden data:
+      - Generate a golden set: cookbook/generate-golden.md
+      - Write a brief: golden-brief.md
+      - Judge your golden set: golden-judge.md
+      - Build one from your questions: cookbook/golden-set.md
+      - Generator reference (checks, B1, B2): golden-generation.md
   - Evaluate your RAG:
       - Start here: cookbook/index.md
       - The complete guide: cookbook/complete-guide.md
@@ -68,16 +74,11 @@ nav:
       - Catch regressions: cookbook/regressions.md
       - Evaluate your own RAG: cookbook/any-rag.md
       - Evaluate a live pipeline: cookbook/live-pipeline.md
-      - Build a golden set: cookbook/golden-set.md
-      - Generate a golden set: cookbook/generate-golden.md
       - Find where it fails: cookbook/weakness-map.md
   - Evaluation reference:
       - Every stage: stage-evaluation.md
       - Metrics: evaluation-metrics.md
       - Analysis (ranges, failure codes): analysis-reference.md
-      - Golden generation (checks, confidence, B1, B2): golden-generation.md
-      - Judge your golden set (B3): golden-judge.md
-      - Write a brief: golden-brief.md
       - Compare chunkers and RAG types: evaluation.md
   - Build a RAG:
       - RAG types: rag-types.md
