@@ -1,5 +1,7 @@
 """
 `rag-titan golden review FILE` and `rag-titan golden audit FILE`: a person checks the labels.
+(`golden brief` and `golden judge` share these words: see cli_golden_brief.py and
+cli_golden_judge.py.)
 
     rag-titan golden review golden.json              # every question, one at a time
     rag-titan golden audit golden.json --size 100    # a random sample decides for the batch
@@ -11,7 +13,7 @@ golden.rejected.jsonl. See evaluation/generate/review.py and audit.py.
 from rag_titan.evaluation.generate.audit import audit_golden
 from rag_titan.evaluation.generate.review import review_golden
 
-ACTIONS = ["review", "audit", "brief"]
+ACTIONS = ["review", "audit", "brief", "judge"]
 DEFAULT_AUDIT_SIZE = 100
 
 
@@ -20,9 +22,11 @@ def add_review_arguments(golden):
     golden.add_argument("action", nargs="?", choices=ACTIONS,
                         help="review: check every question; audit: check a random sample "
                              "(--size, default 100) and accept the batch when it is good; "
-                             "brief: write the brief that says what to test")
-    golden.add_argument("file", nargs="?", help="the golden file to review or audit, or the "
-                                                "brief file to write (default golden-brief.md)")
+                             "brief: write the brief that says what to test; judge: two "
+                             "blind models check every question")
+    golden.add_argument("file", nargs="?", help="the golden file to review, audit or judge, or "
+                                                "the brief file to write (default "
+                                                "golden-brief.md)")
 
 
 def run_review(args):

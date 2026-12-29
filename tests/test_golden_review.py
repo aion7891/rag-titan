@@ -109,3 +109,39 @@ def test_a_failed_save_leaves_the_old_file_whole(golden):
         save_records(golden, [{"id": "x", "question": "?", "bad": object()}])
     assert golden.read_text(encoding="utf-8") == before
     assert not [p for p in golden.parent.iterdir() if p.name.endswith(".saving")]
+
+
+def judged(path, statuses):
+    """Give records golden judge blocks: {record id: status}."""
+    records = json.loads(path.read_text(encoding="utf-8"))
+    for item in records:
+        if item["id"] in statuses:
+            block = {"status": statuses[item["id"]], "score": 0.5,
+                     "reasons": [{"check": "faithfulness", "reason": "claims not in the "
+                                                                     "evidence: 1 (a box)"}]}
+            item["validation"] = {**item.get("validation", {}), "judge": block}
+    path.write_text(json.dumps(records), encoding="utf-8")
+
+
+def test_the_judge_s_doubts_come_first_with_its_reasons(golden):
+    judged(golden, {"g-2": "fix", "g-3": "unsure", "g-1": "pass"})
+    result, records, shown = run(golden, "s", "s", "s")
+    assert shown.index("[1/3] g-3") < shown.index("[2/3] g-2") < shown.index("[3/3] g-1")
+    assert "Judge:    fix (score 0.50)" in shown
+    assert "- faithfulness: claims not in the evidence: 1 (a box)" in shown
+
+
+def test_correct_on_a_question_the_judge_wants_fixed_asks_once_more(golden):
+    judged(golden, {"g-1": "fix"})
+    result, records, shown = run(golden, "c", "n", "s", "q")
+    assert result["skipped"] == 1 and records["g-1"]["validated"] is False
+    assert "Type one letter" not in shown
+    result, records, shown = run(golden, "c", "y", "q")
+    assert records["g-1"]["validated"] is True
+    assert records["g-1"]["validation"]["judge"]["status"] == "fix"     # what it said stays
+
+
+def test_an_edit_drops_the_judge_s_old_verdict(golden):
+    judged(golden, {"g-1": "fix"})
+    result, records, shown = run(golden, "e", "It is 45 euros a day.", "45 euros", "q")
+    assert "judge" not in records["g-1"]["validation"]

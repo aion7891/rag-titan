@@ -3,6 +3,7 @@ One golden question on the screen, and editing its answer: shared by review and 
 
     print(screen(record, 3, 12))
     changed = edit_answer(record, input, print)    # None when the person's edit is not usable
+    judge_status(record)                           # "pass", "fix", "unsure" or None
 """
 
 SHOWN_QUOTE = 160
@@ -23,6 +24,7 @@ def screen(record, number, total):
     else:
         lines.append(f"  Answer:   {record.get('expected_answer')}")
         lines.append(f"  Facts:    {'; '.join(record.get('required_facts') or []) or '-'}")
+    lines += _judge_lines(validation.get("judge"))
     for title, key in (("Evidence", "expected_evidence"), ("Also in", "alternative_evidence"),
                        ("Conflict", "conflicting_evidence")):
         lines += [f"  {title}: {_place(item)}" for item in record.get(key) or []]
@@ -53,6 +55,25 @@ def edit_answer(record, ask, show):
              f"{', '.join(missing)}. Nothing was changed.")
         return None
     return {**record, "expected_answer": answer, "required_facts": facts}
+
+
+def judge_status(record):
+    """The golden judge's status of the record ("pass", "fix", "unsure"), or None."""
+    validation = record.get("validation") if isinstance(record.get("validation"), dict) else {}
+    judge = validation.get("judge")
+    return judge.get("status") if isinstance(judge, dict) else None
+
+
+def _judge_lines(judge):
+    """The judge's verdict and reasons, or nothing when it has not judged the record."""
+    if not isinstance(judge, dict) or not judge.get("status"):
+        return []
+    score = judge.get("score")
+    shown = f" (score {score:.2f})" if isinstance(score, (int, float)) else ""
+    lines = [f"  Judge:    {judge['status']}{shown}"]
+    for reason in judge.get("reasons") or []:
+        lines.append(f"    - {reason.get('check')}: {str(reason.get('reason'))[:SHOWN_QUOTE]}")
+    return lines
 
 
 def _place(item):

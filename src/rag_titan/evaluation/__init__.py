@@ -22,6 +22,7 @@ from rag_titan.evaluation.generate import (
 )
 from rag_titan.evaluation.golden import check_golden, load_golden
 from rag_titan.evaluation.golden_template import make_golden_template
+from rag_titan.evaluation.judge import judge_golden
 from rag_titan.evaluation.metrics import (
     matches_evidence,
     ndcg_at_k,
@@ -54,6 +55,7 @@ __all__ = [
     "audit_golden",
     "generate_golden",
     "golden_from_questions",
+    "judge_golden",
     "review_golden",
     "AugmentationEvaluator",
     "ChunkEvaluator",

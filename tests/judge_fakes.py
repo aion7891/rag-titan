@@ -55,6 +55,32 @@ def good_reply():
             "brief": {"label": "fits", "reason": "a new employee would ask it"}}
 
 
+def pass_reply():
+    """A reply that passes every open check of record(expected_answer=QUOTE)."""
+    return {"claims": [{"n": 1, "label": "supported", "quote": "returned within 20 days"}],
+            "answers_question": {"label": "yes", "reason": "it gives the time"},
+            "facts": [{"n": 1, "label": "in_evidence", "quote": "within 20 days"}],
+            "missing_key_facts": [],
+            "evidence_proves": {"label": "yes", "reason": "it says so"},
+            "single_answer": {"label": "yes", "quote": "", "passage": None},
+            "answerable": {"label": "yes", "quote": "returned within 20 days", "passage": 1},
+            "clear": {"label": "yes", "reason": "clear"},
+            "brief": {"label": "fits", "reason": "fits"}}
+
+
+def fitting_reply(messages):
+    """good_reply() for a record with ANSWER (two claims), else pass_reply()."""
+    return good_reply() if "help desk for a box" in messages[-1]["content"] else pass_reply()
+
+
+def scripted(name, log, reply=fitting_reply):
+    """A judge that answers reply(messages) and logs its name for every real call."""
+    def answer(messages):
+        log.append(name)
+        return json.dumps(reply(messages))
+    return FunctionLLM(answer, model=name)
+
+
 class Judge:
     """A judge that gives fixed replies, one per call (the last one again), and keeps the
     messages it was sent."""

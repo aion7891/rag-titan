@@ -25,12 +25,15 @@ class OllamaLLM(BaseLLM):
         host: Ollama server address. None means OLLAMA_HOST, then
             http://localhost:11434.
         think: turn on "thinking" for models that support it.
+        options: Ollama's model options, for example {"temperature": 0, "seed": 0,
+            "num_ctx": 8192} for replies that repeat; None keeps the model's own.
     """
 
-    def __init__(self, model, host=None, think=False):
+    def __init__(self, model, host=None, think=False, options=None):
         super().__init__(model)
         self.think = think
         self.host = parse_host(host)
+        self.options = dict(options) if options else None
 
     def chat(self, messages, tools=None):
         """Send messages to Ollama. See BaseLLM.chat() for the reply format."""
@@ -45,6 +48,8 @@ class OllamaLLM(BaseLLM):
         # only send "think" when it is on, some models do not support it
         if self.think:
             payload["think"] = True
+        if self.options:
+            payload["options"] = self.options
 
         try:
             reply = post_json(self.host, "/api/chat", payload)

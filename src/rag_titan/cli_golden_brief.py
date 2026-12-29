@@ -18,8 +18,9 @@ DEFAULT_FILE = "golden-brief.md"
 
 def add_brief_options(golden):
     """Describe the options that go with briefs."""
-    golden.add_argument("--brief", help="with --size: a brief file (rag-titan golden brief "
-                                        "writes one) saying what to test")
+    golden.add_argument("--brief", help="with --size or `golden judge`: a brief file "
+                                        "(rag-titan golden brief writes one) saying what to "
+                                        "test")
     golden.add_argument("--show", action="store_true",
                         help="with `golden brief`: print the brief instead of writing it")
 

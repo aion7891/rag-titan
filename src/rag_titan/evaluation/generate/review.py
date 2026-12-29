@@ -6,6 +6,8 @@ Review a golden set in the terminal, one question at a time.
     result = review_golden("golden.json")
     # (c) correct  (w) wrong  (e) edit  (s) skip  (q) quit
 
+Questions the golden judge marked "unsure" come first, then "fix", with the judge's reasons on
+the screen; the person decides (marking a "fix" question correct asks once more).
 Correct marks the question "validated": true with {"method": "human"}. Wrong moves it to
 golden.rejected.jsonl with your reason. Edit changes its answer and required facts, then marks
 it validated. Every decision is saved at once (see review_files.py): quit any time and run
@@ -18,9 +20,11 @@ from rag_titan.evaluation.generate.review_files import (
     reject,
     save_records,
 )
-from rag_titan.evaluation.generate.review_screen import edit_answer, screen
+from rag_titan.evaluation.generate.review_screen import edit_answer, judge_status, screen
 
 CHOICES = "(c) correct  (w) wrong  (e) edit  (s) skip  (q) quit"
+CONFIRM = "The judge found the problems above. Correct anyway? (y/n): "
+FIRST = {"unsure": 0, "fix": 1}      # the judge's doubts first, then the rest in file order
 
 
 def review_golden(path, ask=None, show=None):
@@ -38,7 +42,9 @@ def review_golden(path, ask=None, show=None):
     """
     ask, show = ask or input, show or print
     records = load_records(path)
-    queue = [record["id"] for record in records if record.get("validated") is not True]
+    waiting = [record for record in records if record.get("validated") is not True]
+    waiting.sort(key=lambda record: FIRST.get(judge_status(record), 2))
+    queue = [record["id"] for record in waiting]
     counts = {"correct": 0, "wrong": 0, "edited": 0, "skipped": 0}
     for number, record_id in enumerate(queue, start=1):
         record = next(item for item in records if item["id"] == record_id)
@@ -63,6 +69,9 @@ def _decide(record, ask, show):
     while True:
         try:
             choice = ask(f"  {CHOICES}: ").strip().lower()
+            if choice == "c" and judge_status(record) == "fix" and \
+                    ask(f"  {CONFIRM}").strip().lower() != "y":
+                continue                      # back to the choices
             if choice == "c":
                 return "correct"
             if choice == "s":

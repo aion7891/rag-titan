@@ -101,14 +101,35 @@ def post_json(host, path, payload, timeout=None):
         payload: dict to send.
         timeout: seconds to wait, None waits as long as the model needs.
     """
+    data = json.dumps(payload).encode("utf-8")
+    request = urllib.request.Request(host + path, data=data, headers=_headers(), method="POST")
+    return _send(request, host, timeout)
+
+
+def get_json(host, path, timeout=10):
+    """
+    Read a JSON reply from an Ollama server, for example the pulled models of "/api/tags".
+
+    Args:
+        host: server address, already passed through parse_host().
+        path: API path.
+        timeout: seconds to wait.
+    """
+    request = urllib.request.Request(host + path, headers=_headers(), method="GET")
+    return _send(request, host, timeout)
+
+
+def _headers():
+    """The request headers, with OLLAMA_API_KEY when it is set (Ollama Cloud)."""
     headers = {"Content-Type": "application/json", "Accept": "application/json"}
     api_key = os.getenv("OLLAMA_API_KEY")
     if api_key:
         headers["Authorization"] = f"Bearer {api_key}"
+    return headers
 
-    data = json.dumps(payload).encode("utf-8")
-    request = urllib.request.Request(host + path, data=data, headers=headers, method="POST")
 
+def _send(request, host, timeout):
+    """Send the request; return its JSON reply, or raise a RuntimeError that says why not."""
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
             text = response.read().decode("utf-8")

@@ -121,7 +121,8 @@ def check_reviewed(golden, require_validated):
     """
     Refuse golden questions checked less than require_validated asks: a score is only as good
     as its labels. True: a person validated each one; "batch": or an audit accepted its batch;
-    "auto": or the generator accepted it; False: use them all (see trust.py).
+    "judged": or the golden judge passed it; "auto": or the generator accepted it; False: use
+    them all (see trust.py).
     """
     check_level(require_validated)
     waiting = [record for record in golden if not is_trusted(record, require_validated)]

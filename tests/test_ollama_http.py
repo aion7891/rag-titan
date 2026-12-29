@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 
 from rag_titan.agents.tools import MATH_TOOLS
-from rag_titan.llm.ollama_http import clean_message, parse_host, post_json
+from rag_titan.llm.ollama_http import clean_message, get_json, parse_host, post_json
 from rag_titan.llm.tool_schema import function_to_tool, tools_to_schemas
 
 FIXTURES = json.loads((Path(__file__).parent / "fixtures" / "ollama_requests.json")
@@ -71,6 +71,14 @@ def test_post_json_without_a_key_sends_no_authorization(fake_ollama, monkeypatch
     monkeypatch.delenv("OLLAMA_API_KEY", raising=False)
     post_json(fake_ollama.address, "/api/embed", {"input": ["a"]})
     assert fake_ollama.requests[0]["authorization"] is None
+
+
+def test_get_json_reads_a_reply_with_the_api_key(fake_ollama, monkeypatch):
+    monkeypatch.setenv("OLLAMA_API_KEY", "secret-key")
+    fake_ollama.replies["/api/tags"] = (200, '{"models": []}')
+    assert get_json(fake_ollama.address, "/api/tags") == {"models": []}
+    assert fake_ollama.requests == [{"path": "/api/tags", "method": "GET",
+                                     "authorization": "Bearer secret-key"}]
 
 
 def test_ollama_errors_are_clear(fake_ollama):

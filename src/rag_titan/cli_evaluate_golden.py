@@ -26,7 +26,7 @@ from rag_titan.evaluation.reports import ReportManager
 from rag_titan.evaluation.reports.run import add_baseline
 
 # --require-validated word -> require_validated value
-LEVELS = {"yes": True, "batch": "batch", "auto": "auto"}
+LEVELS = {"yes": True, "batch": "batch", "judged": "judged", "auto": "auto"}
 
 
 def add_golden_option(evaluate):
@@ -36,8 +36,9 @@ def add_golden_option(evaluate):
                                            "question types and topics for the slices")
     evaluate.add_argument("--require-validated", choices=list(LEVELS),
                           help="with --golden: use only golden questions checked by a person "
-                               "(yes), also audited batches (batch), or also questions the "
-                               "generator accepted (auto); default: all, with a note")
+                               "(yes), also audited batches (batch), also questions the golden "
+                               "judge passed (judged), or also questions the generator "
+                               "accepted (auto); default: all, with a note")
 
 
 def required_level(args):
