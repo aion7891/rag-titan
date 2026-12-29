@@ -158,6 +158,10 @@ multi-hop questions of the plan were written as one-passage questions. On docume
 the same products, people or systems, they appear. To ask for them only, or to drop the
 rewrites, see [choose the questions](#choose-the-questions).
 
+**Say what to test.** A [brief](../golden-brief.md) tells the writer who asks, which topics
+matter most and what to leave out: `rag-titan golden brief --files docs/` writes one to edit,
+then add `--brief golden-brief.md` to the command above.
+
 ## 2. Read what was written
 
 Three files are written side by side:
@@ -464,6 +468,31 @@ checker = build_verifier_llm(get_settings(), provider="anthropic")   # ANTHROPIC
 result = generate_golden(files=["docs/"], size=12, llm=OllamaLLM("gemma3:4b"), verifier=checker)
 ```
 
+## 7. Let two other models judge the set
+
+The checker looked at each question once, while it was written. The
+[golden judge](../golden-judge.md) (rag-titan 0.16.5 or later) checks the finished set again
+with two other models, blind to each other, and code checks every quote they give:
+
+```bash
+ollama pull gemma4:latest
+rag-titan golden judge golden.json --files docs/
+```
+
+![Two blind judges check the 8 questions; a rerun calls no model; --check confirms every verdict is up to date](../assets/images/eval-terminal/golden-judge.svg)
+
+On the 8 questions above it passed 5 and marked 3 "fix". Two of those are real: their answer
+says a business trip needs the team lead's approval, and leaves out that **trips abroad also
+need the finance office**. qwen3:4b had accepted them. The third, "When must you submit a
+leave request?", was marked unclear by mistake: small judges sometimes call a question unclear
+because its answer is only in the documents.
+
+`rag-titan golden review golden.json` then shows the unsure and fix records first, with the
+judge's reasons, and `--require-validated judged` scores with the records it passed. The ZIP
+holds this run's replies too, but they replay only for the exact `gemma4:latest` and
+`gemma3:4b` builds that were recorded; with other builds the models really run (about 4
+minutes on a laptop).
+
 ## How good are the labels?
 
 Two benchmarks test the generator. [B1](../golden-generation.md#benchmark-b1) uses 120 made-up
@@ -476,6 +505,8 @@ not ready to trust yet (1 accepted, and it was wrong).
 [B2](../golden-generation.md#benchmark-b2) gives the checker 100 labels people wrote (SQuAD 2.0)
 and 200 corrupted ones: it rejected all 200 corrupted, accepted 68 human ones and sent 18 more
 to review. The reference has the numbers, and what they do not show.
+[B3](../golden-judge.md#how-accurate-is-it) tests the golden judge: it caught 69 of 72
+planted errors and passed 70 of 75 right records.
 
 **Next:** [evaluate your RAG with the set](any-rag.md), then
 [find where it fails](weakness-map.md).

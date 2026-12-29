@@ -6,6 +6,56 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.16.5] - 2026-12-30
+
+Check your golden set before you trust it: `rag-titan golden judge` checks every golden record,
+never your RAG's answers. Code checks first, then two local models judge each record blind to
+each other, and an adjudicator settles only what they disagree on. A brief says what the set
+should test, for the question writer and for the judge. Nothing new to install: the default
+judges are local Ollama models (`gemma4:latest` and `gemma3:4b`).
+
+### Added
+- **The golden judge** (`judge_golden()`, `rag-titan golden judge FILE --files docs/`): 8
+  checks per record (correctness, faithfulness, completeness, evidence_fit, single_answer,
+  answerable, clear_question, fits_brief).
+  - **Code first, with no model** (`judge/rules.py`): a number that is not in the evidence, a
+    quote that is not in the documents, evidence that holds none of the required facts, and
+    evidence under the brief's Skip all fail at once.
+  - **Two blind judges.** The judge and the reviewer get the same message. A judge only labels
+    (each claim, each required fact, a few yes/no questions) and quotes the words that prove
+    each label; code checks every quote word for word and computes the scores.
+  - **The adjudicator** decides only the disputed checks, with proof. For answerable it says
+    yes or no (`found_in_passages`) and code turns that into pass or fail.
+  - Each record ends `pass`, `fix` or `unsure` (a person decides), with reasons, in its
+    `"validation"`, and `golden.judge.json` keeps every verdict.
+- **Any model in any role:** `--judge-*`, `--reviewer-*` and `--adjudicator-*` (`-provider`,
+  `-model`); a cloud role reads only its own key variable and a notice says what is sent where.
+  Local models run with temperature 0 and a fixed seed, from the CLI and from Python. A model's
+  digest is kept in each verdict, and a warning names a judge that also wrote the records.
+- **Reruns cost nothing:** a record is judged again only when its verdict key changes (the
+  record, its passages, the brief, the prompts, the models). `--only fix,unsure` judges some
+  again, `--max-calls` and `--workers` as for generation, and `--check` checks with no model
+  that every verdict is up to date (exit 1 if not), for CI.
+- **`require_validated="judged"`** (`--require-validated judged`): also the records the judge
+  passed, as long as they are unchanged since.
+- **`golden review`** shows unsure and fix records first, with the judge's reasons; confirming
+  a fix record asks once more; editing a record drops its verdict.
+- **The brief** (`rag-titan golden brief`, `brief=` and `--brief` for generation and the
+  judge): Purpose, Who asks, How they ask, Answers should and Risks guide the writer's prompt;
+  Focus (60% of the single-passage questions) and Skip (no question) are applied by code; Out
+  of scope topics become unanswerable questions people really ask. Only what you change from
+  the default is used, so the default brief changes nothing.
+- **Benchmark B3** (`tools/benchmarks/b3_*.py`, in the repository): 75 right records from B1
+  and 72 copies with one planted error each. Local run (gemma4:latest judge and adjudicator,
+  gemma3:4b reviewer): 69 of 72 planted errors caught (95.8%), 70 of 75 right records passed
+  (93.3%), none sent to a person. Its weak spot: small judges sometimes call a question
+  unclear because its answer is only in the documents.
+- Docs: [Judge your golden set](https://aion7891.github.io/rag-titan/golden-judge/) and
+  [Write a brief](https://aion7891.github.io/rag-titan/golden-brief/), with replayed terminal
+  demos of real runs and a diagram drawn from the real brief code; recipe 8 gains a judge
+  step, recipe 6 a judge tip, `cli.md` the new commands.
+- `OllamaLLM(options=...)`: Ollama options sent with every request.
+
 ## [0.16.4] - 2026-12-29
 
 Golden sets with every kind of question: the generator now writes comparison, multi-hop and

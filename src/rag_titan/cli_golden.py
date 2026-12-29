@@ -6,6 +6,8 @@
     rag-titan golden --files docs/ --questions questions.txt --verify
     rag-titan golden review golden.json                         # a person checks each one
     rag-titan golden audit golden.json --size 100               # or a random sample
+    rag-titan golden brief --files docs/                        # say what to test
+    rag-titan golden judge golden.json --files docs/            # two blind judges check it
 
 questions.txt holds one question per line (a JSON list of texts works too).
 With --files, every question gets a suggested evidence sentence from them. With --size or
@@ -30,10 +32,14 @@ def add_golden_command(commands):
     golden.add_argument("--force", action="store_true",
                         help="overwrite --output if it exists (you lose your edits)")
     golden.add_argument("--log-level", default="WARNING", help="DEBUG, INFO or WARNING")
+    from rag_titan.cli_golden_brief import add_brief_options
     from rag_titan.cli_golden_generate import add_generate_options
+    from rag_titan.cli_golden_judge import add_judge_options
     from rag_titan.cli_golden_review import add_review_arguments
     add_generate_options(golden)
     add_review_arguments(golden)
+    add_brief_options(golden)
+    add_judge_options(golden)
 
 
 def read_questions(path):
@@ -53,6 +59,17 @@ def read_questions(path):
 def run_golden(args):
     """Write the template (or, with --size or --verify, use the models) and say what is next."""
     from rag_titan.cli_golden_generate import check_generate_options, run_generate
+    from rag_titan.cli_golden_judge import judge_options_used, run_judge
+    if args.action == "judge":
+        run_judge(args)
+        return
+    if judge_options_used(args):
+        raise SystemExit(f"rag-titan golden: {', '.join(judge_options_used(args))} go with "
+                         "rag-titan golden judge FILE")
+    if args.action == "brief":
+        from rag_titan.cli_golden_brief import run_brief
+        run_brief(args)
+        return
     if args.action:
         from rag_titan.cli_golden_review import run_review
         run_review(args)

@@ -27,6 +27,14 @@ class FakeOllamaHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body.encode("utf-8"))
 
+    def do_GET(self):
+        self.server.requests.append({"path": self.path, "method": "GET",
+                                     "authorization": self.headers.get("Authorization")})
+        status, body = self.server.replies.get(self.path, self.server.reply)
+        self.send_response(status)
+        self.end_headers()
+        self.wfile.write(body.encode("utf-8"))
+
     def log_message(self, *args):
         pass                                    # keep the test output quiet
 

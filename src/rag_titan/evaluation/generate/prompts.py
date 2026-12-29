@@ -137,5 +137,21 @@ Reply with a JSON object:
 Code checks the quote against the passage. If no passage answers the question, reply
 {"passage": 0, "quote": "", "answer": "", "required_facts": []}."""}
 
+# only with a brief's Out of scope; its version goes in the provenance of the records it makes
+OUT_OF_SCOPE = {"version": "oos-1", "text": """\
+You write one question a person would ask about a topic that the documents do not cover, to
+test whether a question-answering system admits that it does not know.
+
+Reply with a JSON object: {"question": ...}.
+
+Rules:
+- Ask about the topic you are given, as if you believed the documents answer it: specific and
+  natural, the way the person described would ask.
+- The question must make sense on its own. Never say "the passage" or "the document".
+- One question of 5 to 30 words, ending in "?".
+
+Example topic: "parking at the city library".
+Example reply: {"question": "Is there free parking for library members on weekends?"}"""}
+
 VERSIONS = {"facts": FACTS["version"], "write": WRITE["version"], "linked": LINKED["version"],
             "paraphrase": PARAPHRASE["version"], "evidence": EVIDENCE["version"]}

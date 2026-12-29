@@ -17,11 +17,9 @@ that was stopped, costs nothing for what was already asked.
 import random
 
 from rag_titan.evaluation.adapters.documents import DocumentSource
-from rag_titan.evaluation.generate.candidates import (
-    answerable_candidate,
-    linked_candidate,
-    unanswerable_candidate,
-)
+from rag_titan.evaluation.brief import apply_brief, load_brief
+from rag_titan.evaluation.brief_match import brief_quality, settle_brief
+from rag_titan.evaluation.generate.candidates import answerable_candidate, linked_candidate
 from rag_titan.evaluation.generate.outputs import free_path, quality_of, summary_text, write_outputs
 from rag_titan.evaluation.generate.passages import split_passages
 from rag_titan.evaluation.generate.plan import make_plan
@@ -29,13 +27,14 @@ from rag_titan.evaluation.generate.rebalance import harden_easy, top_up_rounds
 from rag_titan.evaluation.generate.rewrites import rewrite_stage
 from rag_titan.evaluation.generate.run_context import make_context, model_calls, waves
 from rag_titan.evaluation.generate.styles import STYLE_MIX, style_counts
+from rag_titan.evaluation.generate.unanswerable_stage import unanswerable_waves
 from rag_titan.evaluation.stages.text import tokenize
 
 
 def generate_golden(files=None, documents=None, size=50, llm=None, verifier=None,
                     output="golden.json", workspace=".rag_titan_eval", seed=0, mix=None,
                     styles=STYLE_MIX, workers=1, max_calls=None, keep_parametric=False,
-                    include_review=False, show=True):
+                    include_review=False, show=True, brief=None):
     """
     Write a golden question set for the documents; return {"questions", "review", "quality",
     "summary", "path"}.
@@ -56,18 +55,15 @@ def generate_golden(files=None, documents=None, size=50, llm=None, verifier=None
         keep_parametric: keep questions the verifier answers without the documents.
         include_review: also write the questions waiting for review (marked by their decision).
         show: print the summary.
+        brief: what to test (brief.py): a brief file, its text, or None for the default.
     """
-    if llm is None:
-        raise ValueError("generate_golden needs a model: llm=OllamaLLM('gemma3:4b'), for "
-                         "example. Without one, write questions with: rag-titan golden "
-                         "--questions questions.txt")
-    if callable(documents):
-        raise ValueError("generate_golden reads the whole documents: give files= or a dict")
-    texts = DocumentSource(files, documents).documents_for(set())
-    passages = [p for name, text in sorted(texts.items()) for p in split_passages(name, text)]
+    texts, passages = _documents(files, documents, llm)
     counts = style_counts(size, styles)
-    plan = {**make_plan(passages, counts["natural"], mix, seed), "size": size, "styles": counts}
-    context = make_context(llm, verifier, passages, workspace, max_calls, keep_parametric)
+    brief, skip, focus = settle_brief(load_brief(brief), passages, texts)
+    plan = {**make_plan(passages, counts["natural"], mix, seed, skip=skip, focus=focus),
+            "size": size, "styles": counts, "skip": skip}
+    context = apply_brief(make_context(llm, verifier, passages, workspace, max_calls,
+                                       keep_parametric), brief)
     candidates, stopped = _run(plan, context, workers, seed)
 
     kept = [c for c in candidates if c["decision"] == "accept"
@@ -75,6 +71,8 @@ def generate_golden(files=None, documents=None, size=50, llm=None, verifier=None
     records = [dict(c["record"], decision=c["decision"]) if include_review else c["record"]
                for c in kept]
     quality = quality_of(candidates, records, plan, model_calls(context), stopped)
+    if brief:
+        quality["brief"] = brief_quality(brief, records, skip, focus)
     path, _, _ = write_outputs(free_path(output), records, candidates, quality)
     summary = summary_text(quality, len(texts), path)
     if show:
@@ -82,6 +80,18 @@ def generate_golden(files=None, documents=None, size=50, llm=None, verifier=None
     return {"questions": [c["record"] for c in candidates if c["decision"] == "accept"],
             "review": [c["record"] for c in candidates if c["decision"] == "review"],
             "quality": quality, "summary": summary, "path": str(path)}
+
+
+def _documents(files, documents, llm):
+    """({doc_id: text}, passages) of a run, after checking that it has a model."""
+    if llm is None:
+        raise ValueError("generate_golden needs a model: llm=OllamaLLM('gemma3:4b'), for "
+                         "example. Without one, write questions with: rag-titan golden "
+                         "--questions questions.txt")
+    if callable(documents):
+        raise ValueError("generate_golden reads the whole documents: give files= or a dict")
+    texts = DocumentSource(files, documents).documents_for(set())
+    return texts, [p for name, text in sorted(texts.items()) for p in split_passages(name, text)]
 
 
 def _run(plan, context, workers, seed):
@@ -102,9 +112,7 @@ def _run(plan, context, workers, seed):
     _number(candidates)              # unanswerable questions point to their source by its id
     sources = [c["record"] for c in candidates if c["decision"] == "accept"]
     if not stopped and wanted.get("unanswerable"):
-        stopped = waves([(n, source) for n, source in enumerate(sources)],
-                        lambda item: unanswerable_candidate(item[1], context), workers,
-                        lambda item: done["unanswerable"] < wanted["unanswerable"], keep)
+        stopped = unanswerable_waves(sources, context, workers, done, wanted, keep)
     _number(candidates)
     for candidate in candidates:
         if candidate.get("record"):
@@ -143,9 +151,9 @@ def _answerable(plan, context, workers, seed, counting):
 
     items = list(enumerate(plan["seeds"]))
     stopped, plan["top_ups"] = waves(items, ask, workers, open_type, keep), 0
-    if not stopped:
-        stopped, plan["top_ups"] = top_up_rounds(context["index"].passages, still_short,
-                                                 run_wave, seed)
+    if not stopped:                # top-up seeds never come from the brief's Skip either
+        seedable = [p for p in context["index"].passages if p["id"] not in plan.get("skip", ())]
+        stopped, plan["top_ups"] = top_up_rounds(seedable, still_short, run_wave, seed)
     return stopped
 
 

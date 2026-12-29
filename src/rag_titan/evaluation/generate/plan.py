@@ -15,6 +15,9 @@ gives the same plan.
 Comparison, multi-hop and summary seeds are linked passages (generate/relational.py). When the
 documents have too few links for them (a few short documents often have none), their share is
 moved to the single-passage types by the mix, and plan["moved"] says how many.
+
+A brief (brief.py) can name passages to skip (no seed comes from them; the checks still read
+them) and Focus passages (FOCUS_SHARE of the single-passage seeds come from them).
 """
 
 import math
@@ -28,6 +31,7 @@ TYPE_MIX = {"fact": 0.30, "procedural": 0.15, "numeric": 0.10, "comparison": 0.1
 ANSWERABLE = ("fact", "procedural", "numeric", "conditional")      # one passage each
 MIN_SEED_WORDS = 25
 OVERSAMPLE = 1.7
+FOCUS_SHARE = 0.6      # of the single-passage seeds, from the brief's Focus passages
 
 
 def shares(total, weights):
@@ -43,7 +47,7 @@ def shares(total, weights):
     return parts
 
 
-def make_plan(passages, size, mix=None, seed=0, oversample=OVERSAMPLE):
+def make_plan(passages, size, mix=None, seed=0, oversample=OVERSAMPLE, skip=(), focus=()):
     """
     Return {"size", "types", "seeds", "moved"}: how many questions of each type, the seeds to
     try, and the relational questions moved to other types for want of linked passages.
@@ -54,6 +58,8 @@ def make_plan(passages, size, mix=None, seed=0, oversample=OVERSAMPLE):
         mix: {task_type: share}; default TYPE_MIX.
         seed: the random seed, for a repeatable plan.
         oversample: seeds planned per wanted answerable question.
+        skip: ids of passages no seed may come from (the brief's Skip).
+        focus: ids of passages most single-passage seeds come from (the brief's Focus).
     """
     if not isinstance(size, int) or isinstance(size, bool) or size < 1:
         raise ValueError(f"size must be a whole number of at least 1, got {size!r}")
@@ -61,16 +67,20 @@ def make_plan(passages, size, mix=None, seed=0, oversample=OVERSAMPLE):
     unknown = sorted(set(mix) - set(TYPE_MIX))
     if unknown:
         raise ValueError(f"Unknown question types {unknown}; use {sorted(TYPE_MIX)}")
+    if skip:
+        passages = [p for p in passages if p["id"] not in skip]
     usable = [p for p in passages if len(p["text"].split()) >= MIN_SEED_WORDS]
     if not usable:
-        raise ValueError(f"No passage has {MIN_SEED_WORDS} words or more to write questions from")
+        left = " outside the brief's Skip" if skip else ""
+        raise ValueError(f"No passage{left} has {MIN_SEED_WORDS} words or more to write "
+                         "questions from")
     types = shares(size, mix)
     rng = random.Random(seed)
     linked, moved = relational_seeds(passages, usable, types, oversample, rng)
     types = _move(types, moved, mix)
     wanted = {kind: types.get(kind, 0) for kind in ANSWERABLE if types.get(kind, 0)}
     total = math.ceil(sum(wanted.values()) * oversample) if wanted else 0
-    picked = _passages(usable, total, rng) if total else []
+    picked = _passages(usable, total, rng, focus) if total else []
     kinds = [kind for kind, count in (shares(total, wanted) if total else {}).items()
              for _ in range(count)]
     rng.shuffle(kinds)
@@ -91,7 +101,18 @@ def _move(types, moved, mix):
             if count or kind not in RELATIONAL}
 
 
-def _passages(usable, total, rng):
+def _passages(usable, total, rng, focus=()):
+    """`total` passages: FOCUS_SHARE of them from the Focus passages, when some are."""
+    focused = [p for p in usable if p["id"] in focus]
+    if not focused or len(focused) == len(usable):
+        return _spread(usable, total, rng)
+    first = math.ceil(total * FOCUS_SHARE)
+    picked = _spread(focused, first, rng) + _spread(usable, total - first, rng)
+    rng.shuffle(picked)
+    return picked
+
+
+def _spread(usable, total, rng):
     """`total` passages, spread over documents by the square root of their size."""
     by_doc = {}
     for passage in usable:

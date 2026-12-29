@@ -124,6 +124,11 @@ def summary_text(quality, documents, path):
     if quality.get("alternatives") or quality.get("conflicts"):
         lines.append(f"  also answered by other passages: {quality['alternatives']} · "
                      f"conflicts (waiting for review): {quality['conflicts']}")
+    if quality.get("brief"):
+        used = quality["brief"]
+        lines.append(f"  brief {used['hash'][:8]}: {used['focus_questions']} from Focus · "
+                     f"{used['skipped_passages']} passages skipped · "
+                     f"{used['out_of_scope_questions']} out-of-scope questions")
     lines.append("  model calls: " + ", ".join(f"{name} {n['calls']} (cached {n['cached']})"
                                                for name, n in quality["calls"].items()))
     if quality["stopped"]:

@@ -53,7 +53,8 @@ def reject(path, record, reason):
 
 def human_checked(record, edited=False):
     """
-    The record as a person confirmed it: validated, with the method and what the models said.
+    The record as a person confirmed it: validated, with the method and what the models said
+    (an edit drops the judge's verdict: it was about the old answer).
 
     Args:
         record: the golden question.
@@ -63,5 +64,7 @@ def human_checked(record, edited=False):
     validation = {"method": "human", "edited": edited}
     if before.get("method") in ("auto", "batch"):
         validation["auto_confidence"] = before.get("confidence")
+    if isinstance(before.get("judge"), dict) and not edited:
+        validation["judge"] = before["judge"]         # what the judge said stays visible
     checked = {key: value for key, value in record.items() if key not in ("decision", "note")}
     return {**checked, "validated": True, "validation": validation}

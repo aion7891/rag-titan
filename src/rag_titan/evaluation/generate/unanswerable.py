@@ -12,6 +12,7 @@ So does a confident answer without documents, because a pipeline's model would g
 """
 
 from rag_titan.evaluation.generate.checks import question_text_problems
+from rag_titan.evaluation.generate.prompts import OUT_OF_SCOPE
 from rag_titan.evaluation.runtime import ModelReplyError, ask_json
 from rag_titan.evaluation.stages.text import tokenize
 from rag_titan.evaluation.verify.answers import closed_book
@@ -21,15 +22,16 @@ from rag_titan.evaluation.verify.prompts import ANSWERS, ANSWERS_REMINDER, NEAR_
 TOP_K = 20
 
 
-def near_miss(llm, record):
+def near_miss(llm, record, guidance=""):
     """
     Return (a near-miss question, problems): problems is [] when the question can be used.
+    guidance is the brief's block for this prompt ("" without one).
 
     Raises:
         ModelReplyError: when the model gave no usable JSON object.
     """
     evidence = "\n".join(f"- {item['quote']}" for item in record["expected_evidence"])
-    reply = ask_json(llm, NEAR_MISS["text"],
+    reply = ask_json(llm, NEAR_MISS["text"] + guidance,
                      f"Question: {record['question']}\nEvidence:\n{evidence}", ["question"])
     question = reply["question"] if isinstance(reply["question"], str) else ""
     problems = question_text_problems(question)
@@ -38,6 +40,23 @@ def near_miss(llm, record):
     if tokenize(question) == tokenize(record["question"]):
         problems.append("the question was not changed")
     return question.strip(), problems
+
+
+def out_of_scope_question(llm, topic, guidance=""):
+    """
+    Return (a question about a topic the brief says the documents do not cover, problems).
+
+    Args:
+        llm: the writing model.
+        topic: one item of the brief's Out of scope ("salary and bonuses").
+        guidance: the brief's block for this prompt.
+
+    Raises:
+        ModelReplyError: when the model gave no usable JSON object.
+    """
+    reply = ask_json(llm, OUT_OF_SCOPE["text"] + guidance, f"Topic: {topic}", ["question"])
+    question = reply["question"] if isinstance(reply["question"], str) else ""
+    return question.strip(), question_text_problems(question)
 
 
 def verify_unanswerable(verifier, question, index, top_k=TOP_K):
@@ -81,8 +100,18 @@ def unanswerable_decision(check, same_model, accept_at=ACCEPT_AT, review_at=REVI
     return decide(value, accept_at, review_at), value, None
 
 
-def unanswerable_record(record_id, question, source, provenance):
-    """The golden record of a checked near miss: answerable false, no evidence, no answer."""
+def unanswerable_record(record_id, question, source, provenance, topic=None):
+    """
+    The golden record of a checked unanswerable question: answerable false, no evidence.
+
+    Args:
+        record_id: its id, or None until the questions are numbered.
+        question: the question.
+        source: the accepted record a near miss was made from (None for an out-of-scope one).
+        provenance: the run's provenance.
+        topic: the brief's Out of scope item it asks about, if any.
+    """
+    origin = {"variant_of": source["id"]} if source else {"out_of_scope": topic}
     return {"id": record_id, "question": question, "answerable": False,
             "task_type": "unanswerable", "validated": False,
-            "provenance": {**provenance, "variant_of": source["id"]}}
+            "provenance": {**provenance, **origin}}

@@ -56,6 +56,21 @@ recipe again with Ollama, copy its `.rag_titan_eval/cache.sqlite` over the repli
 redraw the demos and run `python tools/cookbook/build_generate_kit.py` to rebuild the
 download.
 
+The judge demo (`golden-judge.svg`) replays recipe 8's golden set judged by `gemma4:latest` and
+`gemma3:4b`. The judge asks Ollama for each model's digest, so the demo points Ollama at
+`recorded_ollama.py`: it serves the recorded digests (`recorded-models.json`) and refuses every
+chat request. When the judge's prompts change, `tests/test_golden_judge_replay.py` fails:
+judge the set again with Ollama (`rag-titan golden judge golden.json --files docs/` in a replay
+of the recipe), copy its cache over `recorded-replies.sqlite`, update `recorded-models.json`
+from `ollama list`'s `/api/tags`, then redraw the demos, rebuild the download and update the
+output quoted in `docs/golden-judge.md`.
+
+The two brief demos (`brief-cli.svg`, `brief-python.svg`) replay recipe 8's set made with
+`docs/assets/cookbook/generate/golden-brief.md` and then judged with it, from the same
+recorded replies; `tests/test_golden_brief_replay.py` checks the replay and the numbers
+`docs/golden-brief.md` quotes. To record them again, run the two commands of `brief-cli` with
+Ollama in a copy of the kit, and copy its cache over `recorded-replies.sqlite`.
+
 # Evaluation flow image
 
 `make_eval_flow.py` draws `docs/assets/images/eval-flow.svg`: your RAG → your logs →
@@ -65,6 +80,19 @@ It **runs the real evaluator** on `missed-evidence.json`, so every score is real
 ```bash
 python tools/diagrams/make_eval_flow.py           # draw the image
 python tools/diagrams/make_eval_flow.py --check   # fail if it is out of date
+```
+
+# Brief diagram
+
+`make_brief_flow.py` draws `docs/assets/images/brief-flow.svg` for
+[Write a brief](../../docs/golden-brief.md): a sample brief on recipe 8's three policies, the
+passages its Focus and Skip pick, the lines the writer's prompt gets and its Out of scope
+topics. It **runs the real brief code**, so every pick in the image is real; the questions the
+models write are not drawn.
+
+```bash
+python tools/diagrams/make_brief_flow.py           # draw the image
+python tools/diagrams/make_brief_flow.py --check   # fail if it is out of date
 ```
 
 # Complete guide: the step diagram and its terminal

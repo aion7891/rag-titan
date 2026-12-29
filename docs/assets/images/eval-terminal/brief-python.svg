@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 906"
+     width="960" height="906" role="img" aria-labelledby="title desc">
+  <title id="title">rag-titan: Generate a golden set with a brief, then judge it, from Python</title>
+  <desc id="desc">A script calls generate_golden() with the brief, prints the first questions, then calls judge_golden() with the same brief and prints the verdicts.</desc>
+  <defs>
+    <style>
+.t { font: 14px ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre; }
+.bar { font: 600 12px system-ui, -apple-system, "Segoe UI", sans-serif;
+       fill: #94a3b8; text-anchor: middle; }
+@media (prefers-reduced-motion: reduce) {
+  .t { animation: none !important; opacity: 1; }
+  .cover { display: none; }
+}
+@keyframes l0 { 0%, 1.49% { opacity: 0; } 2.23%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l0 { animation: l0 26.8s infinite; }
+@keyframes c0 { 0%, 1.49% { transform: translateX(0); } 7.45%, 100% { transform: translateX(527px); } }
+.c0 { animation: c0 26.8s infinite steps(61, end); }
+@keyframes l1 { 0%, 7.45% { opacity: 0; } 8.19%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l1 { animation: l1 26.8s infinite; }
+@keyframes c1 { 0%, 7.45% { transform: translateX(0); } 13.41%, 100% { transform: translateX(215px); } }
+.c1 { animation: c1 26.8s infinite steps(24, end); }
+@keyframes l2 { 0%, 16.76% { opacity: 0; } 17.50%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l2 { animation: l2 26.8s infinite; }
+@keyframes l3 { 0%, 18.44% { opacity: 0; } 19.18%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l3 { animation: l3 26.8s infinite; }
+@keyframes l4 { 0%, 20.11% { opacity: 0; } 20.86%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l4 { animation: l4 26.8s infinite; }
+@keyframes l5 { 0%, 21.79% { opacity: 0; } 22.53%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l5 { animation: l5 26.8s infinite; }
+@keyframes l6 { 0%, 23.46% { opacity: 0; } 24.21%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l6 { animation: l6 26.8s infinite; }
+@keyframes l7 { 0%, 25.14% { opacity: 0; } 25.88%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l7 { animation: l7 26.8s infinite; }
+@keyframes l8 { 0%, 26.82% { opacity: 0; } 27.56%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l8 { animation: l8 26.8s infinite; }
+@keyframes l9 { 0%, 28.49% { opacity: 0; } 29.24%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l9 { animation: l9 26.8s infinite; }
+@keyframes l10 { 0%, 30.17% { opacity: 0; } 30.91%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l10 { animation: l10 26.8s infinite; }
+@keyframes l11 { 0%, 31.84% { opacity: 0; } 32.59%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l11 { animation: l11 26.8s infinite; }
+@keyframes l12 { 0%, 33.52% { opacity: 0; } 34.26%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l12 { animation: l12 26.8s infinite; }
+@keyframes l13 { 0%, 35.20% { opacity: 0; } 35.94%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l13 { animation: l13 26.8s infinite; }
+@keyframes l14 { 0%, 36.87% { opacity: 0; } 37.62%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l14 { animation: l14 26.8s infinite; }
+@keyframes l15 { 0%, 38.55% { opacity: 0; } 39.29%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l15 { animation: l15 26.8s infinite; }
+@keyframes l16 { 0%, 40.22% { opacity: 0; } 40.97%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l16 { animation: l16 26.8s infinite; }
+@keyframes l17 { 0%, 41.90% { opacity: 0; } 42.64%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l17 { animation: l17 26.8s infinite; }
+@keyframes l18 { 0%, 43.58% { opacity: 0; } 44.32%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l18 { animation: l18 26.8s infinite; }
+@keyframes l19 { 0%, 45.25% { opacity: 0; } 46.00%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l19 { animation: l19 26.8s infinite; }
+@keyframes l20 { 0%, 46.93% { opacity: 0; } 47.67%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l20 { animation: l20 26.8s infinite; }
+@keyframes l21 { 0%, 48.60% { opacity: 0; } 49.35%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l21 { animation: l21 26.8s infinite; }
+@keyframes l22 { 0%, 50.28% { opacity: 0; } 51.02%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l22 { animation: l22 26.8s infinite; }
+@keyframes l23 { 0%, 51.96% { opacity: 0; } 52.70%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l23 { animation: l23 26.8s infinite; }
+@keyframes l24 { 0%, 53.63% { opacity: 0; } 54.38%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l24 { animation: l24 26.8s infinite; }
+@keyframes l25 { 0%, 55.31% { opacity: 0; } 56.05%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l25 { animation: l25 26.8s infinite; }
+@keyframes l26 { 0%, 59.22% { opacity: 0; } 59.96%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l26 { animation: l26 26.8s infinite; }
+@keyframes c26 { 0%, 59.22% { transform: translateX(0); } 65.18%, 100% { transform: translateX(105px); } }
+.c26 { animation: c26 26.8s infinite steps(11, end); }
+@keyframes l27 { 0%, 65.18% { opacity: 0; } 65.92%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l27 { animation: l27 26.8s infinite; }
+@keyframes c27 { 0%, 65.18% { transform: translateX(0); } 71.14%, 100% { transform: translateX(240px); } }
+.c27 { animation: c27 26.8s infinite steps(27, end); }
+@keyframes l28 { 0%, 74.49% { opacity: 0; } 75.23%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l28 { animation: l28 26.8s infinite; }
+@keyframes l29 { 0%, 76.16% { opacity: 0; } 76.91%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l29 { animation: l29 26.8s infinite; }
+@keyframes l30 { 0%, 77.84% { opacity: 0; } 78.58%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l30 { animation: l30 26.8s infinite; }
+@keyframes l31 { 0%, 79.52% { opacity: 0; } 80.26%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l31 { animation: l31 26.8s infinite; }
+@keyframes l32 { 0%, 81.19% { opacity: 0; } 81.94%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l32 { animation: l32 26.8s infinite; }
+    </style>
+    <clipPath id="screen"><rect x="0" y="0" width="960" height="906"/></clipPath>
+  </defs>
+  <rect x="0.5" y="0.5" width="959" height="905" rx="14"
+        fill="#0f172a" stroke="#1e293b"/>
+  <rect x="0.5" y="0.5" width="959" height="40" rx="14" fill="#1e293b"/>
+  <rect x="0.5" y="26" width="959" height="15" fill="#1e293b"/>
+  <circle cx="26" cy="21" r="6" fill="#f87171"/>
+  <circle cx="46" cy="21" r="6" fill="#fbbf24"/>
+  <circle cx="66" cy="21" r="6" fill="#4ade80"/>
+  <text class="bar" x="480" y="25">rag-titan — terminal</text>
+  <text class="t l0" x="44" y="90" fill="#7dd3fc"># 1. Generate with a brief, then judge: a few lines of Python</text>
+<g clip-path="url(#screen)"><rect class="cover c0" x="44.0" y="73" width="527" height="24" fill="#0f172a"/></g>
+  <text class="t l1" x="44" y="114" fill="#e2e8f0"><tspan fill="#f472b6">$ </tspan>cat make_golden_brief.py</text>
+<g clip-path="url(#screen)"><rect class="cover c1" x="60.9" y="97" width="215" height="24" fill="#0f172a"/></g>
+  <text class="t l2" x="44" y="138" fill="#94a3b8">"""Make a golden set that follows golden-brief.md, then let two other models judge it."""</text>
+  <text class="t l3" x="44" y="162" fill="#94a3b8"></text>
+  <text class="t l4" x="44" y="186" fill="#94a3b8">from rag_titan.evaluation import generate_golden, judge_golden</text>
+  <text class="t l5" x="44" y="210" fill="#94a3b8">from rag_titan.llm import OllamaLLM</text>
+  <text class="t l6" x="44" y="234" fill="#94a3b8"></text>
+  <text class="t l7" x="44" y="258" fill="#94a3b8">made = generate_golden(</text>
+  <text class="t l8" x="44" y="282" fill="#94a3b8">    files=["docs/"], size=12, brief="golden-brief.md",   # the brief steers the questions</text>
+  <text class="t l9" x="44" y="306" fill="#94a3b8">    llm=OllamaLLM("gemma3:4b"),                          # writes them</text>
+  <text class="t l10" x="44" y="330" fill="#94a3b8">    verifier=OllamaLLM("qwen3:4b"),                      # checks every one</text>
+  <text class="t l11" x="44" y="354" fill="#94a3b8">    show=False,</text>
+  <text class="t l12" x="44" y="378" fill="#94a3b8">)</text>
+  <text class="t l13" x="44" y="402" fill="#94a3b8">used = made["quality"]["brief"]</text>
+  <text class="t l14" x="44" y="426" fill="#94a3b8">print(f"Written: {len(made['questions'])} questions, {used['focus_questions']} from Focus, "</text>
+  <text class="t l15" x="44" y="450" fill="#94a3b8">      f"{used['skipped_passages']} passage skipped")</text>
+  <text class="t l16" x="44" y="474" fill="#94a3b8">for record in made["questions"][:3]:</text>
+  <text class="t l17" x="44" y="498" fill="#94a3b8">    print("  -", record["question"])</text>
+  <text class="t l18" x="44" y="522" fill="#94a3b8"></text>
+  <text class="t l19" x="44" y="546" fill="#94a3b8">judged = judge_golden(</text>
+  <text class="t l20" x="44" y="570" fill="#94a3b8">    "golden.json", files=["docs/"], brief="golden-brief.md",   # the same brief</text>
+  <text class="t l21" x="44" y="594" fill="#94a3b8">    judge=OllamaLLM("gemma4:latest"),                         # judge A</text>
+  <text class="t l22" x="44" y="618" fill="#94a3b8">    reviewer=OllamaLLM("gemma3:4b"),                          # judge B, blind</text>
+  <text class="t l23" x="44" y="642" fill="#94a3b8">    show=False,</text>
+  <text class="t l24" x="44" y="666" fill="#94a3b8">)</text>
+  <text class="t l25" x="44" y="690" fill="#94a3b8">print("Judge:", judged["summary"]["status"])</text>
+  <text class="t l26" x="44" y="728" fill="#7dd3fc"># 2. Run it</text>
+<g clip-path="url(#screen)"><rect class="cover c26" x="44.0" y="711" width="105" height="24" fill="#0f172a"/></g>
+  <text class="t l27" x="44" y="752" fill="#e2e8f0"><tspan fill="#f472b6">$ </tspan>python make_golden_brief.py</text>
+<g clip-path="url(#screen)"><rect class="cover c27" x="60.9" y="735" width="240" height="24" fill="#0f172a"/></g>
+  <text class="t l28" x="44" y="776" fill="#94a3b8">Written: 7 questions, 2 from Focus, 1 passage skipped</text>
+  <text class="t l29" x="44" y="800" fill="#94a3b8">  - What is the total amount of compensated time off granted annually to staff members working stan…</text>
+  <text class="t l30" x="44" y="824" fill="#94a3b8">  - How long does it typically take to receive authorization for international journeys?</text>
+  <text class="t l31" x="44" y="848" fill="#94a3b8">  - What steps must be completed prior to scheduling a professional journey?</text>
+  <text class="t l32" x="44" y="872" fill="#94a3b8">Judge: {'pass': 2, 'fix': 4, 'unsure': 1}</text>
+</svg>

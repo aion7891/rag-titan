@@ -76,6 +76,8 @@ nav:
       - Metrics: evaluation-metrics.md
       - Analysis (ranges, failure codes): analysis-reference.md
       - Golden generation (checks, confidence, B1, B2): golden-generation.md
+      - Judge your golden set (B3): golden-judge.md
+      - Write a brief: golden-brief.md
       - Compare chunkers and RAG types: evaluation.md
   - Build a RAG:
       - RAG types: rag-types.md

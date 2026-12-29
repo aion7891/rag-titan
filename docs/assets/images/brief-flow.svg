@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 590"
+     width="960" height="590" role="img" aria-labelledby="title desc">
+  <title id="title">What a brief does while a golden set is generated</title>
+  <desc id="desc">A brief on recipe 8's three policies. Code picks the passages: equipment.md skip, leave.md focus, travel.md rest. The writer's prompt gets: - Who asks: New employees in their first month. - Risks: Wrong deadlines and amounts of money. Up to half of the unanswerable questions ask about: Salaries and bonuses, Working from home. The usual checks then run, and golden.json comes out.</desc>
+  <defs>
+    <style>
+.bg { fill: #ffffff; stroke: #e2e8f0; }
+.title { font: 700 22px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #0f172a; }
+.sub { font: 12.5px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #475569; }
+.label { font: 600 15px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #0f172a; }
+.small { font: 12.5px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #475569; }
+.mono { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #0f172a; }
+.code-h { font: 700 12px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #0891b2; }
+.llm-h { font: 700 12px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #b45309; }
+.chip { font: 600 12.5px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #0f172a; }
+.skipped { fill: #94a3b8; text-decoration: line-through; }
+.neutral, .search, .llm { stroke-width: 1.5; }
+.neutral { fill: #f8fafc; stroke: #94a3b8; } .search { fill: #ecfeff; stroke: #06b6d4; }
+.llm { fill: #fffbeb; stroke: #f59e0b; }
+.flow { fill: none; stroke: #64748b; stroke-width: 2; stroke-dasharray: 6 5;
+        animation: dash 0.9s linear infinite; }
+@keyframes dash { to { stroke-dashoffset: -11; } }
+@media (prefers-reduced-motion: reduce) {
+  .flow, .anim { animation: none !important; opacity: 1 !important; }
+}
+@keyframes lane0 { 0%, 6.7% { opacity: 0; } 11.7%, 95% { opacity: 1; } 100% { opacity: 0; } }
+.lane0 { animation: lane0 12.0s infinite; }
+@keyframes lane1 { 0%, 19.2% { opacity: 0; } 24.2%, 95% { opacity: 1; } 100% { opacity: 0; } }
+.lane1 { animation: lane1 12.0s infinite; }
+@keyframes lane2 { 0%, 31.7% { opacity: 0; } 36.7%, 95% { opacity: 1; } 100% { opacity: 0; } }
+.lane2 { animation: lane2 12.0s infinite; }
+@keyframes end { 0%, 45.0% { opacity: 0; } 50.0%, 95% { opacity: 1; } 100% { opacity: 0; } }
+.end { animation: end 12.0s infinite; }
+</style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7"
+            orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#64748b"/></marker>
+  </defs>
+  <rect class="bg" x="0.5" y="0.5" width="959" height="589" rx="16"/>
+  <text class="title" x="30" y="44">A brief steers the golden set: what to ask, from where</text>
+  <text class="sub" x="30" y="68">rag-titan golden --files docs/ --size 20 --brief golden-brief.md</text>
+  <rect class="neutral" x="30" y="96" width="300" height="380" rx="12"/>
+  <text class="label" x="48" y="124">golden-brief.md</text>
+  <text class="llm-h" x="48" y="150">## Who asks</text>
+  <text class="mono" x="48" y="167">New employees in their first month.</text>
+  <text class="mono" x="48" y="184"></text>
+  <text class="code-h" x="48" y="201">## Focus</text>
+  <text class="mono" x="48" y="218">Leave and holidays</text>
+  <text class="mono" x="48" y="235"></text>
+  <text class="code-h" x="48" y="252">## Skip</text>
+  <text class="mono" x="48" y="269">equipment.md</text>
+  <text class="mono" x="48" y="286"></text>
+  <text class="llm-h" x="48" y="303">## Risks</text>
+  <text class="mono" x="48" y="320">Wrong deadlines and amounts of money.</text>
+  <text class="mono" x="48" y="337"></text>
+  <text class="code-h" x="48" y="354">## Out of scope</text>
+  <text class="mono" x="48" y="371">Salaries and bonuses</text>
+  <text class="mono" x="48" y="388">Working from home</text>
+  <rect class="search" x="48" y="430" width="12" height="12" rx="2"/>
+  <text class="small" x="66" y="441">applied by code</text>
+  <rect class="llm" x="180" y="430" width="12" height="12" rx="2"/>
+  <text class="small" x="198" y="441">guides the writer</text>
+  <path class="flow" d="M332 140 H362" marker-end="url(#arrow)"/>
+  <g class="anim lane0">
+  <rect class="search" x="370" y="96" width="560" height="104" rx="12"/>
+  <text class="label" x="388" y="122">1. Code picks the passages (Focus, Skip)</text>
+  <rect x="388" y="138" width="168" height="50" rx="8" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text class="chip skipped" x="400" y="159">equipment.md</text>
+  <text class="small" x="400" y="178">Skip: no question from it</text>
+  <rect x="566" y="138" width="168" height="50" rx="8" fill="#fff7ed" stroke="#f97316" stroke-width="2"/>
+  <text class="chip" x="578" y="159">leave.md</text>
+  <text class="small" x="578" y="178">Focus: most questions (60%)</text>
+  <rect x="744" y="138" width="168" height="50" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+  <text class="chip" x="756" y="159">travel.md</text>
+  <text class="small" x="756" y="178">the other questions</text>
+  </g>
+  <path class="flow" d="M332 258 H362" marker-end="url(#arrow)"/>
+  <g class="anim lane1">
+  <rect class="llm" x="370" y="214" width="560" height="104" rx="12"/>
+  <text class="label" x="388" y="240">2. The writer's prompt gets (Who asks, Risks, ...)</text>
+  <text class="mono" x="388" y="258">- Who asks: New employees in their first month.</text>
+  <text class="mono" x="388" y="276">- Risks: Wrong deadlines and amounts of money.</text>
+  <text class="small" x="388" y="298">It never changes the rules: code still checks every reply.</text>
+  </g>
+  <path class="flow" d="M332 376 H362" marker-end="url(#arrow)"/>
+  <g class="anim lane2">
+  <rect class="search" x="370" y="332" width="560" height="104" rx="12"/>
+  <text class="label" x="388" y="358">3. Code plans unanswerable questions (Out of scope)</text>
+  <text class="small" x="388" y="376">up to half of the unanswerable questions ask about:</text>
+  <rect x="388" y="386" width="176" height="26" rx="13" fill="#ffffff" stroke="#06b6d4"/>
+  <text class="chip" x="400" y="404">Salaries and bonuses</text>
+  <rect x="574.0" y="386" width="153" height="26" rx="13" fill="#ffffff" stroke="#06b6d4"/>
+  <text class="chip" x="586.0" y="404">Working from home</text>
+  <text class="small" x="388" y="430">a model writes them; the checks drop any that a passage answers</text>
+  </g>
+  <path class="flow" d="M650 438 V470" marker-end="url(#arrow)"/>
+  <g class="anim end">
+  <rect class="neutral" x="370" y="478" width="380" height="56" rx="12"/>
+  <text class="label" x="388" y="502">4. The same checks as always</text>
+  <text class="small" x="388" y="522">a brief never switches one off</text>
+  <path class="flow" d="M752 506 H782" marker-end="url(#arrow)"/>
+  <rect class="search" x="790" y="478" width="140" height="56" rx="12"/>
+  <text class="label" x="810" y="512">golden.json</text>
+  </g>
+  <text class="small" x="30" y="520">The judge reads it too: with --brief,</text>
+  <text class="small" x="30" y="538">evidence under Skip fails fits_brief.</text>
+  <text class="small" x="30" y="568">Real output of rag-titan's brief code on recipe 8's three policies. The questions the models write differ from run to run.</text>
+</svg>

@@ -80,7 +80,8 @@ def paraphrase_candidate(original, context):
     terms = original["provenance"].get("shared_terms") or []
     user = json.dumps({"question": original["question"], "avoid": avoid}, ensure_ascii=False)
     try:
-        question, problems = _reworded(context["generator"], user, original, quotes, terms)
+        question, problems = _reworded(context["generator"], user, original, quotes, terms,
+                                       context.get("guidance", {}).get("paraphrase", ""))
         if problems:
             return _candidate(original, "paraphrase", None, f"code checks: {problems[0]}")
         record = rewritten(original, question, "paraphrase", context["index"])
@@ -92,13 +93,14 @@ def paraphrase_candidate(original, context):
     return _candidate(original, "paraphrase", record)
 
 
-def _reworded(llm, user, original, quotes, terms):
+def _reworded(llm, user, original, quotes, terms, guidance=""):
     """(the paraphrase, its problems): asked once, and again once with the problems listed."""
-    question = str(ask_json(llm, PARAPHRASE["text"], user, ["question"])["question"]).strip()
+    instructions = PARAPHRASE["text"] + guidance
+    question = str(ask_json(llm, instructions, user, ["question"])["question"]).strip()
     problems = paraphrase_problems(original["question"], question, quotes, terms)
     if problems:
         again = f"{user}\n\nYour last question failed these checks: {'; '.join(problems)}."
-        question = str(ask_json(llm, PARAPHRASE["text"], again, ["question"])["question"]).strip()
+        question = str(ask_json(llm, instructions, again, ["question"])["question"]).strip()
         problems = paraphrase_problems(original["question"], question, quotes, terms)
     return question, problems
 

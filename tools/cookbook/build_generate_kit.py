@@ -25,7 +25,8 @@ def kit_files():
              for path in sorted((KIT / "documents").glob("*.md"))}
     if len(files) != 3:
         raise ValueError(f"expected the 3 example policies in {KIT / 'documents'}")
-    files["make_golden.py"] = (KIT / "make_golden.py").read_bytes()
+    for name in ("make_golden.py", "make_golden_brief.py", "golden-brief.md"):
+        files[name] = (KIT / name).read_bytes()
     files[".rag_titan_eval/cache.sqlite"] = (KIT / "recorded-replies.sqlite").read_bytes()
     return files
 

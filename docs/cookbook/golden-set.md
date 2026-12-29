@@ -129,6 +129,13 @@ The checker finds missing answers or evidence, mismatched required facts, missin
 review flags and quotes not found exactly once in the supplied documents. It does
 not replace a person's judgement about correctness or whether the question is useful.
 
+!!! tip "A second opinion from two models"
+    `check_golden` checks the form of each record, not its meaning. To check the meaning, the
+    [golden judge](../golden-judge.md) asks two local models, blind to each other, whether each
+    expected answer is right, complete and proved by its evidence:
+    `rag-titan golden judge golden.json --files handbook.md`. It marks each record pass, fix or
+    unsure with its reasons. A person still decides: `rag-titan golden review golden.json`.
+
 ## 3. Deliberately break a label
 
 Make a copy of `golden.json` before experimenting. Change q1's evidence quote to
@@ -187,7 +194,9 @@ its supported refusal strings; inspect unfamiliar refusals yourself.
 
 ## 6. Grow beyond the tutorial
 
-Start from actual user questions and cover different failure modes:
+Start from actual user questions and cover different failure modes. A
+[brief](../golden-brief.md) writes down who asks and which topics matter, for you and for the
+question generator:
 
 - Direct lookups: one passage clearly answers the question.
 - Multiple facts: two passages are both needed.
