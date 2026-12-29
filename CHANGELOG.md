@@ -6,6 +6,70 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.16.4] - 2026-12-29
+
+Golden sets with every kind of question: the generator now writes comparison, multi-hop and
+summary questions from passages that name the same thing, rewrites accepted questions in other
+words, as keywords and with a typo, and tops up the types it is short of. Questions on several
+passages get their own checks, so a copy of the evidence that says something else still sends a
+question to review. Nothing new to install.
+
+### Added
+- **Comparison, multi-hop and summary questions.** A passage graph (`generate/graph.py`, code
+  only) links passages that share a rare name, code or number with a unit; pairs seed comparison
+  and multi-hop questions, groups of 3 to 5 a summary. The writing model sees labelled facts of
+  each passage (the right ones first: bridge facts for multi-hop, the most alike pair for a
+  comparison), returns the labels it used, and may reply `{"skip": true}`. Code checks that every
+  passage gives part of the answer, that a multi-hop question does not write the shared term and
+  takes its answer from the last hop, and that no label ("passage A2") leaks. With too few links,
+  the summary says which questions were written as one-passage ones.
+- **Check 5 by type** (`verify/by_type.py`): a numeric answer's numbers are in the quotes, every
+  passage of a comparison or summary gives a required fact, and a multi-hop question one passage
+  answers alone becomes a one-passage question waiting for review. Records get `hops`, and
+  multi-hop ones `evidence_order` (first hop first).
+- **Check 4 for evidence in several passages.** A code copy check (`verify/copies.py`, no model
+  call): a sentence elsewhere that names the same subject and shares half its words or more is
+  an alternative when it only leaves words out or adds some, a conflict when it replaces a word
+  or number. A multi-hop question also gets its other second hops (`verify/hops.py`): another
+  passage with the shared term that gives another answer sends it to review, tagged
+  `several_answers`.
+- **Style rewrites** (`styles=`, `--styles`): accepted questions rewritten with the same answer,
+  evidence and required facts: `paraphrase` (the writing model, checked by a round trip and a
+  higher lexical gap), `keyword` (code: names and codes first) and `noisy` (code: lowercase,
+  one typo). Default 70 / 15 / 10 / 5; rewrites get `style`, `provenance.variant_of` and
+  `provenance.rewrite`, and the analysis slices by `style` compare like with like.
+- **Rebalancing:** up to 2 top-up rounds for short types, easy questions above the 30% share
+  reworded to be harder (`provenance.hardened_from`), and the difficulty against the 30 / 40 / 30
+  target in the summary.
+- **`--mix` and `--styles`** on `rag-titan golden --size` (`fact=3,multi_hop=2`, `none`).
+- `golden.quality.json`: `planned`, `styles`, `short_styles`, `moved`, `top_ups`, `hardened`,
+  `difficulty_target`, `short_difficulty`.
+- **Benchmark B1 with people pages** (`tools/benchmarks/`, in the repository): 40 designer pages
+  as planted multi-hop bridges, and scores for multi-hop validity, comparisons and rewrites.
+  With gemma4 writing and qwen3:4b checking (150 questions, 190 documents): answer and evidence
+  precision 114/114, comparisons 10/10, rewrites 45/45, conflict recall 20/22, 2 conflicts
+  accepted (one-passage questions). Multi-hop: 1 accepted, and it was wrong (its first hop fits
+  several routers); 6 of the 7 waiting for review are built on a changed copy. gemma3:4b wrote no
+  linked question that passed.
+- Docs: the [golden generation reference](https://aion7891.github.io/rag-titan/golden-generation/)
+  (the plan, questions on several passages, check 4 and 5 for them, styles, rebalancing, B1 for
+  0.16.4); the recipe [Generate a golden set](https://aion7891.github.io/rag-titan/cookbook/generate-golden/)
+  rerun for real with 0.16.4; robustness by style in the
+  [analysis reference](https://aion7891.github.io/rag-titan/analysis-reference/).
+
+### Changed
+- **The default mix has 8 types** (fact 30, procedural 15, multi-hop 15, numeric 10,
+  comparison 10, unanswerable 10, conditional 5, summary 5), and **rewrites count inside
+  `size`**: `size=50` now writes about 35 questions and 15 rewrites of them. Pass
+  `styles=None` (`--styles none`) for written questions only, and `mix=` (`--mix`) for the old
+  types.
+- A question dropped for low confidence now says why ("low confidence: 0.57 (alternatives 0.95,
+  type 0.6)").
+- Prompts `linked-3` and `paraphrase-1` are new; records list them in `provenance.prompts`.
+
+### Fixed
+- The quality report no longer stops a finished run when a candidate has no drop reason.
+
 ## [0.16.3] - 2026-12-28
 
 Golden labels you can trust, and cheaply: the generator now finds other passages that answer a
