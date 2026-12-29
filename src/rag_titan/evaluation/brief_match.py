@@ -84,6 +84,24 @@ def brief_quality(brief, records, skip_ids, focus_ids):
                                           for record in records)}
 
 
+def skip_hits(brief, spans, texts):
+    """
+    Return the brief's Skip items that name one of the spans (a golden record's evidence).
+
+    Args:
+        brief: a loaded brief or None.
+        spans: [(doc_id, start, end)].
+        texts: {doc_id: text} of the documents.
+    """
+    hits = []
+    for item in ((brief or {}).get("changed", {}).get("skip") or []):
+        for doc_id, start, end in spans:
+            titles = titles_of({"start": start, "end": end}, heading_spans(texts.get(doc_id, "")))
+            if _names(item, doc_id, titles) and item not in hits:
+                hits.append(item)
+    return hits
+
+
 def heading_spans(text):
     """
     Return [(start, end, [titles from the top level down])] of every Markdown section.
