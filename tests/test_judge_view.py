@@ -63,6 +63,7 @@ def test_the_brief_is_shown_only_when_its_check_is_open():
     view = view_of(record(), brief)
     assert view["brief"] == ["- Who asks: new employees."] and "brief" in view["keys"]
     assert "BRIEF (what the user wants to test):\n- Who asks" in render_view(view)
+    assert "they do not rule out other topics" in render_view(view)    # Risks is no whitelist
     assert view_of(record(), load_brief("Skip: Appendix"))["brief"] == []
     skipped = view_of(record(), load_brief("Who asks: new employees. Skip: Equipment"))
     assert skipped["brief"] == [] and "brief" not in skipped["keys"]    # failed by code

@@ -168,6 +168,19 @@ def test_the_brief_skip_fails_and_code_only_sections_pass():
         "fits_brief"] == "open"
 
 
+def test_an_unanswerable_question_the_brief_asked_for_fits_it():
+    brief = load_brief("Who asks: new staff. Out of scope: Salaries and bonuses")
+    asked = {"id": "u-1", "question": "Is there a bonus for referring a friend?",
+             "answerable": False, "provenance": {"out_of_scope": "Salaries and bonuses"}}
+    result = code_checks(asked, DOCS, brief)["checks"]["fits_brief"]
+    assert result == {"outcome": "pass",
+                      "reason": "written for the brief's Out of scope: Salaries and bonuses"}
+    other = dict(asked, provenance={"out_of_scope": "Pension plans"})
+    assert outcomes(code_checks(other, DOCS, brief))["fits_brief"] == "open"
+    answerable = dict(asked, answerable=True)                 # only unanswerable ones
+    assert outcomes(code_checks(answerable, DOCS, brief))["fits_brief"] != "pass"
+
+
 def test_the_same_record_always_gives_the_same_result_and_is_not_changed():
     original = record(expected_answer="Laptops go back within 25 days.")
     kept = copy.deepcopy(original)

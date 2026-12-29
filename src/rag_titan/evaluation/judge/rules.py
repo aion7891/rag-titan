@@ -18,7 +18,7 @@ answer really answers its question is always left to the judges.
 | single_answer | conflicting_evidence is recorded | never |
 | answerable | marked unanswerable with evidence; answerable without | answerable, quotes found |
 | clear_question | the wording rules fail (keyword, noisy styles: n/a) | never |
-| fits_brief | the evidence is under the brief's Skip | no brief, or only code sections |
+| fits_brief | the evidence is under the brief's Skip | no brief, code sections, its Out of scope |
 """
 
 from rag_titan.evaluation.brief_match import skip_hits
@@ -68,7 +68,7 @@ def code_checks(record, documents, brief=None):
             names = sorted({item.get("doc_id", "?") for item in record["conflicting_evidence"]})
             checks["single_answer"] = _outcome("fail", "the documents disagree: "
                                                + ", ".join(names))
-    checks["fits_brief"] = _fits(brief, spans, documents)
+    checks["fits_brief"] = _fits(brief, record, spans, documents)
     for name, found in problems.items():          # a problem always wins over a pass
         if found:
             checks[name] = _outcome("fail", "; ".join(found))
@@ -179,13 +179,17 @@ def _clear(question, style):
     return _outcome("open", "a judge decides")
 
 
-def _fits(brief, spans, documents):
-    """Fail on Skip; pass without a brief or with code sections only; else open."""
+def _fits(brief, record, spans, documents):
+    """Fail on Skip; pass without a brief, with code sections only or for an Out of scope topic
+    the brief asked for (the judges never see that section); else open."""
     if brief is None:
         return _outcome("pass", "no brief")
     hits = skip_hits(brief, spans, documents)
     if hits:
         return _outcome("fail", "the evidence is under the brief's Skip: " + ", ".join(hits))
+    topic = (record.get("provenance") or {}).get("out_of_scope")
+    if record.get("answerable") is False and topic in brief["changed"].get("out_of_scope", []):
+        return _outcome("pass", f"written for the brief's Out of scope: {topic}")
     if set(brief["changed"]) <= CODE_SECTIONS and not brief["notes"]:
         return _outcome("pass", "the brief sets only Focus, Skip and Out of scope (code)")
     return _outcome("open", "a judge compares it with the brief")

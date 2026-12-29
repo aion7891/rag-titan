@@ -26,6 +26,10 @@ KEYS = {"correctness": ("claims", "answers_question"), "faithfulness": ("claims"
         "answerable": ("answerable",), "single_answer": ("single_answer",),
         "clear_question": ("clear",), "fits_brief": ("brief",)}
 BRIEF_SECTIONS = ("purpose", "who", "how", "answers", "risks")
+# small judges read Risks as the only topics allowed: say what "off" means
+BRIEF_RULE = ("Risks say which mistakes hurt most; they do not rule out other topics. Say "
+              "\"off\" only when the people of Who asks would not ask it, or it goes against "
+              "the Purpose.")
 PLAIN = "a judge "          # an open reason that only says who decides is not a note
 
 
@@ -86,7 +90,8 @@ def render_record(view):
             f"[{item['n']}]{' (evidence)' if item['evidence'] else ''} {item['text']}"
             for item in view["passages"]))
     if view["brief"]:
-        parts.append("BRIEF (what the user wants to test):\n" + "\n".join(view["brief"]))
+        parts.append("BRIEF (what the user wants to test):\n" + "\n".join(view["brief"])
+                     + "\n" + BRIEF_RULE)
     if view["notes"]:
         parts.append("NOTES FROM THE CODE CHECKS:\n" + "\n".join(f"- {n}" for n in view["notes"]))
     return "\n\n".join(parts)
