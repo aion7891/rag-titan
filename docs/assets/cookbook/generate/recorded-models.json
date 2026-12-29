@@ -1,0 +1,14 @@
+{
+ "models": [
+  {
+   "name": "gemma4:latest",
+   "model": "gemma4:latest",
+   "digest": "eb2177adf7646d15faead94fdad6d3e170dc8015653418a3b7d5d52a6380be5b"
+  },
+  {
+   "name": "gemma3:4b",
+   "model": "gemma3:4b",
+   "digest": "68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7"
+  }
+ ]
+}

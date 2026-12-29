@@ -200,11 +200,12 @@ report = evaluate_any(run, "golden.json",
     |---|---|
     | `True` | a person validated it (`"validated": true`) |
     | `"batch"` | ... or an audit of its batch found at most 10% errors (95% bound) |
+    | `"judged"` | ... or the [golden judge](../golden-judge.md) passed it |
     | `"auto"` | ... or the generator accepted it (confidence 0.9 or more) |
     | `False` (default) | always |
 
     On the command line: `rag-titan evaluate --golden golden.json --files docs/
-    --require-validated auto` (`yes`, `batch` or `auto`).
+    --require-validated auto` (`yes`, `batch`, `judged` or `auto`).
 
 ## 5. Only have logs?
 

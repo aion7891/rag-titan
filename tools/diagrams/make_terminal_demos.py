@@ -158,7 +158,7 @@ def build(name):
     with tempfile.TemporaryDirectory() as folder:
         env = None
         if name in golden_demos.DEMOS:
-            env = golden_demos.prepare(folder)
+            env = golden_demos.prepare(folder, name)
         elif name in KIT:
             folder = shutil.copytree(KIT[name], Path(folder) / "kit",
                                      ignore=shutil.ignore_patterns("expected", "__pycache__"))

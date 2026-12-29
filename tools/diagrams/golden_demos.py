@@ -1,17 +1,22 @@
-"""The terminal demos of recipe 8: generate a golden set, from the command line and Python.
+"""The terminal demos of recipe 8: generate a golden set (command line, Python), then judge it.
 
-Both replay a real run (gemma3:4b writes, qwen3:4b checks) from its recorded replies, so
-every line is real output and the demos can be redrawn in seconds without Ollama. Ollama is
-pointed at a closed port: a reply missing from the recording fails instead of calling a model.
+All replay a real run (gemma3:4b writes, qwen3:4b checks; gemma4:latest and gemma3:4b judge)
+from its recorded replies, so every line is real output and the demos can be redrawn in
+seconds without Ollama. For generation Ollama is a closed port; for the judge it is
+recorded_ollama.py, which knows the recorded model digests and refuses every chat request.
+Either way a reply missing from the recording fails instead of calling a model.
 """
 
 import os
 import shutil
 from pathlib import Path
 
+import recorded_ollama
+
 ROOT = Path(__file__).resolve().parents[2]
 KIT = ROOT / "docs" / "assets" / "cookbook" / "generate"
 REPLIES = KIT / "recorded-replies.sqlite"
+MODELS = KIT / "recorded-models.json"          # the judges' digests, as /api/tags gives them
 CLOSED_PORT = "http://127.0.0.1:9"
 
 COMMAND = "rag-titan golden --files docs/ --size 12 --verifier-model qwen3:4b"
@@ -39,14 +44,27 @@ DEMOS = {
          "# 2. Run it",
          "python make_golden.py"],
     ),
+    "golden-judge": (
+        "Judge a golden set with two blind models",
+        "The 8 questions of recipe 8 are checked again: code first, then gemma4 and gemma3"
+        " judge each one blind, and the adjudicator settles what they disagree on.",
+        ["# 1. Two blind judges check every record of golden.json (local models)",
+         "rag-titan golden judge golden.json --files docs/",
+         "# 2. Nothing changed, so a rerun calls no model",
+         "rag-titan golden judge golden.json --files docs/",
+         "# 3. In CI: is every verdict up to date? No model is needed",
+         "rag-titan golden judge golden.json --check"],
+    ),
 }
+JUDGE_DEMOS = {"golden-judge"}                  # they start from recipe 8's golden.json
 
 
-def prepare(folder):
+def prepare(folder, name=None):
     """Copy the documents, the script and the recorded replies into folder.
 
     Args:
         folder: an empty temporary folder the demo runs in.
+        name: the demo; a judge demo also gets recipe 8's golden.json and a stand-in Ollama.
 
     Returns:
         The environment for the demo's commands: Ollama models, Ollama unreachable.
@@ -62,4 +80,26 @@ def prepare(folder):
     env.pop("LLM_PROVIDER", None)
     env.pop("LLM_MODEL", None)
     env["OLLAMA_HOST"] = CLOSED_PORT
+    if name in JUDGE_DEMOS:
+        _replay_golden(folder)
+        env["OLLAMA_HOST"] = recorded_ollama.start(MODELS)
     return env
+
+
+def _replay_golden(folder):
+    """Write recipe 8's golden.json in folder by replaying its recorded run (no model).
+
+    Args:
+        folder: the demo folder, with docs/ and the recorded replies.
+    """
+    from rag_titan.evaluation import generate_golden
+    from rag_titan.llm import OllamaLLM
+
+    here = Path.cwd()
+    os.chdir(folder)                     # generate_golden writes next to the working folder
+    try:
+        generate_golden(files=["docs/"], size=12, show=False,
+                        llm=OllamaLLM("gemma3:4b", host=CLOSED_PORT),
+                        verifier=OllamaLLM("qwen3:4b", host=CLOSED_PORT))
+    finally:
+        os.chdir(here)

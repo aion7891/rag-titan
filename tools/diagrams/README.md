@@ -56,6 +56,15 @@ recipe again with Ollama, copy its `.rag_titan_eval/cache.sqlite` over the repli
 redraw the demos and run `python tools/cookbook/build_generate_kit.py` to rebuild the
 download.
 
+The judge demo (`golden-judge.svg`) replays recipe 8's golden set judged by `gemma4:latest` and
+`gemma3:4b`. The judge asks Ollama for each model's digest, so the demo points Ollama at
+`recorded_ollama.py`: it serves the recorded digests (`recorded-models.json`) and refuses every
+chat request. When the judge's prompts change, `tests/test_golden_judge_replay.py` fails:
+judge the set again with Ollama (`rag-titan golden judge golden.json --files docs/` in a replay
+of the recipe), copy its cache over `recorded-replies.sqlite`, update `recorded-models.json`
+from `ollama list`'s `/api/tags`, then redraw the demos, rebuild the download and update the
+output quoted in `docs/golden-judge.md`.
+
 # Evaluation flow image
 
 `make_eval_flow.py` draws `docs/assets/images/eval-flow.svg`: your RAG → your logs →

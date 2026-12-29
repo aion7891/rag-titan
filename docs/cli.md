@@ -183,6 +183,35 @@ it to `golden.rejected.jsonl` with your reason, edit changes its answer and requ
 is 10% or less, every question the generator accepted is marked as an audited batch, which
 `--require-validated batch` uses. Both save after every answer and keep
 `golden.original.json`. See [Generate a golden set](cookbook/generate-golden.md#3-review-a-sample).
+When the set was judged, `review` shows unsure and fix records first, with the judge's reasons.
+
+## Judge golden questions
+
+```bash
+rag-titan golden judge golden.json --files docs/                    # gemma4 + gemma3, local
+rag-titan golden judge golden.json --files docs/ --reviewer-provider anthropic
+rag-titan golden judge golden.json --files docs/ --only fix,unsure  # judge again
+rag-titan golden judge golden.json --check                          # CI: no model
+```
+
+Checks each golden record, never your RAG's answers. Code checks first, then two blind
+judges, then an adjudicator for what they disagree on. Each record gets a status in its
+`"validation"` (`pass`, `fix` or `unsure`), with the reasons, and `golden.judge.json` keeps
+every verdict. The judge is `gemma4:latest` and the reviewer `gemma3:4b` on Ollama, unless
+`--judge-*`, `--reviewer-*` or `--adjudicator-*` pick others. `--require-validated judged`
+then scores with the records it passed. See [Judge your golden set](golden-judge.md).
+
+## Write a brief
+
+```bash
+rag-titan golden brief --files docs/                          # writes golden-brief.md
+rag-titan golden --files docs/ --size 50 --brief golden-brief.md
+rag-titan golden judge golden.json --files docs/ --brief golden-brief.md
+```
+
+A brief says what the golden set should test: who asks, the topics to focus on or skip, what
+people ask that the documents don't answer. Only what you change from the default is used.
+See [Write a brief](golden-brief.md).
 
 ## Check an OKF bundle
 
@@ -233,12 +262,18 @@ indexed as a bundle. See [OKF knowledge bundles](okf.md).
 | `--k`         | evaluate    | results scored per query with `--input` (default 5) |
 | `--baseline`  | evaluate    | an earlier JSON report: list what got worse |
 | `--fail-on-regression` | evaluate | exit with code 1 when a metric got worse than the baseline |
-| `--require-validated` | evaluate | with `--golden`: use only questions a person validated (`yes`), also audited batches (`batch`), or also ones the generator accepted (`auto`) |
+| `--require-validated` | evaluate | with `--golden`: use only questions a person validated (`yes`), also audited batches (`batch`), also ones the golden judge passed (`judged`), or also ones the generator accepted (`auto`) |
 | `--questions` | golden      | questions, one per line (.txt) or a JSON list |
 | `--files`     | golden      | your documents, to suggest or find evidence quotes |
 | `--output`    | golden      | where to write (default `golden.json`) |
 | `--force`     | golden      | template mode: overwrite `--output` if it exists |
 | `review FILE`, `audit FILE` | golden | a person checks each question, or a sample of `--size` (default 100, `--seed` 0) |
+| `judge FILE` | golden | two blind models check each record ([Judge your golden set](golden-judge.md)) |
+| `--judge-provider`, `--judge-model`, `--reviewer-*`, `--adjudicator-*` | golden judge | the model of each role (default: `gemma4:latest` judges, `gemma3:4b` reviews, the judge adjudicates) |
+| `--only` | golden judge | judge again only these last verdicts, e.g. `fix,unsure` (also `pass`, `new`) |
+| `--check` | golden judge | check with no model that every verdict is up to date; exit 1 if not |
+| `brief [FILE]` | golden | write the default brief (`golden-brief.md`); `--show` prints it, `--force` replaces a file |
+| `--brief` | golden | with `--size` or `golden judge`: a brief file saying what to test |
 | `--size`      | golden      | generate this many questions from `--files` with a model |
 | `--verify`    | golden      | with `--questions`: find and check the evidence with the models |
 | `--mix`       | golden      | with `--size`: shares of the question types, e.g. `fact=3,multi_hop=2` (default: the [default mix](golden-generation.md#the-plan)) |
