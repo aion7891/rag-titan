@@ -1,0 +1,190 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 1294"
+     width="960" height="1294" role="img" aria-labelledby="title desc">
+  <title id="title">rag-titan: Generate a golden set with a brief, then judge it</title>
+  <desc id="desc">A brief says who asks, what to focus on and what to skip; gemma3:4b writes and qwen3:4b checks the questions, then gemma4 and gemma3 judge them with the same brief.</desc>
+  <defs>
+    <style>
+.t { font: 14px ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre; }
+.bar { font: 600 12px system-ui, -apple-system, "Segoe UI", sans-serif;
+       fill: #94a3b8; text-anchor: middle; }
+@media (prefers-reduced-motion: reduce) {
+  .t { animation: none !important; opacity: 1; }
+  .cover { display: none; }
+}
+@keyframes l0 { 0%, 1.00% { opacity: 0; } 1.50%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l0 { animation: l0 40.1s infinite; }
+@keyframes c0 { 0%, 1.00% { transform: translateX(0); } 4.99%, 100% { transform: translateX(494px); } }
+.c0 { animation: c0 40.1s infinite steps(57, end); }
+@keyframes l1 { 0%, 4.99% { opacity: 0; } 5.49%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l1 { animation: l1 40.1s infinite; }
+@keyframes c1 { 0%, 4.99% { transform: translateX(0); } 8.99%, 100% { transform: translateX(173px); } }
+.c1 { animation: c1 40.1s infinite steps(19, end); }
+@keyframes l2 { 0%, 11.24% { opacity: 0; } 11.74%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l2 { animation: l2 40.1s infinite; }
+@keyframes l3 { 0%, 12.36% { opacity: 0; } 12.86%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l3 { animation: l3 40.1s infinite; }
+@keyframes l4 { 0%, 13.48% { opacity: 0; } 13.98%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l4 { animation: l4 40.1s infinite; }
+@keyframes l5 { 0%, 14.61% { opacity: 0; } 15.11%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l5 { animation: l5 40.1s infinite; }
+@keyframes l6 { 0%, 15.73% { opacity: 0; } 16.23%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l6 { animation: l6 40.1s infinite; }
+@keyframes l7 { 0%, 16.85% { opacity: 0; } 17.35%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l7 { animation: l7 40.1s infinite; }
+@keyframes l8 { 0%, 17.98% { opacity: 0; } 18.48%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l8 { animation: l8 40.1s infinite; }
+@keyframes l9 { 0%, 19.10% { opacity: 0; } 19.60%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l9 { animation: l9 40.1s infinite; }
+@keyframes l10 { 0%, 20.22% { opacity: 0; } 20.72%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l10 { animation: l10 40.1s infinite; }
+@keyframes l11 { 0%, 21.35% { opacity: 0; } 21.85%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l11 { animation: l11 40.1s infinite; }
+@keyframes l12 { 0%, 22.47% { opacity: 0; } 22.97%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l12 { animation: l12 40.1s infinite; }
+@keyframes l13 { 0%, 23.60% { opacity: 0; } 24.09%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l13 { animation: l13 40.1s infinite; }
+@keyframes l14 { 0%, 24.72% { opacity: 0; } 25.22%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l14 { animation: l14 40.1s infinite; }
+@keyframes l15 { 0%, 25.84% { opacity: 0; } 26.34%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l15 { animation: l15 40.1s infinite; }
+@keyframes l16 { 0%, 26.97% { opacity: 0; } 27.47%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l16 { animation: l16 40.1s infinite; }
+@keyframes l17 { 0%, 28.09% { opacity: 0; } 28.59%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l17 { animation: l17 40.1s infinite; }
+@keyframes l18 { 0%, 29.21% { opacity: 0; } 29.71%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l18 { animation: l18 40.1s infinite; }
+@keyframes l19 { 0%, 31.84% { opacity: 0; } 32.33%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l19 { animation: l19 40.1s infinite; }
+@keyframes c19 { 0%, 31.84% { transform: translateX(0); } 35.83%, 100% { transform: translateX(494px); } }
+.c19 { animation: c19 40.1s infinite steps(57, end); }
+@keyframes l20 { 0%, 35.83% { opacity: 0; } 36.33%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l20 { animation: l20 40.1s infinite; }
+@keyframes c20 { 0%, 35.83% { transform: translateX(0); } 39.83%, 100% { transform: translateX(401px); } }
+.c20 { animation: c20 40.1s infinite steps(46, end); }
+@keyframes l21 { 0%, 43.57% { opacity: 0; } 44.07%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l21 { animation: l21 40.1s infinite; }
+@keyframes c21 { 0%, 43.57% { transform: translateX(0); } 47.57%, 100% { transform: translateX(772px); } }
+.c21 { animation: c21 40.1s infinite steps(90, end); }
+@keyframes l22 { 0%, 49.81% { opacity: 0; } 50.31%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l22 { animation: l22 40.1s infinite; }
+@keyframes l23 { 0%, 50.94% { opacity: 0; } 51.44%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l23 { animation: l23 40.1s infinite; }
+@keyframes l24 { 0%, 52.06% { opacity: 0; } 52.56%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l24 { animation: l24 40.1s infinite; }
+@keyframes l25 { 0%, 53.18% { opacity: 0; } 53.68%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l25 { animation: l25 40.1s infinite; }
+@keyframes l26 { 0%, 54.31% { opacity: 0; } 54.81%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l26 { animation: l26 40.1s infinite; }
+@keyframes l27 { 0%, 55.43% { opacity: 0; } 55.93%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l27 { animation: l27 40.1s infinite; }
+@keyframes l28 { 0%, 56.55% { opacity: 0; } 57.05%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l28 { animation: l28 40.1s infinite; }
+@keyframes l29 { 0%, 57.68% { opacity: 0; } 58.18%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l29 { animation: l29 40.1s infinite; }
+@keyframes l30 { 0%, 58.80% { opacity: 0; } 59.30%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l30 { animation: l30 40.1s infinite; }
+@keyframes l31 { 0%, 59.93% { opacity: 0; } 60.42%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l31 { animation: l31 40.1s infinite; }
+@keyframes l32 { 0%, 61.05% { opacity: 0; } 61.55%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l32 { animation: l32 40.1s infinite; }
+@keyframes l33 { 0%, 62.17% { opacity: 0; } 62.67%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l33 { animation: l33 40.1s infinite; }
+@keyframes l34 { 0%, 63.30% { opacity: 0; } 63.80%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l34 { animation: l34 40.1s infinite; }
+@keyframes l35 { 0%, 64.42% { opacity: 0; } 64.92%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l35 { animation: l35 40.1s infinite; }
+@keyframes l36 { 0%, 65.54% { opacity: 0; } 66.04%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l36 { animation: l36 40.1s infinite; }
+@keyframes l37 { 0%, 68.16% { opacity: 0; } 68.66%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l37 { animation: l37 40.1s infinite; }
+@keyframes c37 { 0%, 68.16% { transform: translateX(0); } 72.16%, 100% { transform: translateX(553px); } }
+.c37 { animation: c37 40.1s infinite steps(64, end); }
+@keyframes l38 { 0%, 72.16% { opacity: 0; } 72.66%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l38 { animation: l38 40.1s infinite; }
+@keyframes c38 { 0%, 72.16% { transform: translateX(0); } 76.15%, 100% { transform: translateX(620px); } }
+.c38 { animation: c38 40.1s infinite steps(72, end); }
+@keyframes l39 { 0%, 78.40% { opacity: 0; } 78.90%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l39 { animation: l39 40.1s infinite; }
+@keyframes l40 { 0%, 79.53% { opacity: 0; } 80.02%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l40 { animation: l40 40.1s infinite; }
+@keyframes l41 { 0%, 80.65% { opacity: 0; } 81.15%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l41 { animation: l41 40.1s infinite; }
+@keyframes l42 { 0%, 81.77% { opacity: 0; } 82.27%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l42 { animation: l42 40.1s infinite; }
+@keyframes l43 { 0%, 82.90% { opacity: 0; } 83.40%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l43 { animation: l43 40.1s infinite; }
+@keyframes l44 { 0%, 84.02% { opacity: 0; } 84.52%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l44 { animation: l44 40.1s infinite; }
+@keyframes l45 { 0%, 85.14% { opacity: 0; } 85.64%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l45 { animation: l45 40.1s infinite; }
+@keyframes l46 { 0%, 86.27% { opacity: 0; } 86.77%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l46 { animation: l46 40.1s infinite; }
+@keyframes l47 { 0%, 87.39% { opacity: 0; } 87.89%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l47 { animation: l47 40.1s infinite; }
+    </style>
+    <clipPath id="screen"><rect x="0" y="0" width="960" height="1294"/></clipPath>
+  </defs>
+  <rect x="0.5" y="0.5" width="959" height="1293" rx="14"
+        fill="#0f172a" stroke="#1e293b"/>
+  <rect x="0.5" y="0.5" width="959" height="40" rx="14" fill="#1e293b"/>
+  <rect x="0.5" y="26" width="959" height="15" fill="#1e293b"/>
+  <circle cx="26" cy="21" r="6" fill="#f87171"/>
+  <circle cx="46" cy="21" r="6" fill="#fbbf24"/>
+  <circle cx="66" cy="21" r="6" fill="#4ade80"/>
+  <text class="bar" x="480" y="25">rag-titan — terminal</text>
+  <text class="t l0" x="44" y="90" fill="#7dd3fc"># 1. The brief: who asks, what matters, what to leave out</text>
+<g clip-path="url(#screen)"><rect class="cover c0" x="44.0" y="73" width="494" height="24" fill="#0f172a"/></g>
+  <text class="t l1" x="44" y="114" fill="#e2e8f0"><tspan fill="#f472b6">$ </tspan>cat golden-brief.md</text>
+<g clip-path="url(#screen)"><rect class="cover c1" x="60.9" y="97" width="173" height="24" fill="#0f172a"/></g>
+  <text class="t l2" x="44" y="138" fill="#94a3b8"># Golden set brief</text>
+  <text class="t l3" x="44" y="162" fill="#94a3b8"></text>
+  <text class="t l4" x="44" y="186" fill="#94a3b8">## Who asks</text>
+  <text class="t l5" x="44" y="210" fill="#94a3b8">New employees in their first month.</text>
+  <text class="t l6" x="44" y="234" fill="#94a3b8"></text>
+  <text class="t l7" x="44" y="258" fill="#94a3b8">## Focus</text>
+  <text class="t l8" x="44" y="282" fill="#94a3b8">Leave and holidays</text>
+  <text class="t l9" x="44" y="306" fill="#94a3b8"></text>
+  <text class="t l10" x="44" y="330" fill="#94a3b8">## Skip</text>
+  <text class="t l11" x="44" y="354" fill="#94a3b8">equipment.md</text>
+  <text class="t l12" x="44" y="378" fill="#94a3b8"></text>
+  <text class="t l13" x="44" y="402" fill="#94a3b8">## Risks</text>
+  <text class="t l14" x="44" y="426" fill="#94a3b8">Wrong deadlines and amounts of money.</text>
+  <text class="t l15" x="44" y="450" fill="#94a3b8"></text>
+  <text class="t l16" x="44" y="474" fill="#94a3b8">## Out of scope</text>
+  <text class="t l17" x="44" y="498" fill="#94a3b8">Salaries and bonuses</text>
+  <text class="t l18" x="44" y="522" fill="#94a3b8">Working from home</text>
+  <text class="t l19" x="44" y="560" fill="#7dd3fc"># 2. Generate with the brief: gemma3 writes, qwen3 checks</text>
+<g clip-path="url(#screen)"><rect class="cover c19" x="44.0" y="543" width="494" height="24" fill="#0f172a"/></g>
+  <text class="t l20" x="44" y="584" fill="#e2e8f0"><tspan fill="#f472b6">$ </tspan>export LLM_PROVIDER=ollama LLM_MODEL=gemma3:4b</text>
+<g clip-path="url(#screen)"><rect class="cover c20" x="60.9" y="567" width="401" height="24" fill="#0f172a"/></g>
+  <text class="t l21" x="44" y="622" fill="#e2e8f0"><tspan fill="#f472b6">$ </tspan>rag-titan golden --files docs/ --size 12 --verifier-model qwen3:4b --brief golden-brief.md</text>
+<g clip-path="url(#screen)"><rect class="cover c21" x="60.9" y="605" width="772" height="24" fill="#0f172a"/></g>
+  <text class="t l22" x="44" y="646" fill="#86efac">Golden set: 7 questions from 3 documents (yield 19% of 27 candidates)</text>
+  <text class="t l23" x="44" y="670" fill="#86efac">  accepted 5 · waiting for review 0 · dropped 20</text>
+  <text class="t l24" x="44" y="694" fill="#94a3b8">  types: numeric 2, fact 4, unanswerable 1</text>
+  <text class="t l25" x="44" y="718" fill="#94a3b8">  styles: natural 5, keyword 1, noisy 1</text>
+  <text class="t l26" x="44" y="742" fill="#94a3b8">  difficulty: easy 2, hard 1, medium 3</text>
+  <text class="t l27" x="44" y="766" fill="#94a3b8">  rebalanced: 2 top-up rounds for short types · 3 easy questions reworded to be harder</text>
+  <text class="t l28" x="44" y="790" fill="#94a3b8">  difficulty short of the 30/40/30 target: hard 1 (some documents only have easy questions)</text>
+  <text class="t l29" x="44" y="814" fill="#94a3b8">  short of the plan: procedural 2, conditional 1</text>
+  <text class="t l30" x="44" y="838" fill="#94a3b8">  rewrites short of the plan: paraphrase 2</text>
+  <text class="t l31" x="44" y="862" fill="#94a3b8">  too few linked passages, written as one-passage questions: comparison 1, multi_hop 1</text>
+  <text class="t l32" x="44" y="886" fill="#94a3b8">  dropped because: code checks 8, no unused fact of this kind in the passage 11, round trip 1</text>
+  <text class="t l33" x="44" y="910" fill="#94a3b8">  brief b563f632: 2 from Focus · 1 passages skipped · 1 out-of-scope questions</text>
+  <text class="t l34" x="44" y="934" fill="#94a3b8">  model calls: gemma3:4b 0 (cached 34), qwen3:4b 0 (cached 23)</text>
+  <text class="t l35" x="44" y="958" fill="#94a3b8">Written: golden.json (and its .candidates.jsonl and .quality.json)</text>
+  <text class="t l36" x="44" y="982" fill="#fde68a">Not checked by a person yet: review a sample before you trust the scores.</text>
+  <text class="t l37" x="44" y="1020" fill="#7dd3fc"># 3. Judge the set with the same brief: gemma4 and gemma3, blind</text>
+<g clip-path="url(#screen)"><rect class="cover c37" x="44.0" y="1003" width="553" height="24" fill="#0f172a"/></g>
+  <text class="t l38" x="44" y="1044" fill="#e2e8f0"><tspan fill="#f472b6">$ </tspan>rag-titan golden judge golden.json --files docs/ --brief golden-brief.md</text>
+<g clip-path="url(#screen)"><rect class="cover c38" x="60.9" y="1027" width="620" height="24" fill="#0f172a"/></g>
+  <text class="t l39" x="44" y="1068" fill="#94a3b8">Golden judge: 7 records (7 judged now, 0 unchanged)</text>
+  <text class="t l40" x="44" y="1092" fill="#94a3b8">  pass 2 · fix 4 · unsure 1</text>
+  <text class="t l41" x="44" y="1116" fill="#94a3b8">  decided by: code 15 · judges 25 · adjudicator 15 · unsure 1</text>
+  <text class="t l42" x="44" y="1140" fill="#94a3b8">  problems: single_answer 4 · completeness 2 · clear_question 1 · fits_brief 1 · correctness 1 · ev…</text>
+  <text class="t l43" x="44" y="1164" fill="#94a3b8">  average scores: correctness 0.92 · faithfulness 1.00 · completeness 0.89 · evidence_fit 0.92 · si…</text>
+  <text class="t l44" x="44" y="1188" fill="#94a3b8">  models: judge gemma4:latest@eb2177adf764, reviewer gemma3:4b@68ceab7e468a, adjudicator = judge</text>
+  <text class="t l45" x="44" y="1212" fill="#94a3b8">  calls: gemma4:latest@eb2177adf764 0 (20 cached) · gemma3:4b@68ceab7e468a 0 (14 cached)</text>
+  <text class="t l46" x="44" y="1236" fill="#94a3b8">  Warning: the reviewer gemma3:4b also wrote 7 of these records: a model is kind to its own work; a…</text>
+  <text class="t l47" x="44" y="1260" fill="#94a3b8">Next: rag-titan golden review golden.json  (unsure and fix come first)</text>
+</svg>

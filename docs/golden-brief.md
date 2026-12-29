@@ -89,32 +89,117 @@ matches no passage, the run stops and says so, before any model call.
 A brief must stay under 600 words: it guides the questions, it is not a second document.
 Text outside the sections is kept as **notes** for the writer.
 
-## An example
+## An example: how a brief shapes the golden set
 
-A brief for an employee handbook, where new staff ask about leave and expenses:
+Take the three policies of [recipe 8](cookbook/generate-golden.md): laptops and phones, leave,
+travel. Say your assistant is for **new employees**, leave matters most, and the laptop policy
+belongs to another team, so you want no questions about it:
 
 ```markdown
 ## Who asks
 New employees in their first month.
 
 ## Focus
-Annual leave
-Expense claims
+Leave and holidays
 
 ## Skip
-archive/*.md
-Appendix
+equipment.md
 
 ## Risks
 Wrong deadlines and amounts of money.
 
 ## Out of scope
 Salaries and bonuses
-Pension plans
+Working from home
 ```
 
-The generator's summary then says what the brief did, for example
-`brief 3f9c21ab: 30 from Focus · 12 passages skipped · 3 out-of-scope questions`.
+```bash
+rag-titan golden --files docs/ --size 20 --brief golden-brief.md
+```
+
+![A brief on recipe 8's three policies: code skips equipment.md and takes most questions from leave.md; the writer's prompt gets who asks and the risks; some unanswerable questions ask about salaries and working from home; the usual checks run and golden.json comes out](assets/images/brief-flow.svg)
+
+The image is drawn from the real brief code run on these three documents. Here is what each
+part does:
+
+1. **Code picks the passages.** No question comes from `equipment.md`, which matches Skip.
+   60% of the single-passage questions come from `leave.md`, whose heading matches Focus, and
+   the rest from `travel.md`. The checks still read every document: a leave answer that the
+   laptop policy contradicts is still caught.
+2. **The writer's prompt gets two lines:** who asks and the risks. The writer then leans
+   toward what a newcomer asks, and toward deadlines and money, wherever the facts allow.
+3. **Code plans the unanswerable questions.** Without a brief, they are near misses: a real
+   question changed so that the documents no longer answer it. With Out of scope, up to half
+   ask what people really ask but the documents don't cover. A model writes them, and the
+   usual checks drop any that a passage answers after all.
+4. **The same checks as always** decide what is written. A brief changes what is asked; it
+   never lets a bad question through.
+
+## Run it: generate with the brief, then judge the set
+
+The [download of recipe 8](assets/cookbook/generate/policies.zip) holds this brief
+(`golden-brief.md`) and the script below. Both terminals replay a **real run** (gemma3:4b
+writes, qwen3:4b checks, then gemma4:latest and gemma3:4b judge), so every line is real output.
+
+=== "Command line"
+
+    ![The brief is shown; rag-titan golden writes 7 questions with it, none from equipment.md; rag-titan golden judge checks them with the same brief](assets/images/eval-terminal/brief-cli.svg)
+
+    ```bash
+    export LLM_PROVIDER=ollama LLM_MODEL=gemma3:4b
+    rag-titan golden --files docs/ --size 12 --verifier-model qwen3:4b --brief golden-brief.md
+    rag-titan golden judge golden.json --files docs/ --brief golden-brief.md
+    ```
+
+=== "Python"
+
+    ![A script calls generate_golden with the brief, prints the first questions, then judge_golden with the same brief and prints the verdicts](assets/images/eval-terminal/brief-python.svg)
+
+    ```python
+    from rag_titan.evaluation import generate_golden, judge_golden
+    from rag_titan.llm import OllamaLLM
+
+    made = generate_golden(
+        files=["docs/"], size=12, brief="golden-brief.md",   # the brief steers the questions
+        llm=OllamaLLM("gemma3:4b"),                          # writes them
+        verifier=OllamaLLM("qwen3:4b"),                      # checks every one
+        show=False,
+    )
+    judged = judge_golden(
+        "golden.json", files=["docs/"], brief="golden-brief.md",   # the same brief
+        judge=OllamaLLM("gemma4:latest"),                         # judge A
+        reviewer=OllamaLLM("gemma3:4b"),                          # judge B, blind
+        show=False,
+    )
+    print("Judge:", judged["summary"]["status"])
+    ```
+
+The generator's summary says what the brief did:
+
+```text
+  brief b563f632: 2 from Focus · 1 passages skipped · 1 out-of-scope questions
+```
+
+Here is what changed, against [recipe 8's run](cookbook/generate-golden.md) of the same
+documents and models without a brief:
+
+| | Without a brief | With this brief |
+|---|---|---|
+| Answerable questions, by document | laptops 2, leave 3, travel 2 | laptops 0, leave 2, travel 4 |
+| A question | "How many hours do you have to report a lost laptop?" | "What is the total amount of compensated time off granted annually to staff members working standard hours?" |
+| The unanswerable one | "How many hours do you have to report a lost tablet?" (a near miss) | "How often are performance bonuses typically awarded to team leads?" (Out of scope: salaries and bonuses) |
+| The judge | pass 5 · fix 3 | pass 2 · fix 4 · unsure 1 |
+
+- **Skip worked fully:** no question comes from the laptop policy.
+- **Out of scope worked:** the unanswerable question asks about bonuses, which new employees
+  really ask. Code passes its fits_brief check, because the brief asked for it.
+- **Focus decides where questions are tried, not what survives.** 60% of the one-passage
+  attempts started in the leave policy, but the checks dropped more of them ("no unused fact" in a short page),
+  so travel ended with more. On longer documents, Focus shows more.
+- **The judge was stricter with this set.** Two travel answers leave out the finance office's
+  approval for trips abroad (real), and "total amount compensated time off" doesn't say
+  full-time or part-time (fair). One travel question was called off-brief because "the brief
+  focuses on deadlines and money": small judges still read Risks too narrowly at times.
 
 ## The brief and the judge
 
@@ -122,8 +207,12 @@ Give the judge the same brief: `rag-titan golden judge golden.json --files docs/
 golden-brief.md`. It checks **fits_brief** for every record:
 
 - a record whose evidence sits under **Skip** fails, by code, with no model;
+- an unanswerable question written for one of the brief's **Out of scope** topics passes, by
+  code;
 - when the brief changes the writer's sections (Purpose, Who asks, ...), both judges read
-  them and say whether the question fits;
+  them and say whether the question fits. They are told that Risks names the mistakes that
+  hurt most, not the only topics allowed: "off" means the people of Who asks wouldn't ask it,
+  or it goes against the Purpose;
 - with no brief, or a brief that changes only Focus, Skip and Out of scope, the models are
   not asked about it.
 
