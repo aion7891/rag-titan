@@ -140,7 +140,7 @@ def test_an_unclear_question_fails_by_the_wording_rules():
 def test_keyword_and_noisy_styles_are_not_held_to_the_wording_rules():
     for style in ("keyword", "noisy"):
         result = code_checks(record(question="laptop return days leaving", style=style), DOCS)
-        assert result["checks"]["clear_question"]["outcome"] == "open"
+        assert result["checks"]["clear_question"]["outcome"] == "n/a"
 
 
 def test_the_brief_skip_fails_and_code_only_sections_pass():

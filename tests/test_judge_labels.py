@@ -41,14 +41,16 @@ def test_a_quote_from_another_passage_does_not_prove_a_claim():
     assert "claims 1" in whys(labels_of(reply)[1])
 
 
-def test_a_quote_must_be_in_the_passage_it_names():
+def test_a_passage_quote_is_found_by_its_words_when_the_number_is_wrong():
     reply = good_reply()
-    reply["single_answer"]["passage"] = 3
+    reply["single_answer"]["passage"] = 3                  # the quote is only in passage 2
+    assert labels_of(reply)[0]["single_answer"]["passage"] == "old.md@0-399"
+    reply["single_answer"]["quote"] = "returned within 99 days"
     labels, dropped = labels_of(reply)
-    assert "single_answer" not in labels
-    assert whys(dropped)["single_answer"] == "the quote is not in the passage it names"
-    reply["single_answer"]["passage"] = 9
-    assert whys(labels_of(reply)[1])["single_answer"] == "no passage has this number"
+    assert "single_answer" not in labels and "single_answer" in whys(dropped)
+    reply["single_answer"] = {"label": "no", "quote": "Every laptop must be returned within",
+                              "passage": 3}                # in passages 1 and 2: which one?
+    assert "single_answer" not in labels_of(reply)[0]
 
 
 def test_unknown_labels_and_numbers_are_dropped():

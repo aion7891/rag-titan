@@ -17,7 +17,7 @@ answer really answers its question is always left to the judges.
 | evidence_fit | a quote is not found, or a number sits next to it | never |
 | single_answer | conflicting_evidence is recorded | never |
 | answerable | marked unanswerable with evidence; answerable without | answerable, quotes found |
-| clear_question | the wording rules fail (not keyword, noisy styles) | never |
+| clear_question | the wording rules fail (keyword, noisy styles: n/a) | never |
 | fits_brief | the evidence is under the brief's Skip | no brief, or only code sections |
 """
 
@@ -150,7 +150,7 @@ def _completeness(record, answer):
 def _clear(question, style):
     """Fail on the wording rules; else open (a judge reads it as a person would)."""
     if style in ROUGH_STYLES:
-        return _outcome("open", f"a {style} rewording on purpose: a judge checks the meaning")
+        return _outcome("n/a", f"a {style} rewording on purpose: not held to the wording")
     problems = question_text_problems(question)
     if problems:
         return _outcome("fail", problems[0])

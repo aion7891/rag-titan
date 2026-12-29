@@ -136,9 +136,10 @@ def _single(key, item, view, evidence, dropped):
         return found
     source = evidence
     if names_passage:
-        passage = next((p for p in view["passages"] if p["n"] == item.get("passage")), None)
+        passage = find_passage(item.get("quote"), item.get("passage"), view["passages"])
         if passage is None:
-            dropped.append({"what": key, "why": "no passage has this number"})
+            dropped.append({"what": key, "why": "the quote is in no passage, or in several "
+                                                "and the number names none of them"})
             return None
         source = passage["text"]
         found["passage"] = passage["id"]
@@ -146,6 +147,23 @@ def _single(key, item, view, evidence, dropped):
         dropped.append({"what": key, "why": "the quote is not in the passage it names"})
         return None
     return {**found, "quote": item["quote"]}
+
+
+def find_passage(quote, number, passages):
+    """
+    The passage that holds the quote: the one numbered, else the only one that holds it (a
+    judge that copies the right words but writes the wrong number still proved its label).
+
+    Args:
+        quote: the judge's quote.
+        number: the passage number it gave.
+        passages: the view's numbered passages.
+    """
+    named = next((p for p in passages if p["n"] == number), None)
+    if named is not None and quoted(quote, named["text"]):
+        return named
+    holding = [p for p in passages if quoted(quote, p["text"])]
+    return holding[0] if len(holding) == 1 else None
 
 
 def quoted(quote, source):

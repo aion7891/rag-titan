@@ -55,4 +55,30 @@ REPLY = {"claims": (("supported", "contradicted", "not_in_evidence"),
          "clear": (("yes", "no"), (), False),
          "brief": (("fits", "off"), (), False)}
 
-VERSIONS = {"judge": JUDGE["version"]}
+ADJUDICATE = {"version": "adjudicate-1", "text": """\
+Two checkers looked at one record of a golden question set and disagreed on some checks. You
+decide those checks. Read the record and its passages first, then both checkers' labels: they
+can both be wrong. Decide from the passages only.
+
+For each disputed check, reply:
+  pass: the record is right on this check;
+  fail: the record is wrong on it;
+  unsure: the passages do not settle it.
+Proof: for a pass, copy the exact words of the passage that prove it and give the passage
+number. For a fail, give the reason, and quote the passage when one says something else.
+single_answer: quote the passage that gives the answer (or the other answer). clear_question
+and fits_brief: give a reason.
+
+Reply with the JSON object only."""}
+
+# what each check asks, for the adjudicator
+MEANING = {"correctness": "the expected answer is right and answers the question",
+           "faithfulness": "every claim of the expected answer is in the evidence passages",
+           "completeness": "the required facts hold every key fact of the answer",
+           "evidence_fit": "the evidence quotes alone prove the expected answer",
+           "single_answer": "the documents give only one right answer",
+           "answerable": "the record is right to say the documents do (or do not) answer it",
+           "clear_question": "a person understands the question without the documents",
+           "fits_brief": "the question fits what the brief says the user wants to test"}
+
+VERSIONS = {"judge": JUDGE["version"], "adjudicate": ADJUDICATE["version"]}

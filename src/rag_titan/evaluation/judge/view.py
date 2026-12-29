@@ -57,7 +57,17 @@ def judge_view(record, code, index, brief=None):
 
 def render_view(view):
     """
-    Return the judge's user message for a view.
+    Return the judge's user message for a view: the record, then the template to fill.
+
+    Args:
+        view: a judge_view() result.
+    """
+    return render_record(view) + "\n\n" + template(view)
+
+
+def render_record(view):
+    """
+    Return the record part of a view, as every judge and the adjudicator read it.
 
     Args:
         view: a judge_view() result.
@@ -79,7 +89,6 @@ def render_view(view):
         parts.append("BRIEF (what the user wants to test):\n" + "\n".join(view["brief"]))
     if view["notes"]:
         parts.append("NOTES FROM THE CODE CHECKS:\n" + "\n".join(f"- {n}" for n in view["notes"]))
-    parts.append(template(view))
     return "\n\n".join(parts)
 
 
