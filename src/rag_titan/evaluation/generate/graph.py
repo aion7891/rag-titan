@@ -9,7 +9,8 @@ Comparison and multi-hop questions need two passages, a summary needs several on
 Two passages are linked when they share a rare term: a name ("Arto Kell", "Saltmere"), a code
 ("K4") or a number with its unit ("24 hours"). Rare means in 2 passages at least and in
 max(5, 1% of the passages) at most: a word in every passage links nothing. They must not be
-near copies (a copy makes a fake multi-hop question that either passage answers alone) and must
+near copies, 90% of the same content words (a copy makes a fake multi-hop question that either
+passage answers alone; documents written from one template share far less) and must
 come from different documents, or from far apart in one. An edge weighs the summed IDF of its
 shared terms; an edge stays when it is among the 5 strongest of one of its passages.
 
@@ -37,7 +38,7 @@ LEADING = {"a", "after", "all", "an", "any", "at", "before", "by", "during", "ea
 UNIT_STOP = {"and", "are", "for", "has", "per", "the", "was", "were", "with", "of", "or", "to"}
 TOP_EDGES = 5
 MIN_DF, MAX_DF_FLOOR, MAX_DF_SHARE = 2, 5, 0.01
-MAX_OVERLAP = 0.6
+MAX_OVERLAP = 0.9        # templated documents (product sheets) share 50-90%; a real copy 98%
 MIN_APART = 5            # passages (about 1,000 words) between two linked ones of one document
 
 

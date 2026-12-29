@@ -54,6 +54,17 @@ def test_near_copies_are_not_linked():
     assert passage_graph(copies)["edges"] == []
 
 
+def test_documents_written_from_one_template_are_still_linked():
+    sheet = ("This sheet describes the {p}, one of the products sold by the company. The {p} "
+             "was designed by {d}. The {p} comes with a warranty of {w} months and weighs {g} "
+             "grams without its cable.")
+    texts = [sheet.format(p="Nimbra K4 kettle", d="Arto Kell", w=24, g=540),
+             sheet.format(p="Wendro E1 lamp", d="Arto Kell", w=18, g=620)]
+    passages = [{"id": f"{n}.md@0", "doc_id": f"{n}.md", "text": text}
+                for n, text in enumerate(texts)]
+    assert [edge["terms"] for edge in passage_graph(passages)["edges"]] == [["arto kell"]]
+
+
 def test_close_passages_of_one_document_are_not_linked():
     near = [passage("a.md", n, "Arto Kell." if n in (0, 4) else "") for n in range(5)]
     assert passage_graph(near)["edges"] == []

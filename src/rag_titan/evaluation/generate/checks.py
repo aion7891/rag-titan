@@ -22,6 +22,8 @@ from rag_titan.evaluation.stages.text import tokenize
 LEAKS = ("the passage", "this passage", "the document", "this document", "the text says",
          "this text", "according to the", "mentioned above", "the above", "the excerpt",
          "the context", "the following", "the article", "given facts", "the facts")
+# the labels of linked facts: "found in passage A2", "passages A and B" (not "passageway B")
+LABEL_LEAK = re.compile(r"\bpassages?\s+[a-e]\d?\b", re.I)
 DANGLING_START = {"it", "they", "them", "this", "that", "these", "those", "he", "she", "its"}
 VAGUE = re.compile(r"\b(this|that|these|those) (policy|rule|rules|document|section|text|case|"
                    r"process|procedure|item|one|requirement)\b")
@@ -99,6 +101,7 @@ def _shape(question):
 
 def _leaks(question, answer):
     found = [phrase for phrase in LEAKS if phrase in question.lower() or phrase in answer.lower()]
+    found += [match.group() for text in (question, answer) for match in LABEL_LEAK.finditer(text)]
     return [f'it refers to its source ("{found[0]}"): name the subject instead'] if found else []
 
 

@@ -26,7 +26,7 @@ from rag_titan.evaluation.generate.checks import content_words, question_text_pr
 from rag_titan.evaluation.generate.classify import NUMBER
 from rag_titan.evaluation.generate.difficulty import lexical_gap
 from rag_titan.evaluation.generate.graph import rare_terms
-from rag_titan.evaluation.generate.linked import names_any
+from rag_titan.evaluation.generate.offer import names_any
 from rag_titan.evaluation.generate.plan import shares
 from rag_titan.evaluation.golden_template import STOP_WORDS
 from rag_titan.evaluation.stages.text import tokenize
@@ -63,12 +63,26 @@ def style_counts(size, styles):
 
 
 def keyword_style(question):
-    """The question as 2 to 5 search words (in their order), or None when it has fewer than 2."""
+    """
+    The question as 2 to 5 search words (in their order), or None when it has fewer than 2.
+
+    The words of names, codes and numbers are kept first ("mordane r7"), then the first other
+    words: cut after 5 words, a long question would lose its subject. None when the names
+    alone need more than 5 words.
+
+    Args:
+        question: the original question.
+    """
     words = []
     for word in tokenize(question):
         if word not in STOP_WORDS and word not in FILLER and word not in words:
             words.append(word)
-    return " ".join(words[:MAX_KEYWORDS]) if len(words) >= MIN_KEYWORDS else None
+    named = {word for term in rare_terms(question) for word in tokenize(term)}
+    if len(words) < MIN_KEYWORDS or len(named & set(words)) > MAX_KEYWORDS:
+        return None
+    room = MAX_KEYWORDS - len(named & set(words))
+    others = [word for word in words if word not in named][:room]
+    return " ".join(word for word in words if word in named or word in others)
 
 
 def noisy_style(question, rng):

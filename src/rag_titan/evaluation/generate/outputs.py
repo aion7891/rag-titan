@@ -66,7 +66,8 @@ def quality_of(candidates, records, plan, calls, stopped):
     reasons = {}
     for candidate in written:
         if candidate["decision"] == "drop":
-            reason = candidate["dropped_because"].split(":")[0]
+            # a reason is always set; "unknown" keeps a long run's report if one is not
+            reason = (candidate.get("dropped_because") or "unknown").split(":")[0]
             reasons[reason] = reasons.get(reason, 0) + 1
     styles = {}
     for record in kept:

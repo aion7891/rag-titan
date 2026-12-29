@@ -10,6 +10,7 @@ from linked_fakes import DOCUMENTS, PASSAGES, evidence_verifier, facts_of, linke
 from rag_titan.evaluation import check_golden, generate_golden
 from rag_titan.evaluation.generate import make_plan
 from rag_titan.evaluation.generate.linked import linked_problems, offer_facts, write_linked
+from rag_titan.evaluation.generate.prompts import LINKED
 from rag_titan.evaluation.generate.relational import relational_seeds
 from rag_titan.llm import FunctionLLM
 
@@ -59,10 +60,21 @@ def test_the_code_checks_of_a_linked_question():
     offered = {"A1": kettle[0], "B1": studio[0]}
     seed = {"task_type": "multi_hop", "passages": PASSAGES[::2], "terms": ["arto kell"]}
     answer = f"{kettle[0]['quote']} {studio[0]['quote']}"
-    good = reply("In which town works the designer of the Nimbra K4 kettle?", ["b1", "A1"],
-                 answer, ["Saltmere"])
+    good = reply("Which kettle did the man with the studio in Saltmere design?", ["b1", "A1"],
+                 answer, ["Nimbra K4 kettle"])
     chosen, problems = linked_problems(good, offered, seed)
-    assert problems == [] and chosen == [kettle[0], studio[0]]          # label order
+    assert problems == [] and chosen == [studio[0], kettle[0]]      # multi-hop: the writer's order
+    _, problems = linked_problems({**good, "required_facts": ["harbour town", "Nimbra K4"]},
+                                  offered, seed)                    # two things side by side
+    assert problems == ["a multi-hop answer comes from the passage of the last hop (A) only; "
+                        "['harbour town'] asks two things side by side, not one through the other"]
+    given = {**good, "required_facts": ["Arto Kell runs a small design studio", "Nimbra K4 kettle"],
+             "question": "Which kettle was designed by the man who runs a small design studio "
+                         "in the harbour town of Saltmere?"}         # the first hop only repeated
+    assert linked_problems(given, offered, seed)[1] == []
+    assert given["required_facts"] == ["Nimbra K4 kettle"]
+    two = {**offered, "A2": kettle[2]}                 # a last hop of two facts: one holds it
+    assert linked_problems({**good, "facts": ["B1", "A1", "A2"]}, two, seed)[1] == []
     _, problems = linked_problems({**good, "facts": ["A1"]}, offered, seed)
     assert problems[0] == "use a fact of every passage: none from B"
     _, problems = linked_problems({**good, "facts": ["C9"]}, offered, seed)
@@ -71,7 +83,7 @@ def test_the_code_checks_of_a_linked_question():
     assert "writes the shared words" in linked_problems(named, offered, seed)[1][0]
     as_comparison = {**seed, "task_type": "comparison"}
     assert linked_problems(named, offered, as_comparison)[1] == [
-        "each passage needs a required fact copied from its own fact: none from A"]
+        "each passage needs a required fact copied from its own fact: none from B"]
     both = {**named, "required_facts": ["small kitchens", "Saltmere"]}
     assert linked_problems(both, offered, as_comparison)[1] == []
 
@@ -93,6 +105,22 @@ def test_a_summary_needs_facts_of_three_passages_of_its_group():
     assert "1 to 3" in linked_problems(reply(asked, ["A1", "B1"], whole, every), four, pair)[1][-1]
     _, problems = linked_problems(reply(asked, ["A1", "B1"], answer, each), offered, seed)
     assert problems[0] == "use facts of 3 passages at least: none from C, D"
+
+
+def test_a_writer_that_finds_nothing_to_ask_skips_the_seed_without_a_retry(tmp_path):
+    calls = []
+
+    def skipping(messages):
+        if messages[0]["content"] == LINKED["text"]:
+            calls.append(messages[-1]["content"])
+            return json.dumps({"skip": True})
+        return linked_writer(messages)
+    result = generate_golden(documents=DOCUMENTS, size=1, mix={"comparison": 1}, styles=None,
+                             llm=FunctionLLM(skipping, model="writer"),
+                             verifier=FunctionLLM(evidence_verifier, model="checker"),
+                             output=tmp_path / "g.json", workspace=tmp_path / "ws", show=False)
+    assert result["questions"] == [] and set(result["quality"]["drop_reasons"]) == {"skipped"}
+    assert calls and not any("Your last" in call for call in calls)      # never asked again
 
 
 def test_a_failed_linked_question_is_written_again_once():

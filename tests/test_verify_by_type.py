@@ -76,13 +76,13 @@ def test_one_passage_answers_with_its_whole_text_not_only_its_quote():
     assert typed["reclassified"] and typed["record"]["expected_evidence"] == [span(STUDIO)]
 
 
-def test_the_cascade_skips_check_4_for_several_passages_and_labels_the_hops():
+def test_the_cascade_checks_copies_for_several_passages_and_labels_the_hops():
     model, asked = verifier()
     result = verify_question(linked_record("multi_hop", ["Saltmere"]), model, INDEX, False)
     record = result["record"]
-    assert result["decision"] == "accept" and "alternatives_skipped" in result["tags"]
-    assert ALTERNATIVES["text"] not in asked and result["alternatives"]["skipped"]
-    assert "alternatives" not in record["validation"]["checks"]
+    assert result["decision"] == "accept" and result["tags"] == []
+    assert ALTERNATIVES["text"] not in asked                 # no single passage stands in
+    assert "alternatives" in record["validation"]["checks"]
     assert record["hops"] == 2 and record["evidence_order"] == [0, 1]
     check_metadata(record)
 

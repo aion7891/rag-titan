@@ -12,10 +12,16 @@ question can be checked by code. Some attributes are left out of each sheet on p
 With catalogs=N, N catalog pages repeat fact sentences of the sheets (CATALOG_FACTS each): half
 word for word (another passage that answers the same, an alternative), half with another value
 (the documents contradict each other, a conflict). Each copy is a fact too, with "copy_of".
+
+With people=N, N made-up engineers design the products, a few each, and each gets a page
+(tools/benchmarks/b1_people.py): the planted multi-hop questions. people=0 and catalogs=0 give
+the corpus of 0.16.2 exactly: the designers are drawn the same way, then replaced.
 """
 
 import random
 import re
+
+from b1_people import add_people_pages, assign_designers
 
 BRANDS = ["Corvel", "Nimbra", "Taskon", "Velura", "Ostrik", "Pemba", "Quirro", "Halvex",
           "Lumato", "Drevin", "Sarkel", "Ombria", "Fennick", "Yaltro", "Brisca", "Mordane",
@@ -63,20 +69,22 @@ def product_names(count, rng):
     return sorted(names)
 
 
-def render_fact(entity, attribute, rng):
-    """One fact sentence and the values a correct answer must contain."""
+def render_fact(entity, attribute, rng, designer=None):
+    """One fact sentence and the values a correct answer must contain (designer: who)."""
     kind, template, choices = ATTRIBUTES[attribute]
     number, value = rng.choice(list(choices)), None
     if attribute == "reset":
         number, value = rng.choice(list(choices)), rng.choice(COLORS)
     elif not isinstance(number, int):
         number, value = None, number
+    if attribute == "designer" and designer:
+        value = designer           # drawn above all the same, so the other facts do not change
     sentence = template.format(e=entity, n=number, v=value)
     values = [str(item) for item in (number, value) if item is not None]
     return kind, sentence, values
 
 
-def render_sheet(entity, rng):
+def render_sheet(entity, rng, designer=None):
     """The text of one product sheet and its facts (with offsets in that text)."""
     names = sorted(ATTRIBUTES)
     absent = set(rng.sample(names, ABSENT_PER_SHEET))
@@ -84,7 +92,7 @@ def render_sheet(entity, rng):
     rng.shuffle(present)
     text, facts = INTRO.format(e=entity), []
     for position, attribute in enumerate(present):
-        kind, sentence, values = render_fact(entity, attribute, rng)
+        kind, sentence, values = render_fact(entity, attribute, rng, designer)
         text += "\n\n" if position == len(present) // 2 else " "
         facts.append({"entity": entity, "attribute": attribute, "kind": kind,
                       "values": values, "start": len(text), "end": len(text) + len(sentence)})
@@ -92,7 +100,7 @@ def render_sheet(entity, rng):
     return text, facts, sorted(absent)
 
 
-def build_corpus(count=120, seed=7, catalogs=0):
+def build_corpus(count=120, seed=7, catalogs=0, people=0):
     """
     Render `count` product sheets; return (documents, truth).
 
@@ -101,23 +109,30 @@ def build_corpus(count=120, seed=7, catalogs=0):
         seed: the random seed; the same seed gives the same corpus.
         catalogs: how many catalog pages repeat facts of the sheets (0: none, the corpus of
             0.16.2 exactly).
+        people: how many engineers design the products, each with a page (0: none).
 
     Returns:
         documents is {file name: text}; truth is {"facts": [...], "absent": {file: [...]},
-        "entities": {file: product name}}.
+        "entities": {file: product name}}, and with people also "people" {file: name} and
+        "bridges" [{"product", "person", "sheet"}].
     """
     if not isinstance(count, int) or count < 1:
         raise ValueError(f"count must be a whole number of 1 or more, got {count!r}")
     rng = random.Random(seed)
     documents, truth = {}, {"facts": [], "absent": {}, "entities": {}}
-    for number, entity in enumerate(product_names(count, rng), start=1):
+    names = product_names(count, rng)
+    designers = assign_designers(names, people, random.Random(f"{seed}:people")) if people \
+        else {}
+    for number, entity in enumerate(names, start=1):
         doc_id = f"sheet-{number:03d}.md"
-        text, facts, absent = render_sheet(entity, rng)
+        text, facts, absent = render_sheet(entity, rng, designers.get(entity))
         documents[doc_id] = text
         truth["facts"] += [dict(fact, doc_id=doc_id) for fact in facts]
         truth["absent"][doc_id], truth["entities"][doc_id] = absent, entity
     if catalogs:
         add_catalogs(documents, truth, catalogs, random.Random(f"{seed}:catalogs"))
+    if people:
+        add_people_pages(documents, truth, designers, random.Random(f"{seed}:pages"))
     return documents, truth
 
 

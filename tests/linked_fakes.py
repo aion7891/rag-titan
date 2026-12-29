@@ -20,6 +20,7 @@ DOCUMENTS = {
                  "tour of the workshop on most Fridays.",
 }
 PASSAGES = [p for name, text in sorted(DOCUMENTS.items()) for p in split_passages(name, text)]
+WHOLE = {passage["text"] for passage in PASSAGES}
 
 
 def fact(passage, quote, kind="fact"):
@@ -33,7 +34,8 @@ def facts_of(passage):
 
 
 def linked_writer(messages):
-    """Writes from the first offered fact of every passage: one required fact from each."""
+    """Writes from the first offered fact of every passage: one required fact from each (a
+    multi-hop question: from the last passage, its last hop)."""
     system, user = messages[0]["content"], messages[-1]["content"]
     if system != LINKED["text"]:
         return writer_reply(messages)
@@ -44,18 +46,25 @@ def linked_writer(messages):
     subject = " ".join(quotes[0].split()[1:4])
     return json.dumps({"question": f"What else is known about the maker of the {subject}?",
                        "expected_answer": " ".join(quotes),
-                       "required_facts": [" ".join(q.rstrip(".").split()[-2:]) for q in quotes],
+                       "required_facts": [" ".join(q.rstrip(".").split()[-2:]) for q in
+                                          (quotes[-1:] if task["type"] == "multi_hop" else quotes)],
                        "facts": labels})
 
 
-def evidence_verifier(messages, alone_answers=False):
-    """Its round trip repeats the evidence; one passage alone is "cannot answer", unless
-    alone_answers."""
+def evidence_verifier(messages, alone_answers=False, other_hops=None):
+    """
+    Its round trip repeats the evidence; one passage alone is "cannot answer", unless
+    alone_answers. A first hop with a whole other passage (check 4 of a multi-hop question)
+    is "cannot answer" too, unless other_hops gives the reply (the record's answer: that
+    passage is an alternative; any other text: another answer).
+    """
     system, user = messages[0]["content"], messages[-1]["content"]
     if system == ROUND_TRIP["text"]:
         items = [line[2:] for line in user.split("Evidence:\n")[1].split("\n")
                  if line.startswith("- ")]
         if len(items) == 1 and not alone_answers:
             return CANNOT
+        if len(items) > 1 and items[-1] in WHOLE:
+            return CANNOT if other_hops is None else other_hops
         return " ".join(items)
     return verifier_reply(messages)

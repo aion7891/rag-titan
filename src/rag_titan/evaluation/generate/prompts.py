@@ -64,7 +64,7 @@ TYPE_GUIDE = {
                    "answer must state it.",
 }
 
-LINKED = {"version": "linked-2", "text": """\
+LINKED = {"version": "linked-3", "text": """\
 You write one test question for a question-answering system that needs facts from more than
 one passage, from the labelled facts you are given and nothing else.
 
@@ -82,6 +82,8 @@ Rules:
   any correct answer must contain (a summary: one per passage). A word that is only in the
   question is not a required fact.
 - "shared" lists the words the passages have in common. Follow the type guidance you are given.
+- If the facts give no sensible question of this type (a comparison needs two things with the
+  same kind of value), reply {"skip": true} instead of forcing one.
 
 Example facts: {"A1": "The reading room of the city library was designed by Mira Holt.",
 "B1": "Mira Holt trained as an architect in Lisbon."}, shared ["mira holt"]. Type: multi_hop.
@@ -95,9 +97,10 @@ LINKED_GUIDE = {
                   "one from passage B (which is larger, cheaper, sooner; how they differ). "
                   "Name both things; the answer states both values and the comparison. One "
                   "required fact comes from each passage.",
-    "multi_hop": "Ask a question that needs both passages in turn: it names something of "
-                 "passage A, passage A links it to a shared word, and passage B answers about "
-                 "that word. Never write the shared words in the question.",
+    "multi_hop": "Ask a question that needs both passages in turn: it names something of one "
+                  "passage, that passage links it to a shared word, and the other passage "
+                  "answers about that word. Never write the shared words in the question. List "
+                  "\"facts\" in that order: the fact the question starts from first.",
     "summary": "Ask for an overview of the shared subject (\"What ...?\" or \"List ...\") that "
                "needs a fact from every passage; the answer gives one point from each, and "
                "each point gives one required fact.",

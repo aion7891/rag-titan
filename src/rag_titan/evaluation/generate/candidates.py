@@ -10,7 +10,7 @@ A candidate never raises for a bad model reply: an unusable reply drops that can
 reason, and the run goes on. Only the call limit (BudgetExhausted) stops the run.
 """
 
-from rag_titan.evaluation.generate.linked import offer_facts, write_linked
+from rag_titan.evaluation.generate.linked import SKIPPED, offer_facts, write_linked
 from rag_titan.evaluation.generate.unanswerable import (
     near_miss,
     unanswerable_decision,
@@ -63,11 +63,14 @@ def linked_candidate(seed, facts_per_passage, context, rng):
     """
     base = {"passage": seed["passage"]["id"], "requested_type": seed["task_type"],
             "passages": [passage["id"] for passage in seed["passages"]]}
-    offered = offer_facts(facts_per_passage, seed["terms"], context["used"], rng)
+    offered = offer_facts(facts_per_passage, seed["terms"], context["used"], rng,
+                          seed["task_type"])
     if not offered:
         return _dropped(base, "no unused fact in one of the linked passages")
     try:
         reply, chosen, problems = write_linked(context["generator"], offered, seed)
+        if problems == [SKIPPED]:
+            return _dropped(base, f"skipped: {SKIPPED}")
         if problems:
             return _dropped(base, f"code checks: {problems[0]}")
         provenance = {**context["provenance"], "seed_passage": seed["passage"]["id"],

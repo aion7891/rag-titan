@@ -52,6 +52,15 @@ def test_a_keyword_rewrite_keeps_2_to_5_content_words_and_negations():
     assert keyword_style("What is it?") is None and keyword_style("Where is Saltmere?") is None
 
 
+def test_a_keyword_rewrite_keeps_the_names_and_codes_of_a_long_question():
+    asked = ("What color light blinks after resetting the Mordane R7 kettle and what color "
+             "light blinks after resetting the Parsec H3 speaker?")
+    assert keyword_style(asked) == "color mordane r7 parsec h3"      # not "color light blinks"
+    assert keyword_style("How long does the Fennick M3 router run on 2 batteries?") == \
+        "long fennick m3 2 batteries"                              # numbers first too
+    assert keyword_style("Do the Mordane R7, Parsec H3 and Zandor B5 ship with a cable?") is None
+
+
 def test_a_noisy_rewrite_swaps_two_letters_and_keeps_numbers_and_codes():
     noisy = noisy_style("How long does the Nimbra K4 kettle need for 2 litres?", random.Random(3))
     assert noisy == noisy_style("How long does the Nimbra K4 kettle need for 2 litres?",
