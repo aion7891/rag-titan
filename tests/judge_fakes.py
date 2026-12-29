@@ -1,0 +1,69 @@
+"""Documents, records and scripted judges for the golden judge tests (no real model)."""
+
+import json
+
+from rag_titan.evaluation.generate.passages import split_passages
+from rag_titan.evaluation.judge import code_checks
+from rag_titan.evaluation.judge.view import judge_view
+from rag_titan.evaluation.verify.index import PassageIndex
+from rag_titan.llm import FunctionLLM
+
+FILLER = " ".join(f"Rule {n} keeps the office records up to date for the team." for n in range(6))
+DOCS = {
+    "it.md": "# Equipment\n\nEvery laptop must be returned within 20 days after the last "
+             f"working day. A lost laptop is reported to the help desk within one day. {FILLER}",
+    "travel.md": "# Travel\n\nHotels must cost less than 150 euros per night. The meal "
+                 f"allowance is 40 euros per day. {FILLER}",
+    "old.md": f"# Appendix\n\nEvery laptop must be returned within 30 days. {FILLER}",
+}
+QUOTE = "Every laptop must be returned within 20 days after the last working day."
+ANSWER = "Every laptop must be returned within 20 days. Ask the help desk for a box."
+
+
+def record(**changes):
+    """An answerable record about it.md; keyword arguments replace its keys."""
+    start = DOCS["it.md"].index(QUOTE)
+    base = {"id": "g-0001", "question": "How long do I have to return my laptop after leaving?",
+            "expected_answer": ANSWER, "required_facts": ["20 days"], "answerable": True,
+            "expected_evidence": [{"doc_id": "it.md", "start": start,
+                                   "end": start + len(QUOTE), "quote": QUOTE}]}
+    return {**base, **changes}
+
+
+def index():
+    """The passage index of DOCS."""
+    return PassageIndex([p for name, text in sorted(DOCS.items())
+                         for p in split_passages(name, text)])
+
+
+def view_of(item, brief=None):
+    """The judge view of a record."""
+    return judge_view(item, code_checks(item, DOCS, brief), index(), brief)
+
+
+def good_reply():
+    """A reply that labels every key of an answerable record, every quote real."""
+    return {"claims": [{"n": 1, "label": "supported", "quote": "returned within 20 days"},
+                       {"n": 2, "label": "not_in_evidence", "quote": ""}],
+            "answers_question": {"label": "yes", "reason": "it gives the time"},
+            "facts": [{"n": 1, "label": "in_evidence", "quote": "within 20 days"}],
+            "missing_key_facts": [],
+            "evidence_proves": {"label": "partly", "reason": "the box is not in it"},
+            "single_answer": {"label": "no", "quote": "returned within 30 days", "passage": 2},
+            "answerable": {"label": "yes", "quote": "returned within 20 days", "passage": 1},
+            "clear": {"label": "yes", "reason": "clear"},
+            "brief": {"label": "fits", "reason": "a new employee would ask it"}}
+
+
+class Judge:
+    """A judge that gives fixed replies, one per call (the last one again), and keeps the
+    messages it was sent."""
+
+    def __init__(self, *replies, model="judge-model"):
+        self.replies, self.sent = list(replies), []
+        self.llm = FunctionLLM(self._reply, model=model)
+
+    def _reply(self, messages):
+        self.sent.append(messages)
+        reply = self.replies[min(len(self.sent), len(self.replies)) - 1]
+        return reply if isinstance(reply, str) else json.dumps(reply)
