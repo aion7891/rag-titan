@@ -1,6 +1,7 @@
 """The parts of the brief diagram (make_brief_flow.py): the brief, three lanes, the end.
 
-Each lane fades in after the one before; with "reduce motion" everything is shown at once.
+Every card is always shown, so any frame (and a viewer that does not animate) shows the whole
+diagram. A blue outline lights the cards one after another; with "reduce motion" it is off.
 """
 
 from xml.sax.saxutils import escape
@@ -26,19 +27,28 @@ STYLE = """
 .llm { fill: #fffbeb; stroke: #f59e0b; }
 .flow { fill: none; stroke: #64748b; stroke-width: 2; stroke-dasharray: 6 5;
         animation: dash 0.9s linear infinite; }
+.glow { fill: none; stroke: #2563eb; stroke-width: 3; opacity: 0; }
 @keyframes dash { to { stroke-dashoffset: -11; } }
 @media (prefers-reduced-motion: reduce) {
-  .flow, .anim { animation: none !important; opacity: 1 !important; }
+  .flow { animation: none !important; }
+  .glow { display: none; }
 }
 """
 
 
-def show_at(name, start):
-    """CSS that hides an element until start (seconds), then fades it in."""
-    begin, end = 100 * start / LOOP, 100 * (start + 0.6) / LOOP
-    return (f"@keyframes {name} {{ 0%, {begin:.1f}% {{ opacity: 0; }} "
-            f"{end:.1f}%, 95% {{ opacity: 1; }} 100% {{ opacity: 0; }} }}\n"
-            f".{name} {{ animation: {name} {LOOP}s infinite; }}\n")
+def glow_at(name, start):
+    """CSS that lights the outlines of class glow-name from start (seconds) for 2 seconds."""
+    on, full = 100 * start / LOOP, 100 * (start + 0.4) / LOOP
+    fading, off = 100 * (start + 1.8) / LOOP, 100 * (start + 2.2) / LOOP
+    return (f"@keyframes glow-{name} {{ 0%, {on:.1f}% {{ opacity: 0; }} "
+            f"{full:.1f}%, {fading:.1f}% {{ opacity: 1; }} {off:.1f}%, 100% {{ opacity: 0; }} }}\n"
+            f".glow-{name} {{ animation: glow-{name} {LOOP}s infinite; }}\n")
+
+
+def outline(name, x, y, width, height):
+    """The blue outline around a card, lit by glow_at(name, ...)."""
+    return (f'<rect class="glow glow-{name}" x="{x - 4}" y="{y - 4}" width="{width + 8}" '
+            f'height="{height + 8}" rx="15"/>')
 
 
 def draw_brief(brief):
@@ -65,11 +75,10 @@ def lane(index, kind, title, top, body):
     """One lane on the right, with the arrow from the brief; returns (css, svg)."""
     name = f"lane{index}"
     svg = [f'<path class="flow" d="M332 {top + 44} H362" marker-end="url(#arrow)"/>',
-           f'<g class="anim {name}">',
            f'<rect class="{kind}" x="370" y="{top}" width="560" height="104" rx="12"/>',
-           f'<text class="label" x="388" y="{top + 26}">{escape(title)}</text>',
-           *body, '</g>']
-    return show_at(name, 0.8 + index * 1.5), svg
+           outline(name, 370, top, 560, 104),
+           f'<text class="label" x="388" y="{top + 26}">{escape(title)}</text>', *body]
+    return glow_at(name, 0.8 + index * 1.5), svg
 
 
 def passage_lane(tags):
@@ -117,13 +126,14 @@ def scope_lane(topics):
 def draw_end():
     """The checks and golden.json at the bottom; returns (css, svg)."""
     svg = ['<path class="flow" d="M650 438 V470" marker-end="url(#arrow)"/>',
-           '<g class="anim end">',
            '<rect class="neutral" x="370" y="478" width="380" height="56" rx="12"/>',
+           outline("end", 370, 478, 380, 56),
            '<text class="label" x="388" y="502">4. The same checks as always</text>',
            '<text class="small" x="388" y="522">a brief never switches one off</text>',
            '<path class="flow" d="M752 506 H782" marker-end="url(#arrow)"/>',
            '<rect class="search" x="790" y="478" width="140" height="56" rx="12"/>',
-           '<text class="label" x="810" y="512">golden.json</text>', '</g>',
+           outline("end", 790, 478, 140, 56),
+           '<text class="label" x="810" y="512">golden.json</text>',
            '<text class="small" x="30" y="520">The judge reads it too: with --brief,</text>',
            '<text class="small" x="30" y="538">evidence under Skip fails fits_brief.</text>']
-    return show_at("end", 5.4), svg
+    return glow_at("end", 5.4), svg

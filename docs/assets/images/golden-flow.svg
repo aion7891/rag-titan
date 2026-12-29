@@ -19,9 +19,11 @@
 .llm { fill: #fffbeb; stroke: #f59e0b; }
 .flow { fill: none; stroke: #64748b; stroke-width: 2; stroke-dasharray: 6 5;
         animation: dash 0.9s linear infinite; }
+.glow { fill: none; stroke: #2563eb; stroke-width: 3; opacity: 0; }
 @keyframes dash { to { stroke-dashoffset: -11; } }
 @media (prefers-reduced-motion: reduce) {
-  .flow, .anim { animation: none !important; opacity: 1 !important; }
+  .flow { animation: none !important; }
+  .glow { display: none; }
 }
 
 .mono-s { font: 11.5px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #0f172a; }
@@ -29,20 +31,20 @@
 .pass { fill: #dcfce7; stroke: #16a34a; } .fix { fill: #ffedd5; stroke: #ea580c; }
 .unsure { fill: #f1f5f9; stroke: #94a3b8; }
 .edge { font: 600 12px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #475569; }
-@keyframes docs { 0%, 2.5% { opacity: 0; } 7.5%, 95% { opacity: 1; } 100% { opacity: 0; } }
-.docs { animation: docs 12.0s infinite; }
-@keyframes writer { 0%, 12.5% { opacity: 0; } 17.5%, 95% { opacity: 1; } 100% { opacity: 0; } }
-.writer { animation: writer 12.0s infinite; }
-@keyframes checker { 0%, 22.5% { opacity: 0; } 27.5%, 95% { opacity: 1; } 100% { opacity: 0; } }
-.checker { animation: checker 12.0s infinite; }
-@keyframes golden { 0%, 32.5% { opacity: 0; } 37.5%, 95% { opacity: 1; } 100% { opacity: 0; } }
-.golden { animation: golden 12.0s infinite; }
-@keyframes judge { 0%, 44.2% { opacity: 0; } 49.2%, 95% { opacity: 1; } 100% { opacity: 0; } }
-.judge { animation: judge 12.0s infinite; }
-@keyframes review { 0%, 55.8% { opacity: 0; } 60.8%, 95% { opacity: 1; } 100% { opacity: 0; } }
-.review { animation: review 12.0s infinite; }
-@keyframes evaluate { 0%, 67.5% { opacity: 0; } 72.5%, 95% { opacity: 1; } 100% { opacity: 0; } }
-.evaluate { animation: evaluate 12.0s infinite; }
+@keyframes glow-docs { 0%, 2.5% { opacity: 0; } 5.8%, 17.5% { opacity: 1; } 20.8%, 100% { opacity: 0; } }
+.glow-docs { animation: glow-docs 12.0s infinite; }
+@keyframes glow-writer { 0%, 12.5% { opacity: 0; } 15.8%, 27.5% { opacity: 1; } 30.8%, 100% { opacity: 0; } }
+.glow-writer { animation: glow-writer 12.0s infinite; }
+@keyframes glow-checker { 0%, 22.5% { opacity: 0; } 25.8%, 37.5% { opacity: 1; } 40.8%, 100% { opacity: 0; } }
+.glow-checker { animation: glow-checker 12.0s infinite; }
+@keyframes glow-golden { 0%, 32.5% { opacity: 0; } 35.8%, 47.5% { opacity: 1; } 50.8%, 100% { opacity: 0; } }
+.glow-golden { animation: glow-golden 12.0s infinite; }
+@keyframes glow-judge { 0%, 44.2% { opacity: 0; } 47.5%, 59.2% { opacity: 1; } 62.5%, 100% { opacity: 0; } }
+.glow-judge { animation: glow-judge 12.0s infinite; }
+@keyframes glow-review { 0%, 55.8% { opacity: 0; } 59.2%, 70.8% { opacity: 1; } 74.2%, 100% { opacity: 0; } }
+.glow-review { animation: glow-review 12.0s infinite; }
+@keyframes glow-evaluate { 0%, 67.5% { opacity: 0; } 70.8%, 82.5% { opacity: 1; } 85.8%, 100% { opacity: 0; } }
+.glow-evaluate { animation: glow-evaluate 12.0s infinite; }
 </style>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7"
             orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#64748b"/></marker>
@@ -56,8 +58,9 @@
   <path class="flow" d="M840 258 L840 282 L170 282 L170 302" marker-end="url(#arrow)"/>
   <path class="flow" d="M312 391 L336 391" marker-end="url(#arrow)"/>
   <path class="flow" d="M622 391 L646 391" marker-end="url(#arrow)"/>
-  <g class="anim docs">
+  <g>
   <rect class="neutral" x="30" y="96" width="200" height="160" rx="12"/>
+  <rect class="glow glow-docs" x="26" y="92" width="208" height="168" rx="15"/>
   <text class="label" x="44" y="122">Your documents</text>
   <text class="mono" x="44" y="146">equipment.md</text>
   <text class="mono" x="44" y="164">leave.md</text>
@@ -65,16 +68,18 @@
   <text class="small" x="44" y="200">+ a brief, if you like:</text>
   <text class="small" x="44" y="218">who asks, focus, skip</text>
   </g>
-  <g class="anim writer">
+  <g>
   <rect class="llm" x="270" y="96" width="200" height="160" rx="12"/>
+  <rect class="glow glow-writer" x="266" y="92" width="208" height="168" rx="15"/>
   <text class="label" x="284" y="122">1. A model writes</text>
   <text class="mono" x="284" y="146">gemma3:4b</text>
   <text class="small" x="284" y="164">32 candidate questions,</text>
   <text class="small" x="284" y="182">each with an answer and</text>
   <text class="small" x="284" y="200">the quote that proves it</text>
   </g>
-  <g class="anim checker">
+  <g>
   <rect class="llm" x="510" y="96" width="200" height="160" rx="12"/>
+  <rect class="glow glow-checker" x="506" y="92" width="208" height="168" rx="15"/>
   <text class="label" x="524" y="122">2. Another model checks</text>
   <text class="mono" x="524" y="146">qwen3:4b + code checks</text>
   <text class="small" x="524" y="164">round trip: 10</text>
@@ -83,8 +88,9 @@
   <text class="small" x="524" y="218">code checks: 3</text>
   <text class="small" x="524" y="236">23 dropped in all</text>
   </g>
-  <g class="anim golden">
+  <g>
   <rect class="search" x="750" y="96" width="180" height="160" rx="12"/>
+  <rect class="glow glow-golden" x="746" y="92" width="188" height="168" rx="15"/>
   <text class="label" x="764" y="122">golden.json</text>
   <text class="small" x="764" y="146"></text>
   <text class="count" x="764" y="164">8 records</text>
@@ -93,8 +99,9 @@
   <text class="small" x="764" y="218">4 reworded</text>
   <text class="small" x="764" y="236">each with its quote</text>
   </g>
-  <g class="anim judge">
+  <g>
   <rect class="llm" x="30" y="306" width="280" height="170" rx="12"/>
+  <rect class="glow glow-judge" x="26" y="302" width="288" height="178" rx="15"/>
   <text class="label" x="44" y="332">3. Two more models judge it</text>
   <text class="small" x="44" y="356">code first, then gemma4:latest and</text>
   <text class="small" x="44" y="374">gemma3:4b, blind; an adjudicator</text>
@@ -108,8 +115,9 @@
   <rect class="unsure" x="185" y="444" width="81" height="26" rx="13"/>
   <text class="chip" x="196" y="462">unsure 0</text>
   </g>
-  <g class="anim review">
+  <g>
   <rect class="neutral" x="340" y="306" width="280" height="170" rx="12"/>
+  <rect class="glow glow-review" x="336" y="302" width="288" height="178" rx="15"/>
   <text class="label" x="354" y="332">4. A person reviews</text>
   <text class="mono-s" x="354" y="356">rag-titan golden review golden.json</text>
   <text class="small" x="354" y="374">the 3 to fix come first, with reasons;</text>
@@ -117,8 +125,9 @@
   <text class="small" x="354" y="410">left out "Trips abroad also need the</text>
   <text class="small" x="354" y="428">approval of the finance office."</text>
   </g>
-  <g class="anim evaluate">
+  <g>
   <rect class="search" x="650" y="306" width="280" height="170" rx="12"/>
+  <rect class="glow glow-evaluate" x="646" y="302" width="288" height="178" rx="15"/>
   <text class="label" x="664" y="332">5. Evaluate your RAG</text>
   <text class="mono-s" x="664" y="356">rag-titan evaluate --golden</text>
   <text class="mono-s" x="664" y="374">  golden.json --files docs/</text>

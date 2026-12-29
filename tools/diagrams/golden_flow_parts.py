@@ -1,13 +1,14 @@
 """Drawing parts shared by the golden diagrams (make_golden_flow.py, make_judge_flow.py).
 
-A card fades in at its own time, so the flow reads step by step; with "reduce motion" every
-card is shown at once (the style of brief_flow_parts.py).
+Every card and arrow is always shown, so any frame (and a viewer that does not animate) shows
+the whole diagram. A blue outline lights the cards in order, so the flow reads step by step;
+with "reduce motion" it is off (the style of brief_flow_parts.py).
 """
 
 from xml.sax.saxutils import escape
 
 from brief_flow_parts import STYLE as BRIEF_STYLE
-from brief_flow_parts import show_at
+from brief_flow_parts import glow_at, outline
 
 STYLE = BRIEF_STYLE + """
 .mono-s { font: 11.5px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #0f172a; }
@@ -21,22 +22,23 @@ CHIP_COLORS = {"pass": "pass", "fix": "fix", "unsure": "unsure"}
 
 def card(name, start, box, title, lines):
     """
-    One card that fades in at start; returns (css, svg lines).
+    One card whose outline lights up at start; returns (css, svg lines).
 
     Args:
         name: a css-safe name, unique in the image.
-        start: second of the loop the card appears.
+        start: second of the loop its outline lights up.
         box: (css class, x, y, width, height).
         title: the bold first line.
         lines: [(css class, text)] under the title, 18 px apart.
     """
     kind, x, y, width, height = box
-    svg = [f'<g class="anim {name}">',
+    svg = ["<g>",
            f'<rect class="{kind}" x="{x}" y="{y}" width="{width}" height="{height}" rx="12"/>',
+           outline(name, x, y, width, height),
            f'<text class="label" x="{x + 14}" y="{y + 26}">{escape(title)}</text>']
     for i, (css, text) in enumerate(lines):
         svg.append(f'<text class="{css}" x="{x + 14}" y="{y + 50 + i * 18}">{escape(text)}</text>')
-    return show_at(name, start), svg + ["</g>"]
+    return glow_at(name, start), svg + ["</g>"]
 
 
 def chips(x, y, counts):
@@ -83,7 +85,7 @@ def frame(size, title, desc, css, body):
         size: (width, height).
         title: the title of the image, for screen readers.
         desc: what the image shows, in words.
-        css: the extra css (the cards' animations).
+        css: the extra css (the outlines' animations).
         body: the svg lines inside.
     """
     width, height = size
