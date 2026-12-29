@@ -17,6 +17,8 @@ TYPE_SECONDS = 1.6
 LINE_SECONDS = 0.45
 PAUSE_SECONDS = 0.9   # after typing, before the output appears
 HOLD_SECONDS = 4.0    # how long the finished terminal stays on screen
+GOLDEN_KEYS = ('"question":', '"expected_answer":', '"quote":', "First question:", "Answer:",
+               "Evidence:")
 
 STYLE = """
 .t { font: 14px ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre; }
@@ -57,8 +59,13 @@ def line_color(line):
         return "#86efac" if line.endswith("none") else "#fdba74"
     if line.startswith("Regressions") or line.strip() == "1":
         return "#fca5a5"
-    if "not measured" in line or "Provisional" in line:
+    if ("not measured" in line or "Provisional" in line
+            or line.startswith("Not checked by a person")):
         return "#fde68a"
+    if line.startswith("Golden set:") or line.lstrip().startswith("accepted "):
+        return "#86efac"
+    if line.lstrip().startswith(GOLDEN_KEYS):   # what a golden question is made of
+        return "#e2e8f0"
     return "#94a3b8"
 
 

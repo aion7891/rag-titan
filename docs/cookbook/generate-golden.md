@@ -11,6 +11,71 @@ model writes questions from your documents and a **different** model checks each
 questions that pass every check are written as accepted. They still start with
 `"validated": false`: a person has not looked at them yet.
 
+## Quick start: a golden set in 3 steps
+
+```text
+your documents ──► gemma3:4b writes ──► qwen3:4b checks ──► golden.json
+                   questions, answers    every one, drops      ready to
+                   and quotes            the bad ones          review
+```
+
+**1. Install** rag-titan and two small models:
+
+```bash
+pip install rag-titan
+ollama pull gemma3:4b
+ollama pull qwen3:4b
+```
+
+**2. Put your documents in a folder** called `docs/`. To try it first, download three short
+example policies:
+
+[Download the example policies](../assets/cookbook/generate/policies.zip){ .md-button }
+
+The ZIP also holds `make_golden.py` and the model replies of the run shown below, so your
+first run replays them in a few seconds and prints exactly the same output. To ask the
+models yourself, delete the `.rag_titan_eval` folder.
+
+**3. Generate**, with one command or a few lines of Python:
+
+=== "Command line"
+
+    ![rag-titan golden writes and checks questions from three policy documents, then golden.json shows the first question, its answer and the evidence quote](../assets/images/eval-terminal/golden-cli.svg)
+
+    ```bash
+    export LLM_PROVIDER=ollama LLM_MODEL=gemma3:4b
+    rag-titan golden --files docs/ --size 12 --verifier-model qwen3:4b
+    ```
+
+=== "Python"
+
+    ![A Python script calls generate_golden on three policy documents and prints the first accepted question, its answer and the evidence quote](../assets/images/eval-terminal/golden-python.svg)
+
+    ```python
+    from rag_titan.evaluation import generate_golden
+    from rag_titan.llm import OllamaLLM
+
+    result = generate_golden(
+        files=["docs/"],                  # your documents
+        size=12,                          # how many questions you want
+        llm=OllamaLLM("gemma3:4b"),       # writes the questions
+        verifier=OllamaLLM("qwen3:4b"),   # checks every one
+    )
+
+    first = result["questions"][0]
+    print("First question:", first["question"])
+    print("Answer:", first["expected_answer"])
+    print("Evidence:", first["expected_evidence"][0]["quote"])
+    ```
+
+**You get `golden.json`:** every question with its expected answer and the quote from your
+documents that proves it. Questions the checker was unsure about are left out: they wait in
+`golden.candidates.jsonl` (add `--include-review` to have them in the file). Before you trust
+the set, [look at a sample](#3-review-a-sample). On your own documents, or once the recorded
+replies are deleted, the questions differ: models never answer the same way twice.
+
+The rest of this page explains each step in detail.
+
 ## What happens to each question
 
 1. **Facts first.** The writing model lists facts from one passage, each with a quote. Code
@@ -46,7 +111,7 @@ accepted, 0.6 to 0.9 waits for review, and anything lower is dropped. See the
 
 Put your documents in a folder. To follow along exactly, download the three short company
 policies of this recipe (travel, laptops and phones, leave; about 170 words each). The ZIP
-unzips into a `docs/` folder:
+unzips into a `docs/` folder, `make_golden.py` and the recorded replies in `.rag_titan_eval/`:
 
 [Download the example policies](../assets/cookbook/generate/policies.zip){ .md-button }
 
@@ -75,8 +140,10 @@ Not checked by a person yet: review a sample before you trust the scores.
 ```
 
 Recorded from a real run on a laptop (5.9 minutes, 22 real calls to gemma3:4b and 28 to
-qwen3:4b; shown here as the free replay from the cache, which counts every reply as cached). Models do not answer the same way twice, so your
-questions and numbers will differ.
+qwen3:4b). The output above is the free replay of its recorded replies, which counts every
+reply as cached: the same thing you see when you run the command in the unzipped folder.
+Delete `.rag_titan_eval` to ask the models yourself; they do not answer the same way twice,
+so your questions and numbers will differ.
 
 **Asked for 12, got 8.** 4 written questions were accepted, and 4 rewrites of them make up the
 styles: 2 in other words, 1 as keywords, 1 with a typo. Most candidates fail a check, and that is

@@ -49,6 +49,7 @@ exclude_docs: |
   assets/cookbook/handbook.md
   assets/cookbook/your-rag/documents/
   assets/cookbook/generate/documents/
+  assets/cookbook/generate/recorded-replies.sqlite
   assets/cookbook/your-rag/expected/scorecard.md
   assets/cookbook/weakness-map/expected/report.md
   assets/cookbook/any-rag/documents/
