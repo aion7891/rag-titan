@@ -47,6 +47,15 @@ and `nomic-embed-text` pulled) and `--check` skips it.
 Run `--check` after changing the evaluator or the starter data. `terminal_svg.py`
 draws the terminal (typing, line timing, colours) in the style of `cli.svg`.
 
+The two demos of recipe 8 (`golden-cli.svg`, `golden-python.svg`, defined in
+`golden_demos.py`) replay a real golden-set run from
+`docs/assets/cookbook/generate/recorded-replies.sqlite`, with Ollama pointed at a closed
+port, so they redraw in seconds and `--check` covers them. When the generator's prompts
+change, the replies no longer match (`tests/test_golden_quickstart.py` fails): run the
+recipe again with Ollama, copy its `.rag_titan_eval/cache.sqlite` over the replies file,
+redraw the demos and run `python tools/cookbook/build_generate_kit.py` to rebuild the
+download.
+
 # Evaluation flow image
 
 `make_eval_flow.py` draws `docs/assets/images/eval-flow.svg`: your RAG → your logs →

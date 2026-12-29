@@ -1,19 +1,22 @@
 """Draw the animated terminal demos of the evaluation cookbook.
 
 It RUNS the real `rag-titan evaluate` and `inspect_report.py` on the cookbook
-starter data, so every line in a demo is real output.
+starter data, and replays the recorded golden-set run of recipe 8
+(golden_demos.py), so every line in a demo is real output.
 
     python tools/diagrams/make_terminal_demos.py           # draw all demos
     python tools/diagrams/make_terminal_demos.py --check   # fail if any is out of date
     python tools/diagrams/make_terminal_demos.py --live    # redraw the Ollama demo (needs Ollama)
 """
 
+import os
 import shutil
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
+import golden_demos
 from terminal_svg import render
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -98,9 +101,14 @@ DEMOS = {
     ),
 }
 
+DEMOS.update(golden_demos.DEMOS)   # recipe 8, replayed from its recorded replies
+
 # demos that run in a kit folder instead of the starter data
 KIT = {"complete-guide": DATA / "your-rag", "weakness-map": DATA / "weakness-map",
        "any-rag": DATA / "any-rag"}
+
+# commands run as they are; anything else must be a command of the virtualenv
+SHELL_TOOLS = {"python": sys.executable, "head": "head", "cat": "cat", "ls": "ls"}
 
 # demos that call Ollama: answers change between runs, so they are only
 # redrawn with --live and never compared by --check
@@ -116,16 +124,27 @@ def tool_path(name):
     return str(found)
 
 
-def run_commands(commands, folder):
-    """Run the commands in folder and return [(command, output lines)]."""
-    results, last_code = [], 0
+def run_commands(commands, folder, env=None):
+    """Run the commands in folder and return [(command, output lines)].
+
+    Args:
+        commands: the shell lines; "export NAME=value ..." sets variables for the next ones.
+        folder: where they run.
+        env: their environment (None: this process's).
+    """
+    results, last_code, env = [], 0, dict(env or os.environ)
     for command in commands:
         if command.startswith("#") or command == "echo $?":
             results.append((command, [] if command.startswith("#") else [str(last_code)]))
             continue
         words = command.split()
-        program = {"python": sys.executable, "head": "head"}.get(words[0]) or tool_path(words[0])
-        done = subprocess.run([program] + words[1:], cwd=folder, capture_output=True, text=True)
+        if words[0] == "export":
+            env.update(word.split("=", 1) for word in words[1:])
+            results.append((command, []))
+            continue
+        program = SHELL_TOOLS.get(words[0]) or tool_path(words[0])
+        done = subprocess.run([program] + words[1:], cwd=folder, capture_output=True, text=True,
+                              env=env)
         if done.stderr.strip():
             raise ValueError(f"'{command}' printed an error:\n{done.stderr}")
         last_code = done.returncode
@@ -137,14 +156,17 @@ def build(name):
     """Run one demo in a fresh copy of the starter data and return its SVG text."""
     title, description, commands = DEMOS[name]
     with tempfile.TemporaryDirectory() as folder:
-        if name in KIT:
+        env = None
+        if name in golden_demos.DEMOS:
+            env = golden_demos.prepare(folder)
+        elif name in KIT:
             folder = shutil.copytree(KIT[name], Path(folder) / "kit",
                                      ignore=shutil.ignore_patterns("expected", "__pycache__"))
         else:
             extras = ["inspect_report.py", "check_golden.py", "live_evaluation.py", "handbook.md"]
             for path in list(DATA.glob("*.json")) + [DATA / extra for extra in extras]:
                 shutil.copy(path, folder)
-        demo = run_commands(commands, folder)
+        demo = run_commands(commands, folder, env)
     return render(f"rag-titan: {title}", description, demo)
 
 
