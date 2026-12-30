@@ -15,6 +15,7 @@ From strict to loose: a person checked this question; a person checked a random 
 its batch and found few errors; the golden judge's panel passed it; only the models checked it.
 A judge pass counts only while the record is the one that was judged: change its question,
 answer, facts or evidence and it waits for the judge again (record_fingerprint).
+trust_notice() says in one line how a set was checked and how many questions are scored.
 """
 
 import hashlib
@@ -105,3 +106,50 @@ def _number(value, missing=0.0):
     if isinstance(value, (int, float)) and not isinstance(value, bool):
         return value
     return missing
+
+
+def trust_notice(records, used, level, path):
+    """
+    "50 questions: 0 checked by a person, 41 passed the judge, 6 to fix, 3 unsure; scored on
+    41 (level judged)." and where to review the rest.
+
+    Args:
+        records: every golden record.
+        used: the records scored.
+        level: the name of the level used (yes, batch, judged or auto).
+        path: the golden file.
+    """
+    person = sum(record.get("validated") is True for record in records)
+    verdicts = [_status(record) for record in records]
+    parts = [f"{person} checked by a person"]
+    if verdicts.count(None) < len(verdicts):
+        parts += [f"{verdicts.count('pass')} passed the judge", f"{verdicts.count('fix')} to fix",
+                  f"{verdicts.count('unsure')} unsure"]
+    accepted = sum(_accepted(record) for record in records)
+    parts.append(f"{accepted} accepted by the generator")
+    if verdicts.count(None):
+        parts.append(f"{verdicts.count(None)} not judged")
+    lines = [f"{len(records)} questions: {', '.join(parts)}; scored on {len(used)} "
+             f"(level {level})."]
+    if len(used) < len(records):
+        lines.append(f"Review the others: rag-titan golden review {path}")
+    return "\n".join(lines)
+
+
+def _accepted(record):
+    """True when the generator accepted the record (method auto, confidence high enough)."""
+    validation = record.get("validation") if isinstance(record.get("validation"), dict) else {}
+    confidence = validation.get("confidence")
+    return validation.get("method") == "auto" and isinstance(confidence, (int, float)) \
+        and not isinstance(confidence, bool) and confidence >= AUTO_MIN
+
+
+def _status(record):
+    """The judge's status of this very record, or None (not judged, or changed since)."""
+    validation = record.get("validation") if isinstance(record.get("validation"), dict) else {}
+    judge = validation.get("judge") if isinstance(validation.get("judge"), dict) else {}
+    if judge_passed(record):
+        return "pass"
+    if judge.get("record") == record_fingerprint(record):
+        return judge.get("status")
+    return None

@@ -94,6 +94,11 @@ def _load_files(files):
     return texts
 
 
+def expand_files(files):
+    """The file paths (as texts) of files and folders: every supported file of a folder."""
+    return [str(path) for path in _expand([files] if isinstance(files, (str, Path)) else files)]
+
+
 def _expand(files):
     """The file paths, with every folder replaced by its supported files, in a fixed order."""
     paths = []
