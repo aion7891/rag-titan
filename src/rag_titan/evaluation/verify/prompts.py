@@ -56,7 +56,27 @@ object: {"answers": [{"passage": number, "quote": "the exact words you quoted"}]
 the ones you said are on the topic but do not answer it. Use empty lists when you said no
 passage fits. Reply with only the JSON object."""}
 
+# A multi-hop question describes its first hop ("the router that comes with a 30-month
+# warranty"): in benchmark B1 another router had that warranty too, and the question was accepted.
+FIRST_HOP = {"version": "fh-2", "text": """\
+A question describes a thing by some details, without naming it, and asks one more fact about
+it. The question means the thing of the passage marked MEANT. Read the numbered passages.
+Which of them, each on its own, describe a different thing that has every detail the question
+gives about it? The passage does not need to give the fact the question asks. A passage about
+another kind of thing, or that misses one detail, does not fit. Reply with a JSON object:
+{"fits": [{"passage": number, "name": "the name of that thing, as the passage writes it"}]},
+or {"fits": []} when none fits."""}
+FIRST_HOP_REMINDER = ('Reply with only the JSON object, for example {"fits": [{"passage": 2, '
+                      '"name": "..."}]} or {"fits": []}. No other text.')
+# qwen3:4b often judged the passages in words (B1): its words are turned into the JSON
+FIRST_HOP_JSON = {"version": "fh-json-1", "text": """\
+You judged numbered passages in words: which describe a different thing that fits a question.
+Turn your judgement into a JSON object: {"fits": [{"passage": number, "name": "the thing's
+name"}]}, with the passages you said fit, or {"fits": []} when you said none fits. Reply with
+only the JSON object."""}
+
 VERSIONS = {"round_trip": ROUND_TRIP["version"], "closed_book": CLOSED_BOOK["version"],
             "near_miss": NEAR_MISS["version"], "answers": ANSWERS["version"],
             "alternatives": ALTERNATIVES["version"],
-            "alternatives_json": ALTERNATIVES_JSON["version"]}
+            "alternatives_json": ALTERNATIVES_JSON["version"],
+            "first_hop": FIRST_HOP["version"], "first_hop_json": FIRST_HOP_JSON["version"]}

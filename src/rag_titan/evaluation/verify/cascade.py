@@ -14,7 +14,8 @@ The verification cascade of a written question, cheapest check first.
    passages gets the copies of its evidence sentences instead (verify/copies.py, code only): a
    copy that says something else is a conflict. A multi-hop question also gets its other second
    hops (verify/hops.py): another passage with the shared term that gives another answer means
-   several right answers, so it waits for review (tag "several_answers")
+   several right answers, so it waits for review (tag "several_answers"), and so does one whose
+   description fits another thing too (verify/first_hop.py, tag "ambiguous_first_hop")
 5. type: the type is confirmed from the record, then tested (verify/by_type.py): a numeric
    answer's numbers are in the quotes, every passage of a comparison or summary gives a
    required fact, no passage alone answers a multi-hop question (else it becomes a one-passage
@@ -39,6 +40,7 @@ from rag_titan.evaluation.verify.confidence import (
     round_trip_factor,
 )
 from rag_titan.evaluation.verify.copies import find_copies
+from rag_titan.evaluation.verify.first_hop import find_other_first_hops, first_hop_note
 from rag_titan.evaluation.verify.hops import find_other_hops
 
 CHECKS = ["quote", "code_checks", "round_trip", "closed_book", "alternatives", "type"]
@@ -86,7 +88,7 @@ def verify_question(record, verifier, index, same_model, keep_parametric=False,
     value = confidence(factors)
     checked = {**record, **_other_evidence(found), **_hops(record, index),
                **_without_signals(difficulty(record, index))}
-    waits = found["conflicts"] or found.get("other_answers")
+    waits = found["conflicts"] or found.get("other_answers") or found.get("other_first_hops")
     decision = "review" if waits else decide(value, accept_at, review_at)
     if decision == "accept" and not found["checked"]:
         decision = "review"  # check 4 could not run: other passages may answer it differently
@@ -112,16 +114,21 @@ def low_confidence(value, factors):
 def _check4(verifier, record, index):
     """
     Check 4: other passages for one passage; for several, the copies of the evidence sentences
-    (verify/copies.py), and for multi-hop also the other second hops (verify/hops.py).
+    (verify/copies.py), and for multi-hop also the other second hops (verify/hops.py) and the
+    other things its first hop's description fits (verify/first_hop.py).
     """
     if len(index.gold(record)) <= 1:
         return find_alternatives(verifier, record, index)
     found = find_copies(record, index)
-    hops = find_other_hops(verifier, record, index) \
-        if record.get("task_type") == "multi_hop" else None
+    if record.get("task_type") != "multi_hop":
+        return {**found, "other_answers": []}
+    hops = find_other_hops(verifier, record, index) or {}
     for key in ("alternative_evidence", "related_evidence", "conflicts"):
-        found[key] += (hops or {}).get(key, [])
-    found["other_answers"] = (hops or {}).get("other_answers", [])
+        found[key] += hops.get(key, [])
+    found["other_answers"] = hops.get("other_answers", [])
+    first = find_other_first_hops(verifier, record, index)
+    found["other_first_hops"] = first["other_first_hops"]
+    found["checked"] = found["checked"] and first["checked"]
     return found
 
 
@@ -129,6 +136,7 @@ def _check4_tags(found):
     """The tags check 4 leaves on a question."""
     return (["conflict"] if found["conflicts"] else []) + \
         (["several_answers"] if found.get("other_answers") else []) + \
+        (["ambiguous_first_hop"] if found.get("other_first_hops") else []) + \
         ([] if found["checked"] else ["alternatives_unchecked"])
 
 
@@ -171,6 +179,8 @@ def _result(record, decision, value, factors, why, trip, book, tags=(), found=No
         note = (f"several answers: {first['doc_id']}@{first['start']}-{first['end']} also has "
                 f"the shared term and answers {first['answer'][:80]!r}: list every answer or "
                 "ask so that only one fits")
+    elif found and found.get("other_first_hops"):
+        note = first_hop_note(found)
     elif type_note:
         note = type_note
     elif found and not found["checked"] and decision == "review":
@@ -181,6 +191,7 @@ def _result(record, decision, value, factors, why, trip, book, tags=(), found=No
         "alternatives": len(found["alternative_evidence"]),
         "related": len(found["related_evidence"]), "conflicts": len(found["conflicts"]),
         "other_answers": len(found.get("other_answers") or []),
+        "other_first_hops": len(found.get("other_first_hops") or []),
         "unverified": found["unverified"]}
     return {"record": record, "decision": decision, "confidence": value, "factors": factors,
             "dropped_because": why, "round_trip": trip["answer"],

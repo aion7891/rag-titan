@@ -8,6 +8,7 @@ from rag_titan.evaluation.verify.prompts import (
     ALTERNATIVES,
     ANSWERS,
     CLOSED_BOOK,
+    FIRST_HOP,
     NEAR_MISS,
     ROUND_TRIP,
 )
@@ -67,6 +68,8 @@ def verifier_reply(messages):
         return json.dumps({"answers": []})
     if system == ALTERNATIVES["text"]:
         return json.dumps({"answers": [], "related": []})
+    if system == FIRST_HOP["text"]:
+        return json.dumps({"fits": []})
     raise AssertionError(f"unexpected prompt: {system[:40]}")
 
 

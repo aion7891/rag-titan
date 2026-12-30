@@ -125,7 +125,7 @@ A multi-hop record keeps the writer's order: its evidence starts with the first 
 |---|---|---|
 | round trip | answers the question from the evidence alone | it misses a required fact (whole words: "7 hours" is not in "37 hours"), or it says it cannot answer; a record whose facts all repeat the question needs token F1 0.5 or more with the expected answer instead |
 | closed book | answers without any document | it answers right: the question tests memory, not your documents (unless `keep_parametric`) |
-| alternatives | one passage of evidence: judges the 10 best other passages (BM25) in one call, which answer it, with a quote, and which are only on the topic; several: [copies and second hops](#check-4-for-several-passages) | never drops; a passage that answers differently is a **conflict**, and the question waits for review; so does a question whose check could not be read |
+| alternatives | one passage of evidence: judges the 10 best other passages (BM25) in one call, which answer it, with a quote, and which are only on the topic; several: [copies, second hops and first hops](#check-4-for-several-passages) | never drops; a passage that answers differently is a **conflict**, and the question waits for review; so does a question whose check could not be read |
 | type | code confirms the type from the record, then tests it | a numeric answer's numbers are not in the quote; a comparison or summary passage gives no required fact; a multi-hop question one passage answers alone (factor 0.6) |
 
 **Alternatives.** Policies repeat: the same rule in two handbooks. A RAG that retrieves the
@@ -168,16 +168,16 @@ evidence passages) and a multi-hop one `evidence_order` (its spans, first hop fi
 
 ### Check 4 for several passages
 
-No single other passage can stand in for evidence in two passages, so two other checks run
+No single other passage can stand in for evidence in two passages, so other checks run
 instead:
 
 | Check | How | Result |
 |---|---|---|
 | copies (`verify/copies.py`, code only) | for each evidence sentence, sentences elsewhere that name its subject (the first name or code in it) and share half of its content words or more | words only left out or added: `alternative_evidence`; a word or number replaced ("costs 375 euros" where the sheet says "costs 347 euros"): a **conflict**, the question waits for review |
 | second hops (`verify/hops.py`, multi-hop) | every other passage that holds the shared term (5 at most) gets the round trip together with the first hop | the same answer: an alternative; **another answer**: the question has several right answers and waits for review, tagged `several_answers`; "cannot answer": related |
+| first hop (`verify/first_hop.py`, multi-hop) | code picks the 10 best other passages (BM25) that hold no evidence, name no shared term and hold every number of the question; the checker sees them with the first hop in one call and names each other thing that fits every detail (a reply in words is turned into JSON by a short second call); code keeps a name only if its passage has it word for word and it is of the question's kind (a "router" for a question about a router, any kind for a "device") | another thing fits ("the router with a 30-month warranty": two routers have one): the question waits for review, tagged `ambiguous_first_hop`; a reply that can't be read: review too |
 
-A copy in other words is not found, and a first-hop description that fits several products
-("the router with a 30-month warranty") is not caught: see [B1](#benchmark-b1).
+A copy in other words is not found: see [B1](#benchmark-b1).
 
 ## Confidence
 
@@ -419,28 +419,29 @@ and neither says both. Code also scores:
 | rewrites kept | a rewrite's original is in the set, with the same answer, evidence and required facts |
 
 Run with **gemma4** writing and qwen3:4b checking, 150 questions asked, 30 catalogs, 40 people
-pages, seed 7 (190 documents). gemma3:4b wrote no linked question that passed, in 18 tries on a
+pages, seed 7 (190 documents), with rag-titan 0.16.6 (its first-hop check). gemma3:4b wrote no linked question that passed, in 18 tries on a
 small version of the corpus: it used one passage only, compared different kinds of values, or
 cited "passage A2". A writer of gemma4's size is the smallest that works here.
 
 | Result | Value | 95% lower bound | Target |
 |---|---|---|---|
-| answer precision | **114 / 114** | 96.7% | 97% or more |
-| evidence precision | **114 / 114** | 96.7% | 99% or more |
-| comparisons right | **10 / 10** | 72.2% | |
+| answer precision | **113 / 113** | 96.7% | 97% or more |
+| evidence precision | **113 / 113** | 96.7% | 99% or more |
+| comparisons right | **9 / 9** | 70.1% | |
 | rewrites that kept their labels | **45 / 45** (22 paraphrase, 15 keyword, 8 noisy) | 92.1% | |
 | unanswerable validity | 9 / 10, and 1 to check by hand (a product the corpus does not have) | | 98% or more |
-| questions waiting for review that are right | 16 / 17 | | |
-| alternative recall, written questions | **16 / 18** (precision 19 / 19) | | 90% or more |
+| questions waiting for review that are right | 17 / 18 | | |
+| alternative recall, written questions | **17 / 19** (precision 20 / 20) | | 90% or more |
 | conflict recall, written questions | **20 / 22** (precision 20 / 23) | | |
 | conflicts accepted, written questions | **2** | | 0 |
-| multi-hop validity | **0 / 1** | | 90% or more |
-| yield | 32%: 80 written questions accepted, 24 waiting for review, of 252 candidates | | |
+| multi-hop validity | **1 / 2** | | 90% or more |
+| yield | 31%: 80 written questions accepted, 25 waiting for review, of 254 candidates | | |
 
-Accepted by type: fact 55, procedural 23, numeric 17, comparison 10, conditional 9,
-unanswerable 10, multi-hop 1; plus 45 rewrites. A first run from an empty cache took 4.2 hours on
+Accepted by type: fact 51, procedural 26, numeric 18, comparison 9, conditional 9,
+unanswerable 10, multi-hop 2; plus 45 rewrites. A first run from an empty cache took 4.2 hours on
 a laptop (about 1,100 model calls). Rewrites repeat their original's check 4, so they are
-counted apart: 9 have copies, and 2 of them are accepted on a conflict (their originals').
+counted apart: 5 have copies, and 2 of them are accepted on a conflict (their originals').
+The 0.16.6 rerun replayed most replies from that cache.
 
 What the runs found, and what changed because of it:
 
@@ -460,13 +461,15 @@ What the runs found, and what changed because of it:
 
 What these numbers do **not** show:
 
-- **Multi-hop is not ready to trust.** Of the 8 multi-hop questions gemma4 wrote that were not
-  dropped, 1 was accepted, and it is wrong: "Where is the router that comes with a 30-month
-  warranty assembled?" fits several routers, and no check sees that the first hop is
-  ambiguous. 6 of the 7 waiting for review are built on a changed copy, which is why they wait;
-  the 7th is a right designer question. gemma4 mostly hops through catalog copies, and half of
-  B1's copies are changed, far more than in most document sets. Review every multi-hop question
-  before you use it.
+- **Multi-hop still needs review.** gemma4 wrote 9 multi-hop questions that were not dropped.
+  Before 0.16.6, the one accepted was wrong: "Where is the router that comes with a 30-month
+  warranty assembled?" fits two routers. The [first-hop check](#check-4-for-several-passages)
+  now sends it to review, naming the other router, and flags the two "scanner whose case is
+  made of walnut wood" questions too (two scanners have one). 2 are accepted now: one right
+  (a lamp reset in 14 seconds), one wrong. "If the Quirro B9 router costs 109 euros, how much
+  does the Taskon V5 drone cost?" names both products, and its condition adds nothing: no check
+  sees that yet. The other 7 wait for review, mostly because they hop through a changed
+  catalog copy. Review every multi-hop question before you use it.
 - **Copies in other words.** The copy check compares words; a copy that rephrases a fact is not
   found, and one that both adds and leaves out words counts as a conflict (a person looks).
 - **Small samples.** 10 comparisons only prove precision above 72% at 95% confidence.
