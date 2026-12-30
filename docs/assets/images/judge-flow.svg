@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500"
      width="960" height="500" role="img" aria-labelledby="title desc">
   <title id="title">How the golden judge checks a record</title>
-  <desc id="desc">Code checks a record first, with no model. Then gemma4:latest and gemma3:4b label it blind, from the same message. Code compares them; an adjudicator settles what they disagree on. Checks decided by: code 22, judges 33, adjudicator 9. Status: pass 5, fix 3, unsure 0.</desc>
+  <desc id="desc">Code checks a record first, with no model. Then gemma4:latest and gemma3:4b label it blind, from the same message. Code compares them; an adjudicator settles what they disagree on. Checks decided by: code 22, judges 33, adjudicator 9. Status: pass 6, fix 2, unsure 0.</desc>
   <defs>
     <style>
 .bg { fill: #ffffff; stroke: #e2e8f0; }
@@ -119,9 +119,9 @@
   <rect class="glow glow-status" x="796" y="126" width="138" height="158" rx="15"/>
   <text class="label" x="814" y="156">Status</text>
   <rect class="pass" x="816" y="168" width="66" height="26" rx="13"/>
-  <text class="chip" x="827" y="186">pass 5</text>
+  <text class="chip" x="827" y="186">pass 6</text>
   <rect class="fix" x="816" y="204" width="59" height="26" rx="13"/>
-  <text class="chip" x="827" y="222">fix 3</text>
+  <text class="chip" x="827" y="222">fix 2</text>
   <rect class="unsure" x="816" y="240" width="81" height="26" rx="13"/>
   <text class="chip" x="827" y="258">unsure 0</text>
   </g>
@@ -130,7 +130,7 @@
   <rect class="glow glow-example" x="26" y="336" width="548" height="118" rx="15"/>
   <text class="label" x="44" y="366">A real fix from this run</text>
   <text class="small" x="44" y="390">"What steps must be taken prior to scheduling a professional journey?"</text>
-  <text class="small" x="44" y="408">the answer left out: "Trips abroad also need the approval of the finance office."</text>
+  <text class="small" x="44" y="408">the answer left out: "The requirement for finance office approval for trips abroad."</text>
   <text class="small" x="44" y="426">check failed: completeness</text>
   </g>
   <text class="small" x="30" y="482">Real counts: the 8 records of recipe 8, replayed from the recorded run. A judge only labels; code scores.</text>

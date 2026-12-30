@@ -10,12 +10,14 @@ questions, or score the logged data of any RAG system.
     rag-titan evaluate --input data.json --output report.json --baseline last_report.json
     rag-titan evaluate --files *.md --golden golden.json    # every stage, with the analysis
     rag-titan evaluate --runs logs.jsonl --golden golden.json --files docs/   # any RAG's logs
+    rag-titan evaluate --files docs/ --auto --judge   # golden set reused or written, then scored
 """
 
 import itertools
 from pathlib import Path
 
 from rag_titan.app import RAGTitan
+from rag_titan.cli_evaluate_auto import add_auto_options, check_auto_options, run_evaluate_auto
 from rag_titan.cli_evaluate_golden import (
     add_golden_option,
     check_golden_options,
@@ -58,6 +60,7 @@ def add_evaluate_command(commands):
     add_data_options(evaluate)
     add_golden_option(evaluate)
     add_runs_options(evaluate)
+    add_auto_options(evaluate)
 
 
 def add_data_options(evaluate):
@@ -108,6 +111,9 @@ def build_setups(args):
 
 def run_evaluate(args):
     """Print the report for `rag-titan evaluate`, then the questions that went wrong."""
+    if check_auto_options(args):
+        run_evaluate_auto(args, build_setups(args))
+        return
     if args.require_validated and not args.golden:
         raise SystemExit("rag-titan evaluate: --require-validated needs --golden")
     if args.runs:

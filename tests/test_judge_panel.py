@@ -33,8 +33,8 @@ def test_two_judges_that_agree_pass_the_record_without_the_adjudicator():
     referee = Judge({"decisions": []})
     verdict = run(Judge(clean()), Judge(clean()), referee)
     assert verdict["status"] == "pass" and verdict["score"] == 1.0
-    assert referee.sent == [] and verdict["calls"] == {"judge": 1, "reviewer": 1,
-                                                       "adjudicator": 0}
+    assert referee.sent == referee.asked_clear == []
+    assert verdict["calls"] == {"judge": 2, "reviewer": 2, "adjudicator": 0}   # labels, clear
     assert verdict["decided_by"]["faithfulness"] == "code"          # copied: code passed it
     assert verdict["decided_by"]["correctness"] == "judges" and verdict["reasons"] == []
 
@@ -42,8 +42,8 @@ def test_two_judges_that_agree_pass_the_record_without_the_adjudicator():
 def test_the_reviewer_is_blind_it_gets_the_same_message_as_the_judge():
     a, b = Judge(clean()), Judge(clean())
     run(a, b)
-    assert a.sent[0] == b.sent[0]
-    assert "UNIQUE-REASON-OF-A" not in json.dumps(b.sent)
+    assert a.sent[0] == b.sent[0] and a.asked_clear == b.asked_clear
+    assert "UNIQUE-REASON-OF-A" not in json.dumps(b.sent + b.asked_clear)
 
 
 def test_two_judges_that_both_fail_a_check_make_it_fix_with_a_reason():
@@ -80,10 +80,10 @@ def test_an_adjudicated_fail_keeps_the_failing_judge_score():
 
 
 def test_the_adjudicator_can_clear_a_check_one_judge_failed():
-    referee = Judge({"decisions": [{"check": "clear_question", "outcome": "pass",
-                                    "reason": "plain words"}]})
+    referee = Judge({"label": "yes", "reason": "plain words"})
     verdict = run(Judge(clean()), Judge(clean(clear={"label": "no"})), referee)
     assert verdict["scores"]["clear_question"] == 1.0 and verdict["status"] == "pass"
+    assert referee.sent == [] and len(referee.asked_clear) == 1     # clarity only, apart
 
 
 def test_a_decision_without_real_proof_is_unsure_and_a_person_decides():
@@ -100,13 +100,15 @@ def test_an_adjudicator_without_usable_json_leaves_the_dispute_unsure():
     referee = Judge("no idea", "still no idea")
     verdict = run(Judge(clean()), Judge(clean(clear={"label": "no"})), referee)
     assert verdict["status"] == "unsure" and verdict["labels"]["adjudicator"]["error"]
+    other = {"label": "no", "quote": "returned within 30 days", "passage": 2}
+    verdict = run(Judge(clean()), Judge(clean(single_answer=other)), Judge("no idea"))
+    assert verdict["status"] == "unsure" and verdict["labels"]["adjudicator"]["error"]
 
 
 def test_a_label_one_judge_did_not_give_is_a_dispute():
     reply = clean()
     del reply["clear"]
-    referee = Judge({"decisions": [{"check": "clear_question", "outcome": "pass",
-                                    "reason": "ok"}]})
+    referee = Judge({"label": "yes", "reason": "ok"})
     verdict = run(Judge(reply, reply), Judge(clean()), referee)
     assert verdict["decided_by"]["clear_question"] == "adjudicator"
 
@@ -124,8 +126,7 @@ def test_judges_agree_on_the_outcome_even_with_different_scores():
 def test_a_check_neither_judge_labelled_goes_to_the_adjudicator():
     reply = clean()
     del reply["clear"]
-    referee = Judge({"decisions": [{"check": "clear_question", "outcome": "fail",
-                                    "reason": "vague"}]})
+    referee = Judge({"label": "no", "reason": "vague"})
     verdict = run(Judge(reply, reply), Judge(reply, reply), referee)
     assert verdict["decided_by"]["clear_question"] == "adjudicator"
     assert verdict["scores"]["clear_question"] == 0.0

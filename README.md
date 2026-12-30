@@ -35,7 +35,7 @@
 - **Watch every step, in your browser.** The [RAG playground →](https://aion7891.github.io/rag-titan/rag-playground/) runs the real package (Pyodide) side by side for any chunker and RAG type, and lights up each step on a live flow diagram: click a step to see the chunks it found. Recorded answers work instantly; a live mode with your own Ollama is work in progress.
 - **PDF, Word, Markdown and text files**, with paragraphs, headings and pages kept for the chunkers.
 - **Measure, don't guess.** Compare any chunker with any RAG type on your own questions in one command (`rag-titan evaluate`): recall, MRR, nDCG, answered rate and p95 time, plus every step of a run with `--trace`. [Evaluating RAG →](https://aion7891.github.io/rag-titan/evaluation/)
-- **Generate your golden data.** No test questions yet? `rag-titan golden` writes them from your documents (question, answer and the quote that proves it), a second model checks each one, and `rag-titan golden judge` has two more models judge the set blind. A short brief says who asks and what to skip. [Golden data →](https://aion7891.github.io/rag-titan/cookbook/generate-golden/)
+- **Generate your golden data.** No test questions yet? `rag-titan golden` writes them from your documents (question, answer and the quote that proves it), a second model checks each one, and `rag-titan golden judge` has two more models judge the set blind. `rag-titan evaluate --files docs/ --auto --judge` does it all and scores your RAG, in one command. A short brief says who asks and what to skip. [Golden data →](https://aion7891.github.io/rag-titan/cookbook/generate-golden/)
 - **Find the stage that fails, in any RAG system.** Pass the logged outputs of your pipeline (rag-titan or not) and get 70+ metrics for chunking, embedding, retrieval, reranking, context, answers and end to end, a 0 to 100 scorecard, root-cause hints and regression checks. No LLM judge. [Evaluating every stage →](https://aion7891.github.io/rag-titan/stage-evaluation/)
 - **Easy to read, easy to change.** Short files, plain Python, and a docstring on every class. Swap any part by inheriting one base class.
 
@@ -133,7 +133,7 @@ proves it. Writing them by hand is slow. rag-titan writes them from your documen
 with a second model, and lets two more models judge the set before you trust it:
 
 <p align="center">
-  <a href="https://aion7891.github.io/rag-titan/cookbook/generate-golden/"><img src="https://cdn.jsdelivr.net/gh/aion7891/rag-titan@main/docs/assets/images/golden-flow.svg" alt="How rag-titan makes golden data: a model writes 32 candidate questions from 3 documents, another model and code checks drop 23, golden.json keeps 8, two blind judges mark 5 pass and 3 fix, a person reviews, then rag-titan evaluate uses only judged records" width="100%"></a>
+  <a href="https://aion7891.github.io/rag-titan/cookbook/generate-golden/"><img src="https://cdn.jsdelivr.net/gh/aion7891/rag-titan@main/docs/assets/images/golden-flow.svg" alt="How rag-titan makes golden data: a model writes 32 candidate questions from 3 documents, another model and code checks drop 23, golden.json keeps 8, two blind judges mark 6 pass and 2 fix, a person reviews, then rag-titan evaluate uses only judged records" width="100%"></a>
 </p>
 
 ```bash
@@ -143,6 +143,17 @@ rag-titan golden judge golden.json --files docs/                      # 2. two b
 rag-titan golden review golden.json                                   # 3. you fix what they found
 rag-titan evaluate --golden golden.json --files docs/ --require-validated judged
 ```
+
+Or all of it in one command: `golden.json` is used again (or written), judged, checked against
+your documents, and your RAG is scored on the questions the judges passed:
+
+```bash
+rag-titan evaluate --files docs/ --auto --judge
+```
+
+<p align="center">
+  <a href="https://aion7891.github.io/rag-titan/cli/#from-documents-to-a-score-in-one-command"><img src="https://cdn.jsdelivr.net/gh/aion7891/rag-titan@main/docs/assets/images/auto-flow.svg" alt="rag-titan evaluate --auto: golden.json is used again or written, the documents are compared with its fingerprints, two models judge it, it says what it trusts and scores the RAG" width="100%"></a>
+</p>
 
 Or from Python:
 
@@ -164,6 +175,7 @@ edit (who asks, what to focus on, what to skip), and `--brief golden-brief.md` u
 
 | See it run | Read |
 |---|---|
+| From documents to a score in one command: `evaluate --auto --judge` | [Command line →](https://aion7891.github.io/rag-titan/cli/#from-documents-to-a-score-in-one-command) |
 | Generate a golden set in 3 steps, from the command line or Python | [Recipe 8: Generate a golden set →](https://aion7891.github.io/rag-titan/cookbook/generate-golden/) |
 | Two blind models judge every record, and how accurate they are | [Judge your golden set →](https://aion7891.github.io/rag-titan/golden-judge/) |
 | Steer what is asked: who asks, focus, skip, out of scope | [Write a brief →](https://aion7891.github.io/rag-titan/golden-brief/) |

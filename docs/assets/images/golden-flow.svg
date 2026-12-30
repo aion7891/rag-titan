@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560"
      width="960" height="560" role="img" aria-labelledby="title desc">
   <title id="title">How rag-titan makes golden data</title>
-  <desc id="desc">From 3 documents, gemma3:4b writes 32 candidate questions; qwen3:4b and code checks drop 23; golden.json keeps 8. gemma4:latest and gemma3:4b judge them blind: pass 5, fix 3, unsure 0. A person reviews the rest, then rag-titan evaluate uses only judged records.</desc>
+  <desc id="desc">From 3 documents, gemma3:4b writes 32 candidate questions; qwen3:4b and code checks drop 23; golden.json keeps 8. gemma4:latest and gemma3:4b judge them blind: pass 6, fix 2, unsure 0. A person reviews the rest, then rag-titan evaluate uses only judged records.</desc>
   <defs>
     <style>
 .bg { fill: #ffffff; stroke: #e2e8f0; }
@@ -109,9 +109,9 @@
   <text class="small" x="44" y="410">checks decided by: code 22,</text>
   <text class="small" x="44" y="428">judges 33 · adjudicator 9</text>
   <rect class="pass" x="44" y="444" width="66" height="26" rx="13"/>
-  <text class="chip" x="55" y="462">pass 5</text>
+  <text class="chip" x="55" y="462">pass 6</text>
   <rect class="fix" x="118" y="444" width="59" height="26" rx="13"/>
-  <text class="chip" x="129" y="462">fix 3</text>
+  <text class="chip" x="129" y="462">fix 2</text>
   <rect class="unsure" x="185" y="444" width="81" height="26" rx="13"/>
   <text class="chip" x="196" y="462">unsure 0</text>
   </g>
@@ -120,10 +120,10 @@
   <rect class="glow glow-review" x="336" y="302" width="288" height="178" rx="15"/>
   <text class="label" x="354" y="332">4. A person reviews</text>
   <text class="mono-s" x="354" y="356">rag-titan golden review golden.json</text>
-  <text class="small" x="354" y="374">the 3 to fix come first, with reasons;</text>
+  <text class="small" x="354" y="374">the 2 to fix come first, with reasons;</text>
   <text class="small" x="354" y="392">a real one from this run: the answer</text>
-  <text class="small" x="354" y="410">left out "Trips abroad also need the</text>
-  <text class="small" x="354" y="428">approval of the finance office."</text>
+  <text class="small" x="354" y="410">left out "The requirement for finance</text>
+  <text class="small" x="354" y="428">office approval for trips abroad."</text>
   </g>
   <g>
   <rect class="search" x="650" y="306" width="280" height="170" rx="12"/>

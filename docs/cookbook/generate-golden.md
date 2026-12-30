@@ -13,7 +13,7 @@ questions that pass every check are written as accepted. They still start with
 
 ## Quick start: a golden set in 3 steps
 
-![How rag-titan makes golden data: gemma3:4b writes 32 candidate questions from 3 documents, qwen3:4b and code checks drop 23, golden.json keeps 8, two blind judges mark 5 pass and 3 fix, a person reviews, then rag-titan evaluate uses only judged records](../assets/images/golden-flow.svg)
+![How rag-titan makes golden data: gemma3:4b writes 32 candidate questions from 3 documents, qwen3:4b and code checks drop 23, golden.json keeps 8, two blind judges mark 6 pass and 2 fix, a person reviews, then rag-titan evaluate uses only judged records](../assets/images/golden-flow.svg)
 
 The picture is this recipe's real run. The 3 steps below give you `golden.json` (steps 1 and 2
 of the picture); [section 7](#7-let-two-other-models-judge-the-set) adds the judges.
@@ -480,17 +480,49 @@ rag-titan golden judge golden.json --files docs/
 
 ![Two blind judges check the 8 questions; a rerun calls no model; --check confirms every verdict is up to date](../assets/images/eval-terminal/golden-judge.svg)
 
-On the 8 questions above it passed 5 and marked 3 "fix". Two of those are real: their answer
-says a business trip needs the team lead's approval, and leaves out that **trips abroad also
-need the finance office**. qwen3:4b had accepted them. The third, "When must you submit a
-leave request?", was marked unclear by mistake: small judges sometimes call a question unclear
-because its answer is only in the documents.
+On the 8 questions above it passed 6 and marked 2 "fix". Both are real: their answer says a
+business trip needs the team lead's approval, and leaves out that **trips abroad also need the
+finance office**. qwen3:4b had accepted them.
 
 `rag-titan golden review golden.json` then shows the unsure and fix records first, with the
 judge's reasons, and `--require-validated judged` scores with the records it passed. The ZIP
 holds this run's replies too, but they replay only for the exact `gemma4:latest` and
 `gemma3:4b` builds that were recorded; with other builds the models really run (about 4
 minutes on a laptop).
+
+## 8. All in one command
+
+With rag-titan 0.16.6 or later, one command writes the set and judges it:
+
+```bash
+rag-titan golden --files docs/ --size 12 --verifier-model qwen3:4b --judge
+```
+
+![One command writes the golden set with gemma3:4b and qwen3:4b, then gemma4 and gemma3 judge it: pass 6, fix 2](../assets/images/eval-terminal/golden-one-command.svg)
+
+And one command goes from your documents to your RAG's score:
+
+```bash
+rag-titan evaluate --files docs/ --auto --judge
+```
+
+![rag-titan evaluate --auto: golden.json is used again or written, the documents are compared with its fingerprints, two models judge it, it says what it trusts and scores the RAG](../assets/images/auto-flow.svg)
+
+It uses `golden.json` when it is there and writes it when it is not (`--size`, default 50).
+With `--judge` the two judges check it, then it says what it trusts and scores your RAG on
+those questions only. On this recipe's documents it prints:
+
+```text
+The documents are the ones golden.json was written from.
+8 questions: 0 checked by a person, 6 passed the judge, 2 to fix, 0 unsure, 8 accepted by the generator; scored on 6 (level judged).
+Review the others: rag-titan golden review golden.json
+```
+
+followed by the report of [recipe 7](weakness-map.md). Run it again and nothing but your RAG
+calls a model: the set and its verdicts come from the cache. If a policy changes, it names
+the document (`Warning: the documents changed since golden.json was written: changed
+leave.md.`); `--regenerate` writes `golden-v2.json` and uses it. See the
+[command line](../cli.md#from-documents-to-a-score-in-one-command) for every option.
 
 ## How good are the labels?
 

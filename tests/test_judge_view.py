@@ -31,15 +31,14 @@ def test_the_evidence_passage_comes_first_and_is_marked():
 def test_only_the_keys_of_the_open_checks_are_asked():
     view = view_of(record())
     assert view["keys"] == ["claims", "answers_question", "facts", "missing_key_facts",
-                            "evidence_proves", "single_answer", "clear"]
+                            "evidence_proves", "single_answer"]    # clear: clarity.py
     text = render_view(view)
     filled = json.loads(text.split("from a passage.\n")[1].split("\nLabels:")[0])
     assert list(filled) == view["keys"]
     assert filled["claims"] == [{"n": 1, "label": "", "quote": ""},
                                 {"n": 2, "label": "", "quote": ""}]
     assert filled["single_answer"] == {"label": "", "quote": "", "passage": 0}
-    assert filled["clear"] == {"label": "", "reason": ""}
-    assert text.endswith("clear: yes or no")             # the template comes last
+    assert text.endswith("single_answer: yes or no")     # the template comes last
     assert "claims: supported or contradicted or not_in_evidence" in text
 
 
@@ -52,7 +51,7 @@ def test_an_unanswerable_record_shows_no_answer_and_more_passages():
     view = view_of({"id": "u-1", "question": "What is the weekly parking allowance for staff?",
                     "answerable": False, "expected_answer": "There is none."})
     assert view["claims"] == [] and view["facts"] == [] and view["answer"] == ""
-    assert view["keys"] == ["answerable", "clear"]
+    assert view["keys"] == ["answerable"] and "clear_question" in view["open"]
     assert 0 < len(view["passages"]) <= UNANSWERABLE_PASSAGES
     assert not any(p["evidence"] for p in view["passages"])
     assert "EXPECTED ANSWER: none" in render_view(view)
@@ -82,6 +81,6 @@ def test_the_same_record_always_gives_the_same_message():
 
 
 def test_the_prompt_asks_for_quotes_and_never_for_a_score():
-    assert JUDGE["version"] == VERSIONS["judge"] == "judge-2"
+    assert JUDGE["version"] == VERSIONS["judge"] == "judge-3"
     assert "exact words" in JUDGE["text"] and "Never use what you know" in JUDGE["text"]
     assert "score" not in JUDGE["text"].lower()

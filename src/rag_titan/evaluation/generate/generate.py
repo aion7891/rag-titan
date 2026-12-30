@@ -20,6 +20,7 @@ from rag_titan.evaluation.adapters.documents import DocumentSource
 from rag_titan.evaluation.brief import apply_brief, load_brief
 from rag_titan.evaluation.brief_match import brief_quality, settle_brief
 from rag_titan.evaluation.generate.candidates import answerable_candidate, linked_candidate
+from rag_titan.evaluation.generate.fingerprints import document_fingerprints
 from rag_titan.evaluation.generate.outputs import free_path, quality_of, summary_text, write_outputs
 from rag_titan.evaluation.generate.passages import split_passages
 from rag_titan.evaluation.generate.plan import make_plan
@@ -71,6 +72,7 @@ def generate_golden(files=None, documents=None, size=50, llm=None, verifier=None
     records = [dict(c["record"], decision=c["decision"]) if include_review else c["record"]
                for c in kept]
     quality = quality_of(candidates, records, plan, model_calls(context), stopped)
+    quality["documents"] = document_fingerprints(texts)      # evaluate --auto: did they change?
     if brief:
         quality["brief"] = brief_quality(brief, records, skip, focus)
     path, _, _ = write_outputs(free_path(output), records, candidates, quality)

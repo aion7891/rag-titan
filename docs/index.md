@@ -64,7 +64,7 @@ To evaluate a RAG you need **golden data**: questions with the right answer and 
 passage that proves it. rag-titan writes them from your documents, checks each one
 with a second model, and lets two more models judge the set before you trust it:
 
-![How rag-titan makes golden data: a model writes 32 candidate questions from 3 documents, another model and code checks drop 23, golden.json keeps 8, two blind judges mark 5 pass and 3 fix, a person reviews, then rag-titan evaluate uses only judged records](assets/images/golden-flow.svg)
+![How rag-titan makes golden data: a model writes 32 candidate questions from 3 documents, another model and code checks drop 23, golden.json keeps 8, two blind judges mark 6 pass and 2 fix, a person reviews, then rag-titan evaluate uses only judged records](assets/images/golden-flow.svg)
 
 ```bash
 rag-titan golden --files docs/ --size 12 --verifier-model qwen3:4b    # 1. write and check
@@ -76,6 +76,14 @@ Every number in the picture comes from a real run with local models. The judges
 caught a record whose answer left out that trips abroad also need the finance
 office's approval: the model that checked it while writing had let it through.
 
+Or all of it in one command, up to your RAG's score:
+
+```bash
+rag-titan evaluate --files docs/ --auto --judge
+```
+
+![rag-titan evaluate --auto: golden.json is used again or written, the documents are compared with its fingerprints, two models judge it, it says what it trusts and scores the RAG](assets/images/auto-flow.svg)
+
 [Generate a golden set →](cookbook/generate-golden.md){ .md-button .md-button--primary }
 [Judge it →](golden-judge.md){ .md-button }
 [Write a brief →](golden-brief.md){ .md-button }
@@ -86,6 +94,7 @@ office's approval: the model that checked it while writing had let it through.
 |--------------------------------------|----------------------------------------|
 | install it and ask my first question | [Getting started](getting-started.md)  |
 | learn evaluation with copy-and-run recipes | [Evaluation cookbook](cookbook/index.md) |
+| go from my documents to a score in one command | [evaluate --auto](cli.md#from-documents-to-a-score-in-one-command) |
 | generate golden questions from my documents | [Generate a golden set](cookbook/generate-golden.md) |
 | check my golden set before I trust it | [Judge your golden set](golden-judge.md) |
 | say who asks and what to test | [Write a brief](golden-brief.md) |

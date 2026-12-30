@@ -1,8 +1,9 @@
 """Tests that the golden diagrams of the README and docs show recipe 8's real numbers.
 
-golden-flow.svg (generate, check, judge, review, evaluate) and judge-flow.svg (how one record
-is judged) replay the recorded runs, with no model. If the generator or the judge changes,
-redraw them: python tools/diagrams/make_golden_flow.py and tools/diagrams/make_judge_flow.py.
+golden-flow.svg (generate, check, judge, review, evaluate), judge-flow.svg (how one record
+is judged) and auto-flow.svg (evaluate --auto) replay the recorded runs, with no model. If the
+generator or the judge changes, redraw them: python tools/diagrams/make_golden_flow.py,
+make_judge_flow.py and make_auto_flow.py.
 """
 
 import importlib.util
@@ -28,7 +29,7 @@ def load_script(monkeypatch, name):
     return module
 
 
-@pytest.mark.parametrize("name", ["make_golden_flow", "make_judge_flow"])
+@pytest.mark.parametrize("name", ["make_golden_flow", "make_judge_flow", "make_auto_flow"])
 def test_the_golden_diagrams_are_up_to_date(monkeypatch, name):
     """If this fails, the generator or the judge changed: run the script to redraw it."""
     monkeypatch.setattr(sys, "argv", [f"{name}.py", "--check"])
@@ -42,20 +43,31 @@ def test_the_flow_diagram_shows_the_real_generation_and_judge_numbers(monkeypatc
     assert (numbers["natural"], numbers["reworded"]) == (4, 4)
     assert numbers["drops"][0] == ("round trip", 10)               # sorted, most first
     assert sum(count for _, count in numbers["drops"]) == 23
-    assert numbers["status"] == {"pass": 5, "fix": 3, "unsure": 0}
+    assert numbers["status"] == {"pass": 6, "fix": 2, "unsure": 0}
     assert "finance office" in numbers["missing"]
 
 
 def test_the_judge_diagram_shows_who_decided_and_a_real_fix(monkeypatch):
     numbers = load_script(monkeypatch, "make_judge_flow").judge_numbers()
     assert numbers["decided"] == {"code": 22, "judges": 33, "adjudicator": 9, "unsure": 0}
-    assert numbers["status"] == {"pass": 5, "fix": 3, "unsure": 0}
+    assert numbers["status"] == {"pass": 6, "fix": 2, "unsure": 0}
     assert numbers["question"].startswith("What steps must be taken")
-    assert numbers["missing"] == "Trips abroad also need the approval of the finance office."
+    assert numbers["missing"] == "The requirement for finance office approval for trips abroad."
+
+
+def test_the_one_command_diagram_shows_the_trust_line_evaluate_auto_prints(monkeypatch):
+    numbers = load_script(monkeypatch, "make_auto_flow").auto_numbers()
+    assert numbers["kept"] == 8 and numbers["used"] == 6
+    assert numbers["notice"] == ("8 questions: 0 checked by a person, 6 passed the judge, 2 to "
+                                 "fix, 0 unsure, 8 accepted by the generator; scored on 6 "
+                                 "(level judged).")
+    page = (ROOT / "docs" / "cookbook" / "generate-golden.md").read_text(encoding="utf-8")
+    assert numbers["notice"] in page and numbers["notice"].split(":")[0] in (
+        ROOT / "docs" / "cli.md").read_text(encoding="utf-8")
 
 
 def test_both_images_move_but_stand_still_for_reduced_motion():
-    for name in ("golden-flow.svg", "judge-flow.svg"):
+    for name in ("golden-flow.svg", "judge-flow.svg", "auto-flow.svg"):
         svg = (ROOT / "docs" / "assets" / "images" / name).read_text(encoding="utf-8")
         assert "@keyframes" in svg and "prefers-reduced-motion: reduce" in svg
         assert "<title" in svg and "<desc" in svg

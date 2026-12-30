@@ -81,21 +81,20 @@ def check_generate_options(args):
 
 
 def run_generate(args):
-    """Generate or verify golden questions with the models of the settings."""
+    """Generate or verify golden questions with the models of the settings; return the result."""
     settings = get_settings()
     try:
         llm = build_llm(settings)
         verifier = build_verifier_llm(settings, args.verifier_provider, args.verifier_model)
         if args.size is not None:
-            generate_golden(files=args.files, size=args.size, llm=llm, verifier=verifier,
-                            output=args.output, workspace=args.workspace, seed=args.seed,
-                            mix=args.mix_shares, styles=args.style_shares,
-                            workers=args.workers, max_calls=args.max_calls,
-                            keep_parametric=args.keep_parametric,
-                            include_review=args.include_review, brief=args.brief)
-        else:
-            golden_from_questions(read_questions(args.questions), files=args.files, llm=llm,
-                                  verifier=verifier, output=args.output,
-                                  workspace=args.workspace, max_calls=args.max_calls)
+            return generate_golden(
+                files=args.files, size=args.size, llm=llm, verifier=verifier,
+                output=args.output, workspace=args.workspace, seed=args.seed,
+                mix=args.mix_shares, styles=args.style_shares, workers=args.workers,
+                max_calls=args.max_calls, keep_parametric=args.keep_parametric,
+                include_review=args.include_review, brief=args.brief)
+        return golden_from_questions(read_questions(args.questions), files=args.files, llm=llm,
+                                     verifier=verifier, output=args.output,
+                                     workspace=args.workspace, max_calls=args.max_calls)
     except (FileNotFoundError, ValueError) as error:
         raise SystemExit(f"rag-titan golden: {error}")

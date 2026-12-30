@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 762"
+     width="960" height="762" role="img" aria-labelledby="title desc">
+  <title id="title">rag-titan: Write a golden set and judge it, in one command</title>
+  <desc id="desc">gemma3:4b writes the questions and qwen3:4b checks them, then gemma4 and gemma3 judge every record blind, with no second command.</desc>
+  <defs>
+    <style>
+.t { font: 14px ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre; }
+.bar { font: 600 12px system-ui, -apple-system, "Segoe UI", sans-serif;
+       fill: #94a3b8; text-anchor: middle; }
+@media (prefers-reduced-motion: reduce) {
+  .t { animation: none !important; opacity: 1; }
+  .cover { display: none; }
+}
+@keyframes l0 { 0%, 1.74% { opacity: 0; } 2.61%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l0 { animation: l0 23.0s infinite; }
+@keyframes c0 { 0%, 1.74% { transform: translateX(0); } 8.70%, 100% { transform: translateX(434px); } }
+.c0 { animation: c0 23.0s infinite steps(50, end); }
+@keyframes l1 { 0%, 8.70% { opacity: 0; } 9.57%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l1 { animation: l1 23.0s infinite; }
+@keyframes c1 { 0%, 8.70% { transform: translateX(0); } 15.65%, 100% { transform: translateX(401px); } }
+.c1 { animation: c1 23.0s infinite steps(46, end); }
+@keyframes l2 { 0%, 22.17% { opacity: 0; } 23.04%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l2 { animation: l2 23.0s infinite; }
+@keyframes c2 { 0%, 22.17% { transform: translateX(0); } 29.13%, 100% { transform: translateX(637px); } }
+.c2 { animation: c2 23.0s infinite steps(74, end); }
+@keyframes l3 { 0%, 33.04% { opacity: 0; } 33.91%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l3 { animation: l3 23.0s infinite; }
+@keyframes l4 { 0%, 35.00% { opacity: 0; } 35.87%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l4 { animation: l4 23.0s infinite; }
+@keyframes l5 { 0%, 36.96% { opacity: 0; } 37.83%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l5 { animation: l5 23.0s infinite; }
+@keyframes l6 { 0%, 38.91% { opacity: 0; } 39.78%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l6 { animation: l6 23.0s infinite; }
+@keyframes l7 { 0%, 40.87% { opacity: 0; } 41.74%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l7 { animation: l7 23.0s infinite; }
+@keyframes l8 { 0%, 42.83% { opacity: 0; } 43.70%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l8 { animation: l8 23.0s infinite; }
+@keyframes l9 { 0%, 44.78% { opacity: 0; } 45.65%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l9 { animation: l9 23.0s infinite; }
+@keyframes l10 { 0%, 46.74% { opacity: 0; } 47.61%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l10 { animation: l10 23.0s infinite; }
+@keyframes l11 { 0%, 48.70% { opacity: 0; } 49.57%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l11 { animation: l11 23.0s infinite; }
+@keyframes l12 { 0%, 50.65% { opacity: 0; } 51.52%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l12 { animation: l12 23.0s infinite; }
+@keyframes l13 { 0%, 52.61% { opacity: 0; } 53.48%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l13 { animation: l13 23.0s infinite; }
+@keyframes l14 { 0%, 54.57% { opacity: 0; } 55.43%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l14 { animation: l14 23.0s infinite; }
+@keyframes l15 { 0%, 56.52% { opacity: 0; } 57.39%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l15 { animation: l15 23.0s infinite; }
+@keyframes l16 { 0%, 58.48% { opacity: 0; } 59.35%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l16 { animation: l16 23.0s infinite; }
+@keyframes l17 { 0%, 60.43% { opacity: 0; } 61.30%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l17 { animation: l17 23.0s infinite; }
+@keyframes l18 { 0%, 62.39% { opacity: 0; } 63.26%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l18 { animation: l18 23.0s infinite; }
+@keyframes l19 { 0%, 64.35% { opacity: 0; } 65.22%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l19 { animation: l19 23.0s infinite; }
+@keyframes l20 { 0%, 66.30% { opacity: 0; } 67.17%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l20 { animation: l20 23.0s infinite; }
+@keyframes l21 { 0%, 68.26% { opacity: 0; } 69.13%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l21 { animation: l21 23.0s infinite; }
+@keyframes l22 { 0%, 70.22% { opacity: 0; } 71.09%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l22 { animation: l22 23.0s infinite; }
+@keyframes l23 { 0%, 72.17% { opacity: 0; } 73.04%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l23 { animation: l23 23.0s infinite; }
+@keyframes l24 { 0%, 74.13% { opacity: 0; } 75.00%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l24 { animation: l24 23.0s infinite; }
+@keyframes l25 { 0%, 76.09% { opacity: 0; } 76.96%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l25 { animation: l25 23.0s infinite; }
+@keyframes l26 { 0%, 78.04% { opacity: 0; } 78.91%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l26 { animation: l26 23.0s infinite; }
+    </style>
+    <clipPath id="screen"><rect x="0" y="0" width="960" height="762"/></clipPath>
+  </defs>
+  <rect x="0.5" y="0.5" width="959" height="761" rx="14"
+        fill="#0f172a" stroke="#1e293b"/>
+  <rect x="0.5" y="0.5" width="959" height="40" rx="14" fill="#1e293b"/>
+  <rect x="0.5" y="26" width="959" height="15" fill="#1e293b"/>
+  <circle cx="26" cy="21" r="6" fill="#f87171"/>
+  <circle cx="46" cy="21" r="6" fill="#fbbf24"/>
+  <circle cx="66" cy="21" r="6" fill="#4ade80"/>
+  <text class="bar" x="480" y="25">rag-titan — terminal</text>
+  <text class="t l0" x="44" y="90" fill="#7dd3fc"># One command: write the golden set, then judge it</text>
+<g clip-path="url(#screen)"><rect class="cover c0" x="44.0" y="73" width="434" height="24" fill="#0f172a"/></g>
+  <text class="t l1" x="44" y="114" fill="#e2e8f0"><tspan fill="#f472b6">$ </tspan>export LLM_PROVIDER=ollama LLM_MODEL=gemma3:4b</text>
+<g clip-path="url(#screen)"><rect class="cover c1" x="60.9" y="97" width="401" height="24" fill="#0f172a"/></g>
+  <text class="t l2" x="44" y="152" fill="#e2e8f0"><tspan fill="#f472b6">$ </tspan>rag-titan golden --files docs/ --size 12 --verifier-model qwen3:4b --judge</text>
+<g clip-path="url(#screen)"><rect class="cover c2" x="60.9" y="135" width="637" height="24" fill="#0f172a"/></g>
+  <text class="t l3" x="44" y="176" fill="#86efac">Golden set: 8 questions from 3 documents (yield 12% of 32 candidates)</text>
+  <text class="t l4" x="44" y="200" fill="#86efac">  accepted 4 · waiting for review 1 · dropped 23</text>
+  <text class="t l5" x="44" y="224" fill="#94a3b8">  types: numeric 2, fact 5, unanswerable 1</text>
+  <text class="t l6" x="44" y="248" fill="#94a3b8">  styles: natural 4, paraphrase 2, keyword 1, noisy 1</text>
+  <text class="t l7" x="44" y="272" fill="#94a3b8">  difficulty: easy 5, hard 1, medium 1</text>
+  <text class="t l8" x="44" y="296" fill="#94a3b8">  rebalanced: 2 top-up rounds for short types · 1 easy questions reworded to be harder</text>
+  <text class="t l9" x="44" y="320" fill="#94a3b8">  difficulty short of the 30/40/30 target: medium 2, hard 1 (some documents only have easy question…</text>
+  <text class="t l10" x="44" y="344" fill="#94a3b8">  short of the plan: fact 1, procedural 2, conditional 1</text>
+  <text class="t l11" x="44" y="368" fill="#94a3b8">  too few linked passages, written as one-passage questions: comparison 1, multi_hop 1</text>
+  <text class="t l12" x="44" y="392" fill="#94a3b8">  dropped because: closed book 4, round trip 10, … (+2 more)</text>
+  <text class="t l13" x="44" y="416" fill="#94a3b8">  also answered by other passages: 0 · conflicts (waiting for review): 1</text>
+  <text class="t l14" x="44" y="440" fill="#94a3b8">  model calls: gemma3:4b 0 (cached 44), qwen3:4b 0 (cached 47)</text>
+  <text class="t l15" x="44" y="464" fill="#94a3b8">Written: golden.json (and its .candidates.jsonl and .quality.json)</text>
+  <text class="t l16" x="44" y="488" fill="#fde68a">Not checked by a person yet: review a sample before you trust the scores.</text>
+  <text class="t l17" x="44" y="512" fill="#94a3b8"></text>
+  <text class="t l18" x="44" y="536" fill="#94a3b8">Golden judge: 8 records (8 judged now, 0 unchanged)</text>
+  <text class="t l19" x="44" y="560" fill="#94a3b8">  pass 6 · fix 2 · unsure 0</text>
+  <text class="t l20" x="44" y="584" fill="#94a3b8">  decided by: code 22 · judges 33 · adjudicator 9</text>
+  <text class="t l21" x="44" y="608" fill="#94a3b8">  problems: completeness 2 · correctness 1 · evidence_fit 1 · single_answer 1</text>
+  <text class="t l22" x="44" y="632" fill="#94a3b8">  average scores: correctness 0.93 · faithfulness 1.00 · completeness 0.91 · evidence_fit 0.93 · si…</text>
+  <text class="t l23" x="44" y="656" fill="#94a3b8">  models: judge gemma4:latest@eb2177adf764, reviewer gemma3:4b@68ceab7e468a, adjudicator = judge</text>
+  <text class="t l24" x="44" y="680" fill="#94a3b8">  calls: gemma4:latest@eb2177adf764 0 (33 cached) · gemma3:4b@68ceab7e468a 0 (28 cached)</text>
+  <text class="t l25" x="44" y="704" fill="#94a3b8">  Warning: the reviewer gemma3:4b also wrote 8 of these records: a model is kind to its own work; a…</text>
+  <text class="t l26" x="44" y="728" fill="#94a3b8">Next: rag-titan golden review golden.json  (unsure and fix come first)</text>
+</svg>

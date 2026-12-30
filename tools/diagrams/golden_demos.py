@@ -56,6 +56,14 @@ DEMOS = {
          "# 3. In CI: is every verdict up to date? No model is needed",
          "rag-titan golden judge golden.json --check"],
     ),
+    "golden-one-command": (
+        "Write a golden set and judge it, in one command",
+        "gemma3:4b writes the questions and qwen3:4b checks them, then gemma4 and gemma3 judge"
+        " every record blind, with no second command.",
+        ["# One command: write the golden set, then judge it",
+         "export LLM_PROVIDER=ollama LLM_MODEL=gemma3:4b",
+         COMMAND + " --judge"],
+    ),
     "brief-cli": (
         "Generate a golden set with a brief, then judge it",
         "A brief says who asks, what to focus on and what to skip; gemma3:4b writes and"
@@ -80,7 +88,7 @@ DEMOS = {
 }
 JUDGE_DEMOS = {"golden-judge"}                  # they start from recipe 8's golden.json
 # they ask the judge, which needs the models' digests: a stand-in Ollama gives the recorded ones
-STAND_IN = {"golden-judge", "brief-cli", "brief-python"}
+STAND_IN = {"golden-judge", "golden-one-command", "brief-cli", "brief-python"}
 
 
 def prepare(folder, name=None):

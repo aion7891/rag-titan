@@ -58,13 +58,13 @@ def test_unknown_labels_and_numbers_are_dropped():
     reply["claims"] = [{"n": 1, "label": "mostly true", "quote": "returned within 20 days"},
                        {"n": 7, "label": "supported", "quote": "returned within 20 days"},
                        {"n": 2, "label": "Not in evidence"}, {"n": 2, "label": "supported"}]
-    reply["clear"] = {"label": "maybe"}
+    reply["evidence_proves"] = {"label": "maybe"}
     labels, dropped = labels_of(reply)
     assert labels["claims"] == {2: {"label": "not_in_evidence", "quote": ""}}
     assert whys(dropped) == {"claims 1": "unknown label 'mostly true'",
                              "claims 7": "no claim has this number",
                              "claims 2": "labelled twice: the first label is kept",
-                             "clear": "unknown label 'maybe'"}
+                             "evidence_proves": "unknown label 'maybe'"}
 
 
 def test_unnumbered_items_are_numbered_by_place_only_when_they_match_exactly():
@@ -109,7 +109,8 @@ def test_ask_labels_sends_the_prompt_and_the_view():
     result = ask_labels(judge.llm, view_of(record()))
     system, user = judge.sent[0][0]["content"], judge.sent[0][-1]["content"]
     assert system == JUDGE["text"] and user.startswith("QUESTION: How long")
-    assert result["prompt"] == "judge-2" and result["error"] is None
+    assert result["prompt"] == "judge-3" and result["error"] is None
+    assert '"clear"' not in user                 # asked apart, without the passages
     assert result["labels"]["claims"][1]["label"] == "supported"
 
 
@@ -119,19 +120,19 @@ def test_a_reply_wrapped_in_thinking_and_fences_still_works():
 
 
 def test_keys_the_judge_left_out_are_asked_once_more_alone():
-    first = {key: value for key, value in good_reply().items() if key != "clear"}
-    judge = Judge(first, {"clear": {"label": "yes", "reason": "plain"}})
+    first = {key: value for key, value in good_reply().items() if key != "evidence_proves"}
+    judge = Judge(first, {"evidence_proves": {"label": "yes", "reason": "plain"}})
     result = ask_labels(judge.llm, view_of(record()))
-    assert result["calls"] == 2 and result["labels"]["clear"]["label"] == "yes"
+    assert result["calls"] == 2 and result["labels"]["evidence_proves"]["label"] == "yes"
     assert result["labels"]["claims"][1]["label"] == "supported"
     second = judge.sent[1][-1]["content"].split("from a passage.\n")[1].split("\nLabels:")[0]
-    assert json.loads(second) == {"clear": {"label": "", "reason": ""}}
+    assert json.loads(second) == {"evidence_proves": {"label": "", "reason": ""}}
 
 
 def test_a_key_still_missing_after_the_second_call_is_logged():
-    first = {key: value for key, value in good_reply().items() if key != "clear"}
+    first = {key: value for key, value in good_reply().items() if key != "evidence_proves"}
     result = ask_labels(Judge(first, {"other": 1}).llm, view_of(record()))
-    assert {"what": "clear", "why": "the judge gave no label"} in result["dropped"]
+    assert {"what": "evidence_proves", "why": "the judge gave no label"} in result["dropped"]
     assert result["calls"] == 2 and "claims" in result["labels"]
 
 

@@ -132,5 +132,5 @@
   <text class="t l29" x="44" y="800" fill="#94a3b8">  - What is the total amount of compensated time off granted annually to staff members working stan…</text>
   <text class="t l30" x="44" y="824" fill="#94a3b8">  - How long does it typically take to receive authorization for international journeys?</text>
   <text class="t l31" x="44" y="848" fill="#94a3b8">  - What steps must be completed prior to scheduling a professional journey?</text>
-  <text class="t l32" x="44" y="872" fill="#94a3b8">Judge: {'pass': 2, 'fix': 4, 'unsure': 1}</text>
+  <text class="t l32" x="44" y="872" fill="#94a3b8">Judge: {'pass': 3, 'fix': 4, 'unsure': 0}</text>
 </svg>

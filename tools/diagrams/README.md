@@ -71,6 +71,16 @@ recorded replies; `tests/test_golden_brief_replay.py` checks the replay and the 
 `docs/golden-brief.md` quotes. To record them again, run the two commands of `brief-cli` with
 Ollama in a copy of the kit, and copy its cache over `recorded-replies.sqlite`.
 
+**Record them all again in one go** after a prompt of the generator or the judge changes:
+
+```bash
+python tools/diagrams/record_golden_replies.py   # Ollama with gemma3:4b, qwen3:4b, gemma4:latest
+```
+
+It runs recipe 8 and the brief flow against Ollama (only the replies that changed are asked),
+then replays both with no model and deletes the replies no flow uses any more. After it, redraw
+the demos and diagrams, rebuild the download and update the output the pages quote.
+
 # Evaluation flow image
 
 `make_eval_flow.py` draws `docs/assets/images/eval-flow.svg`: your RAG → your logs →
@@ -102,8 +112,11 @@ and recipe 8: documents → a model writes → another model checks → `golden.
 judges → a person reviews → evaluate. `make_judge_flow.py` draws
 `docs/assets/images/judge-flow.svg` for [Judge your golden set](../../docs/golden-judge.md):
 code checks, judge A and B, the comparison, the adjudicator and the status, with a real fix.
+`make_auto_flow.py` draws `docs/assets/images/auto-flow.svg` for the command line page, the
+README, the home page and recipe 8: `rag-titan evaluate --auto --judge`, with the trust line
+that command prints for recipe 8 (the RAG's own score is not drawn).
 
-Both get their numbers from `golden_replay.py`, which **replays recipe 8's recorded run**
+All three get their numbers from `golden_replay.py`, which **replays recipe 8's recorded run**
 (generation, then the judge, as in the terminal demos), so every count is real and no model
 runs. `golden_flow_parts.py` holds the shared cards, chips and arrows.
 
@@ -112,6 +125,7 @@ python tools/diagrams/make_golden_flow.py           # draw the images
 python tools/diagrams/make_judge_flow.py
 python tools/diagrams/make_golden_flow.py --check   # fail if one is out of date
 python tools/diagrams/make_judge_flow.py --check
+python tools/diagrams/make_auto_flow.py             # and --check
 ```
 
 # Complete guide: the step diagram and its terminal

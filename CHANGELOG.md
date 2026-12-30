@@ -6,6 +6,57 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.16.6] - 2026-12-30
+
+From your documents to a scored RAG in one command: `rag-titan evaluate --files docs/ --auto
+--judge` uses your golden set (or writes it), has two models judge it, warns when the documents
+changed since, and scores your RAG on the questions checked enough. Before that, two trust holes
+are closed: clear questions are no longer flagged because their answer is only in the documents,
+and a multi-hop question whose description fits two things now waits for review. Nothing new
+to install.
+
+### Added
+- **`rag-titan evaluate --files docs/ --auto`**: `golden.json` (or `--golden`) is used again
+  with no model call, or written by the models of your settings (`--size`, default 50,
+  `--brief`, `--verifier-model`). An existing golden file is never overwritten:
+  `--regenerate` writes `golden-v2.json` (or `-v3`, ...) and uses it.
+  - **`--judge`**: the default judges (`gemma4:latest`, `gemma3:4b`) check the set; only new or
+    changed records cost calls.
+  - **What it trusts**: it scores only the questions checked enough (`judged` with `--judge`,
+    `auto` without, or `--require-validated`) and says so in one line, e.g. `8 questions: 0
+    checked by a person, 6 passed the judge, 2 to fix, 0 unsure, 8 accepted by the generator;
+    scored on 6 (level judged).` (`--golden` alone still stops when a question is below the
+    level.)
+  - **Did the documents change?** A new golden set keeps a fingerprint of each document in
+    `golden.quality.json` (`"documents"`); `--auto` names the documents changed, added or
+    removed since. A set written by hand or before 0.16.6 gets a note that it can't tell.
+  - Folders work: `--files docs/` is expanded to its files.
+- **`rag-titan golden --files docs/ --size N --judge`**: writes the golden set, then judges it,
+  with the same role options as `golden judge`. If the judges stop (`--max-calls`), it says to
+  go on with `rag-titan golden judge FILE`, so no second set is written.
+- **The first-hop check for multi-hop questions** (`verify/first_hop.py`, tag
+  `ambiguous_first_hop`): code picks the passages that could fit the question's description (no
+  evidence, no shared term, every number of the question), the checker names any other thing
+  that fits, and code keeps a name only when its passage has it and it is of the question's
+  kind. A reply in words is turned into JSON by a short second call; an unreadable reply means
+  review, never accept. B1 (gemma4 writes, qwen3:4b checks): "Where is the router that comes
+  with a 30-month warranty assembled?", accepted before, now waits for review naming the other
+  router; the right multi-hop question stays accepted.
+- Docs: a one-command diagram drawn from a replayed run (`auto-flow.svg`), a replayed terminal
+  demo of `golden --judge`, recipe 8 section 8, `cli.md` "From documents to a score in one
+  command".
+
+### Changed
+- **clear_question is judged from the question alone** (`judge/clarity.py`, prompt
+  `clarity-2`): each judge gets the question with no passages, and is told that "you" and "we"
+  mean the company. In a dispute the adjudicator sees both judges' reasons. B3 (gemma4:latest +
+  gemma3:4b): right records passed 74 of 75 (was 70), planted errors caught 71 of 72 (was 69),
+  unclear questions 9 of 9 (was 7). Recipe 8's demo now passes "When must you submit a leave
+  request?" (pass 6 · fix 2, was 5 · 3).
+- Prompt versions: `judge-3`, `adjudicate-5`, `clarity-2`; the verifier gets `fh-2` and
+  `fh-json-1`. Verdicts of 0.16.5 are judged again on the next run (the prompt versions are in
+  each verdict's key); generation replies already cached stay valid.
+
 ## [0.16.5] - 2026-12-30
 
 Check your golden set before you trust it: `rag-titan golden judge` checks every golden record,

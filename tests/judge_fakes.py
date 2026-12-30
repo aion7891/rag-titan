@@ -4,6 +4,7 @@ import json
 
 from rag_titan.evaluation.generate.passages import split_passages
 from rag_titan.evaluation.judge import code_checks
+from rag_titan.evaluation.judge.prompts import CLARITY
 from rag_titan.evaluation.judge.view import judge_view
 from rag_titan.evaluation.verify.index import PassageIndex
 from rag_titan.llm import FunctionLLM
@@ -73,23 +74,40 @@ def fitting_reply(messages):
     return good_reply() if "help desk for a box" in messages[-1]["content"] else pass_reply()
 
 
+def clarity_part(messages, reply):
+    """
+    The reply to send: for the clarity prompt (asked apart), the "clear" part of a scripted
+    reply (or the reply itself when it has no "clear": a referee's {"label", "reason"}).
+
+    Args:
+        messages: the messages the fake model got.
+        reply: its scripted reply (a dict or a text).
+    """
+    if messages[0]["content"] != CLARITY["text"] or not isinstance(reply, dict):
+        return reply
+    return reply.get("clear", reply)
+
+
 def scripted(name, log, reply=fitting_reply):
     """A judge that answers reply(messages) and logs its name for every real call."""
     def answer(messages):
         log.append(name)
-        return json.dumps(reply(messages))
+        return json.dumps(clarity_part(messages, reply(messages)))
     return FunctionLLM(answer, model=name)
 
 
 class Judge:
     """A judge that gives fixed replies, one per call (the last one again), and keeps the
-    messages it was sent."""
+    messages it was sent. Clarity calls (asked apart) go to "asked_clear" and get the "clear"
+    part of the latest reply, so "sent" keeps the judge's own calls."""
 
     def __init__(self, *replies, model="judge-model"):
-        self.replies, self.sent = list(replies), []
+        self.replies, self.sent, self.asked_clear = list(replies), [], []
         self.llm = FunctionLLM(self._reply, model=model)
 
     def _reply(self, messages):
-        self.sent.append(messages)
-        reply = self.replies[min(len(self.sent), len(self.replies)) - 1]
+        clarity = messages[0]["content"] == CLARITY["text"]
+        (self.asked_clear if clarity else self.sent).append(messages)
+        reply = self.replies[max(min(len(self.sent), len(self.replies)) - 1, 0)]
+        reply = clarity_part(messages, reply)
         return reply if isinstance(reply, str) else json.dumps(reply)

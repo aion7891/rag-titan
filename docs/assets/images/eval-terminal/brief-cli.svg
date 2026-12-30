@@ -179,12 +179,12 @@
   <text class="t l38" x="44" y="1044" fill="#e2e8f0"><tspan fill="#f472b6">$ </tspan>rag-titan golden judge golden.json --files docs/ --brief golden-brief.md</text>
 <g clip-path="url(#screen)"><rect class="cover c38" x="60.9" y="1027" width="620" height="24" fill="#0f172a"/></g>
   <text class="t l39" x="44" y="1068" fill="#94a3b8">Golden judge: 7 records (7 judged now, 0 unchanged)</text>
-  <text class="t l40" x="44" y="1092" fill="#94a3b8">  pass 2 · fix 4 · unsure 1</text>
-  <text class="t l41" x="44" y="1116" fill="#94a3b8">  decided by: code 15 · judges 25 · adjudicator 15 · unsure 1</text>
-  <text class="t l42" x="44" y="1140" fill="#94a3b8">  problems: single_answer 4 · completeness 2 · clear_question 1 · fits_brief 1 · correctness 1 · ev…</text>
-  <text class="t l43" x="44" y="1164" fill="#94a3b8">  average scores: correctness 0.92 · faithfulness 1.00 · completeness 0.89 · evidence_fit 0.92 · si…</text>
+  <text class="t l40" x="44" y="1092" fill="#94a3b8">  pass 3 · fix 4 · unsure 0</text>
+  <text class="t l41" x="44" y="1116" fill="#94a3b8">  decided by: code 15 · judges 24 · adjudicator 17</text>
+  <text class="t l42" x="44" y="1140" fill="#94a3b8">  problems: completeness 3 · single_answer 3 · correctness 1 · evidence_fit 1</text>
+  <text class="t l43" x="44" y="1164" fill="#94a3b8">  average scores: correctness 0.83 · faithfulness 1.00 · completeness 0.81 · evidence_fit 0.92 · si…</text>
   <text class="t l44" x="44" y="1188" fill="#94a3b8">  models: judge gemma4:latest@eb2177adf764, reviewer gemma3:4b@68ceab7e468a, adjudicator = judge</text>
-  <text class="t l45" x="44" y="1212" fill="#94a3b8">  calls: gemma4:latest@eb2177adf764 0 (20 cached) · gemma3:4b@68ceab7e468a 0 (14 cached)</text>
+  <text class="t l45" x="44" y="1212" fill="#94a3b8">  calls: gemma4:latest@eb2177adf764 0 (32 cached) · gemma3:4b@68ceab7e468a 0 (24 cached)</text>
   <text class="t l46" x="44" y="1236" fill="#94a3b8">  Warning: the reviewer gemma3:4b also wrote 7 of these records: a model is kind to its own work; a…</text>
   <text class="t l47" x="44" y="1260" fill="#94a3b8">Next: rag-titan golden review golden.json  (unsure and fix come first)</text>
 </svg>

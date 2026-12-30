@@ -3,10 +3,11 @@ The prompt of the golden judge, with its version (kept in every verdict).
 
 A judge only labels: each claim, each required fact, and a few yes/no questions, and it quotes
 the words that prove each label. Code checks every quote (labels.py) and computes the scores
-(scores.py): a judge never gives a score.
+(scores.py): a judge never gives a score. "Is the question clear?" is asked apart, with the
+question only (CLARITY, clarity.py).
 """
 
-JUDGE = {"version": "judge-2", "text": """\
+JUDGE = {"version": "judge-3", "text": """\
 You check one record of a golden question set: a question, the answer we expect, and the
 evidence quoted from the documents. You do not answer the question; you check the record.
 
@@ -33,8 +34,6 @@ Reply with one JSON object holding only those keys:
   Does any passage answer the question? For yes, quote it and give its number.
 "single_answer": {"label": "yes" | "no", "quote": "...", "passage": number}
   Is there one right answer? For no, quote the passage that gives a different answer.
-"clear": {"label": "yes" | "no", "reason": "..."}
-  Would a person understand the question without seeing the documents?
 "brief": {"label": "fits" | "off", "reason": "..."}
   Does the question fit what the brief says the user wants to test?
 
@@ -46,6 +45,7 @@ Rules:
 
 # the reply of each key: (its labels, the labels that need a quote, whether the quote names
 # its passage); labels.py checks every reply against it, view.py shows it in the template
+# ("clear" is the reply of CLARITY, asked apart)
 REPLY = {"claims": (("supported", "contradicted", "not_in_evidence"),
                     ("supported", "contradicted"), False),
          "answers_question": (("yes", "partly", "no"), (), False),
@@ -58,7 +58,7 @@ REPLY = {"claims": (("supported", "contradicted", "not_in_evidence"),
          "clear": (("yes", "no"), (), False),
          "brief": (("fits", "off"), (), False)}
 
-ADJUDICATE = {"version": "adjudicate-4", "text": """\
+ADJUDICATE = {"version": "adjudicate-5", "text": """\
 Two checkers looked at one record of a golden question set and disagreed on some checks. You
 decide those checks. Read the record and its passages first, then both checkers' labels: they
 can both be wrong. Decide from the passages only.
@@ -69,8 +69,8 @@ For each disputed check, reply:
   unsure: the passages do not settle it.
 Proof: for a pass, copy the exact words of the passage that prove it and give the passage
 number. For a fail, give the reason, and quote the passage when one says something else.
-single_answer: quote the passage that gives the answer (or the other answer). clear_question
-and fits_brief: give a reason.
+single_answer: quote the passage that gives the answer (or the other answer). fits_brief:
+give a reason.
 answerable is different: it has no outcome. Fill found_in_passages: yes when a passage answers
 the question (quote it and give its number), no when none does, unsure when you cannot tell.
 
@@ -86,7 +86,29 @@ MEANING = {"correctness": "the expected answer is right and answers the question
            # answerable: found_in_passages yes or no, never pass or fail (adjudicate.py)
            "answerable": "does any passage answer the question? found_in_passages yes: quote "
                          "it; no: nothing to quote",
-           "clear_question": "a person understands the question without the documents",
            "fits_brief": "the question fits what the brief says the user wants to test"}
 
-VERSIONS = {"judge": JUDGE["version"], "adjudicate": ADJUDICATE["version"]}
+# clear_question: the question alone, never the passages, so a model cannot mix "clear" with
+# "answered by the documents" (B3 run 4: 4 of 5 false alarms on clean records did)
+CLARITY = {"version": "clarity-2", "text": """\
+You check one question of a test set written for a company's documents. You do not see the
+documents, and you do not answer the question. Someone who works at that company asks it,
+about that company: "you", "I", "we", "our" and "the company" mean that company and its
+people, and the company never needs to be named.
+
+Would a person at that company know what the question asks, without seeing the documents?
+yes: it names what it is about and what it wants to know, even when only the documents give
+  the answer. A question about the company's own products, rules or people is clear when it
+  names them.
+no: a person cannot tell what is asked: it points to something it never names ("it", "this",
+  "that one" with nothing before), or it could mean several different things.
+Do not judge whether you know the answer, or whether the answer is common knowledge.
+
+Reply with the JSON object only."""}
+
+# a clarity dispute: the adjudicator reads the question and both judges' labels, no passages
+CLARITY_DISPUTE = ("Two checkers disagreed on whether this question is clear. Read their "
+                   "reasons, then decide from the question alone. unsure: you cannot tell.")
+
+VERSIONS = {"judge": JUDGE["version"], "adjudicate": ADJUDICATE["version"],
+            "clarity": CLARITY["version"]}

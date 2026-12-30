@@ -3,8 +3,8 @@
 The demo and the docs show a real run (gemma4:latest and gemma3:4b judge recipe 8's golden
 set). Its replies are in recorded-replies.sqlite and the models' digests in
 recorded-models.json. If the judge asks different prompts, the replies no longer match and
-these tests fail: judge the set again with Ollama, copy its cache over the replies file, then
-redraw the demos (tools/diagrams/make_terminal_demos.py) and update the docs.
+these tests fail: run tools/diagrams/record_golden_replies.py (Ollama), then redraw the
+demos (tools/diagrams/make_terminal_demos.py) and update the docs.
 """
 
 import json
@@ -51,12 +51,13 @@ def judged(tmp_path, monkeypatch, fake_ollama, capsys):  # noqa: F811
 
 def test_the_recorded_judge_run_replays_without_a_model(judged):
     folder, printed, server = judged
-    assert "pass 5 · fix 3 · unsure 0" in printed
+    assert "pass 6 · fix 2 · unsure 0" in printed
     assert [r for r in server.requests if r.get("method") != "GET"] == []      # no chat call
     records = json.loads((folder / "golden.json").read_text(encoding="utf-8"))
     verdicts = {r["id"]: r["validation"]["judge"] for r in records}
     assert verdicts["g-0004"]["status"] == "fix"                 # the finance office is missing
     assert "finance office" in json.dumps(verdicts["g-0004"]["reasons"])
+    assert verdicts["g-0003"]["status"] == "pass"     # "leave request?": clear (clarity-2)
 
 
 def test_the_judge_page_quotes_only_lines_of_the_replayed_run(judged):

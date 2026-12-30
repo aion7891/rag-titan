@@ -10,11 +10,15 @@ The panel: code, then two blind judges, then an adjudicator for what they disagr
                                           agree    ─► their score
                                           disagree ─► adjudicator ─► pass / fail / unsure
 
+"Is the question clear?" is asked apart, with the question only (clarity.py), and so is its
+dispute: the adjudicator then reads the question and both judges' labels, no passages.
+
 Status: "unsure" when any check is unsure (a person decides), else "fix" when any score is
 below 1, else "pass". The score (the mean of the checks) only sorts; the status decides trust.
 """
 
 from rag_titan.evaluation.judge.adjudicate import adjudicate
+from rag_titan.evaluation.judge.clarity import add_clarity, settle_clarity
 from rag_titan.evaluation.judge.labels import ask_labels
 from rag_titan.evaluation.judge.prompts import VERSIONS
 from rag_titan.evaluation.judge.reasons import reason_of
@@ -40,7 +44,8 @@ def judge_record(record, documents, index, models, brief=None):
                          "a review")
     code = code_checks(record, documents, brief)
     view = judge_view(record, code, index, brief)
-    a, b = ask_labels(judge, view), ask_labels(reviewer, view)
+    a = add_clarity(judge, view, ask_labels(judge, view))
+    b = add_clarity(reviewer, view, ask_labels(reviewer, view))
     one, two = check_scores(record, code, a["labels"]), check_scores(record, code, b["labels"])
     scores, decided, disputed = {}, {}, []
     for name in CHECKS:
@@ -50,8 +55,12 @@ def judge_record(record, documents, index, models, brief=None):
             scores[name], decided[name] = round((one[name] + two[name]) / 2, 3), "judges"
         else:
             disputed.append(name)
-    referee = adjudicate(models.get("adjudicator") or judge, record, view, disputed,
+    adjudicator = models.get("adjudicator") or judge
+    referee = adjudicate(adjudicator, record, view,
+                         [name for name in disputed if name != "clear_question"],
                          a["labels"], b["labels"])
+    if "clear_question" in disputed:
+        referee = settle_clarity(adjudicator, view, a["labels"], b["labels"], referee)
     for name in disputed:
         scores[name], decided[name] = _decided(referee["decisions"][name], one[name], two[name])
     return {"id": record.get("id"), "status": _status(scores, decided),

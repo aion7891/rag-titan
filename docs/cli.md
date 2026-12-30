@@ -201,6 +201,37 @@ every verdict. The judge is `gemma4:latest` and the reviewer `gemma3:4b` on Olla
 `--judge-*`, `--reviewer-*` or `--adjudicator-*` pick others. `--require-validated judged`
 then scores with the records it passed. See [Judge your golden set](golden-judge.md).
 
+To write a set and judge it in one go: `rag-titan golden --files docs/ --size 50 --judge` (the
+role options pick the judges; if the judges stop, go on with `rag-titan golden judge FILE`).
+
+## From documents to a score in one command
+
+```bash
+rag-titan evaluate --files docs/ --auto                  # golden.json: used again, or written
+rag-titan evaluate --files docs/ --auto --judge          # judged too: scores judged questions
+rag-titan evaluate --files docs/ --auto --regenerate     # the documents changed: a new set
+```
+
+![rag-titan evaluate --auto: golden.json is used again or written, the documents are compared with its fingerprints, two models judge it, it says what it trusts and scores the RAG](assets/images/auto-flow.svg)
+
+1. **The golden set** (`--golden`, default `golden.json`) is used again when it is there, with
+   no model call; when it is not, the models of your settings write it (`--size`, default 50,
+   `--brief`, `--verifier-model`). It is never overwritten: `--regenerate` writes
+   `golden-v2.json` (or `-v3`, ...) and uses that one.
+2. **With `--judge`**, the default judges (`gemma4:latest` and `gemma3:4b`) check it. Only new
+   or changed records cost calls. For other judges, run `rag-titan golden judge` first.
+3. **Did the documents change?** A new set keeps a fingerprint of each document in
+   `golden.quality.json`. A document that changed, was added or was removed since is named, so
+   you know which questions may be out of date. A set written by hand or before 0.16.6 gets a
+   note that it can't tell.
+4. **What it trusts.** It scores only the questions checked enough, `judged` with `--judge`
+   (passed by the judges, or checked by a person) and `auto` without (also accepted by the
+   generator); `--require-validated` picks another level. One line says what it used:
+   `8 questions: 0 checked by a person, 6 passed the judge, 2 to fix, 0 unsure, 8 accepted by
+   the generator; scored on 6 (level judged).` (`--golden` alone stops instead, when a question
+   is below the level.)
+5. **The score**: the same report as `rag-titan evaluate --golden`, every stage with ranges.
+
 ## Write a brief
 
 ```bash
@@ -262,7 +293,11 @@ indexed as a bundle. See [OKF knowledge bundles](okf.md).
 | `--k`         | evaluate    | results scored per query with `--input` (default 5) |
 | `--baseline`  | evaluate    | an earlier JSON report: list what got worse |
 | `--fail-on-regression` | evaluate | exit with code 1 when a metric got worse than the baseline |
-| `--require-validated` | evaluate | with `--golden`: use only questions a person validated (`yes`), also audited batches (`batch`), also ones the golden judge passed (`judged`), or also ones the generator accepted (`auto`) |
+| `--require-validated` | evaluate | with `--golden`: use only questions a person validated (`yes`), also audited batches (`batch`), also ones the golden judge passed (`judged`), or also ones the generator accepted (`auto`); with `--auto` it keeps those and leaves the others out |
+| `--auto` | evaluate | with `--files`: use `golden.json` (or `--golden`) or write one, then score the RAG on it |
+| `--size`, `--brief`, `--verifier-model` | evaluate | with `--auto`: for a new golden set (default size 50) |
+| `--judge` | evaluate, golden | with `--auto`, or with `golden --size`: two blind judges check the set |
+| `--regenerate` | evaluate | with `--auto`: write a new golden set even when one is there |
 | `--questions` | golden      | questions, one per line (.txt) or a JSON list |
 | `--files`     | golden      | your documents, to suggest or find evidence quotes |
 | `--output`    | golden      | where to write (default `golden.json`) |
