@@ -188,7 +188,7 @@ documents and models without a brief:
 | Answerable questions, by document | laptops 2, leave 3, travel 2 | laptops 0, leave 2, travel 4 |
 | A question | "How many hours do you have to report a lost laptop?" | "What is the total amount of compensated time off granted annually to staff members working standard hours?" |
 | The unanswerable one | "How many hours do you have to report a lost tablet?" (a near miss) | "How often are performance bonuses typically awarded to team leads?" (Out of scope: salaries and bonuses) |
-| The judge | pass 5 · fix 3 | pass 2 · fix 4 · unsure 1 |
+| The judge | pass 6 · fix 2 | pass 3 · fix 4 |
 
 - **Skip worked fully:** no question comes from the laptop policy.
 - **Out of scope worked:** the unanswerable question asks about bonuses, which new employees
@@ -198,8 +198,7 @@ documents and models without a brief:
   so travel ended with more. On longer documents, Focus shows more.
 - **The judge was stricter with this set.** Two travel answers leave out the finance office's
   approval for trips abroad (real), and "total amount compensated time off" doesn't say
-  full-time or part-time (fair). One travel question was called off-brief because "the brief
-  focuses on deadlines and money": small judges still read Risks too narrowly at times.
+  full-time or part-time (fair: part-time staff get a share of the 28 days).
 
 ## The brief and the judge
 

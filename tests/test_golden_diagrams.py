@@ -42,16 +42,16 @@ def test_the_flow_diagram_shows_the_real_generation_and_judge_numbers(monkeypatc
     assert (numbers["natural"], numbers["reworded"]) == (4, 4)
     assert numbers["drops"][0] == ("round trip", 10)               # sorted, most first
     assert sum(count for _, count in numbers["drops"]) == 23
-    assert numbers["status"] == {"pass": 5, "fix": 3, "unsure": 0}
+    assert numbers["status"] == {"pass": 6, "fix": 2, "unsure": 0}
     assert "finance office" in numbers["missing"]
 
 
 def test_the_judge_diagram_shows_who_decided_and_a_real_fix(monkeypatch):
     numbers = load_script(monkeypatch, "make_judge_flow").judge_numbers()
     assert numbers["decided"] == {"code": 22, "judges": 33, "adjudicator": 9, "unsure": 0}
-    assert numbers["status"] == {"pass": 5, "fix": 3, "unsure": 0}
+    assert numbers["status"] == {"pass": 6, "fix": 2, "unsure": 0}
     assert numbers["question"].startswith("What steps must be taken")
-    assert numbers["missing"] == "Trips abroad also need the approval of the finance office."
+    assert numbers["missing"] == "The requirement for finance office approval for trips abroad."
 
 
 def test_both_images_move_but_stand_still_for_reduced_motion():

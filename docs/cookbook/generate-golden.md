@@ -13,7 +13,7 @@ questions that pass every check are written as accepted. They still start with
 
 ## Quick start: a golden set in 3 steps
 
-![How rag-titan makes golden data: gemma3:4b writes 32 candidate questions from 3 documents, qwen3:4b and code checks drop 23, golden.json keeps 8, two blind judges mark 5 pass and 3 fix, a person reviews, then rag-titan evaluate uses only judged records](../assets/images/golden-flow.svg)
+![How rag-titan makes golden data: gemma3:4b writes 32 candidate questions from 3 documents, qwen3:4b and code checks drop 23, golden.json keeps 8, two blind judges mark 6 pass and 2 fix, a person reviews, then rag-titan evaluate uses only judged records](../assets/images/golden-flow.svg)
 
 The picture is this recipe's real run. The 3 steps below give you `golden.json` (steps 1 and 2
 of the picture); [section 7](#7-let-two-other-models-judge-the-set) adds the judges.
@@ -480,11 +480,9 @@ rag-titan golden judge golden.json --files docs/
 
 ![Two blind judges check the 8 questions; a rerun calls no model; --check confirms every verdict is up to date](../assets/images/eval-terminal/golden-judge.svg)
 
-On the 8 questions above it passed 5 and marked 3 "fix". Two of those are real: their answer
-says a business trip needs the team lead's approval, and leaves out that **trips abroad also
-need the finance office**. qwen3:4b had accepted them. The third, "When must you submit a
-leave request?", was marked unclear by mistake: small judges sometimes call a question unclear
-because its answer is only in the documents.
+On the 8 questions above it passed 6 and marked 2 "fix". Both are real: their answer says a
+business trip needs the team lead's approval, and leaves out that **trips abroad also need the
+finance office**. qwen3:4b had accepted them.
 
 `rag-titan golden review golden.json` then shows the unsure and fix records first, with the
 judge's reasons, and `--require-validated judged` scores with the records it passed. The ZIP

@@ -8,12 +8,13 @@ It reads the same record and passages as the judges, the disputed checks, and bo
 labels for them (the judges never saw each other's). For each check it says pass, fail or
 unsure. Code checks every decision. A pass must quote the passage that proves it (word for
 word); a fail of correctness, faithfulness, completeness or evidence_fit needs a reason (what is
-missing has nothing to quote); single_answer quotes the passage that answers; clear_question
-and fits_brief give a reason. For answerable it fills found_in_passages, yes or no, as the
-judges do ("does a passage answer it?", yes quotes that passage), and code turns that into
-pass or fail for this record: models mixed up what pass and fail mean for an unanswerable
-record, and kept writing pass or fail when only a note asked for yes or no. A decision that
-breaks a rule, or is missing, becomes "unsure": a person decides it in `golden review`.
+missing has nothing to quote); single_answer quotes the passage that answers; fits_brief
+gives a reason. For answerable it fills found_in_passages, yes or no, as the judges do ("does
+a passage answer it?", yes quotes that passage), and code turns that into pass or fail for
+this record: models mixed up what pass and fail mean for an unanswerable record, and kept
+writing pass or fail when only a note asked for yes or no. A decision that breaks a rule, or
+is missing, becomes "unsure": a person decides it in `golden review`. clear_question
+disputes are not decided here: clarity.py asks with the question only, no passages.
 """
 
 import json
@@ -24,7 +25,7 @@ from rag_titan.evaluation.judge.view import KEYS, render_record
 from rag_titan.evaluation.runtime import ModelReplyError, ask_json
 
 OUTCOMES = ("pass", "fail", "unsure")
-REASON_ONLY = ("clear_question", "fits_brief")
+REASON_ONLY = ("fits_brief",)
 PASS_NEEDS_QUOTE = ("correctness", "faithfulness", "completeness", "evidence_fit")
 
 

@@ -20,6 +20,7 @@ from rag_titan.evaluation.brief import load_brief
 from rag_titan.evaluation.generate.passages import split_passages
 from rag_titan.evaluation.generate.review_files import load_records
 from rag_titan.evaluation.golden import load_golden
+from rag_titan.evaluation.judge.clarity import add_clarity
 from rag_titan.evaluation.judge.inputs import (
     brief_file,
     cached_models,
@@ -178,7 +179,8 @@ def _judge(todo, models, context, workers):
     """
     texts, index, brief = context
     for role in ("judge", "reviewer"):
-        _, stopped = each_record(lambda item: ask_labels(models[role], item["view"]), todo, workers)
+        _, stopped = each_record(lambda item: add_clarity(
+            models[role], item["view"], ask_labels(models[role], item["view"])), todo, workers)
         if stopped:
             return [], stopped
     return each_record(lambda item: judge_record(item["record"], texts, index, models, brief),

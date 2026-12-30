@@ -4,7 +4,7 @@ from judge_fakes import QUOTE, record, view_of
 
 from rag_titan.evaluation.judge.adjudicate import adjudication_message, check_decisions
 
-DISPUTED = ["correctness", "single_answer", "answerable", "clear_question"]
+DISPUTED = ["correctness", "single_answer", "answerable", "fits_brief"]
 
 
 def decide(*items, item=None):
@@ -79,33 +79,33 @@ def test_answerable_yes_needs_a_real_quote_and_an_outcome_is_not_read():
     assert found["answerable"]["outcome"] == "unsure" and dropped == []
 
 
-def test_clear_question_needs_a_reason_only_and_unknown_or_extra_checks_are_ignored():
-    found, dropped = decide({"check": "clear_question", "outcome": "Pass", "reason": "plain"},
-                            {"check": "fits_brief", "outcome": "fail", "reason": "not asked"},
-                            {"check": "clear_question", "outcome": "fail", "reason": "late"},
+def test_fits_brief_needs_a_reason_only_and_unknown_or_extra_checks_are_ignored():
+    found, dropped = decide({"check": "fits_brief", "outcome": "Pass", "reason": "plain"},
+                            {"check": "clear_question", "outcome": "fail", "reason": "not asked"},
+                            {"check": "fits_brief", "outcome": "fail", "reason": "late"},
                             {"check": "single_answer", "outcome": "maybe"})
-    assert found["clear_question"]["outcome"] == "pass" and "fits_brief" not in found
+    assert found["fits_brief"]["outcome"] == "pass" and "clear_question" not in found
     assert found["single_answer"]["outcome"] == "unsure"
     assert dropped == [{"what": "adjudicator single_answer", "why": "unknown outcome 'maybe'"}]
 
 
 def test_the_message_shows_only_the_disputes_and_a_template_for_them():
     view = view_of(record(expected_answer=QUOTE))
-    message = adjudication_message(view, ["clear_question"], {"clear": {"label": "yes"}}, {})
-    assert "DISPUTED CHECKS:\n- clear_question: a person understands" in message
-    assert 'CHECKER A SAID:\n{"clear": {"label": "yes"}}' in message
+    message = adjudication_message(view, ["fits_brief"], {"brief": {"label": "fits"}}, {})
+    assert "DISPUTED CHECKS:\n- fits_brief: the question fits what the brief" in message
+    assert 'CHECKER A SAID:\n{"brief": {"label": "fits"}}' in message
     assert "CHECKER B SAID:\nno label" in message
-    assert '{"decisions": [{"check": "clear_question", "outcome": ""' in message
+    assert '{"decisions": [{"check": "fits_brief", "outcome": ""' in message
 
 
 def test_the_answerable_check_asks_yes_or_no_in_a_field_of_its_own():
     said = adjudication_message(view_of(record(expected_answer=QUOTE)),
-                                ["answerable", "clear_question"], {}, {})
+                                ["answerable", "fits_brief"], {}, {})
     assert "- answerable: does any passage answer the question? found_in_passages yes" in said
     assert '{"check": "answerable", "found_in_passages": "", "quote": ""' in said
-    assert '{"check": "clear_question", "outcome": "", "quote": ""' in said
+    assert '{"check": "fits_brief", "outcome": "", "quote": ""' in said
     assert said.endswith("Outcomes: pass or fail or unsure; found_in_passages: yes or no or "
                          "unsure")
-    said = adjudication_message(view_of(record(expected_answer=QUOTE)), ["clear_question"], {},
+    said = adjudication_message(view_of(record(expected_answer=QUOTE)), ["fits_brief"], {},
                                 {})
     assert said.endswith("Outcomes: pass or fail or unsure")

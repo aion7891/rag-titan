@@ -71,6 +71,16 @@ recorded replies; `tests/test_golden_brief_replay.py` checks the replay and the 
 `docs/golden-brief.md` quotes. To record them again, run the two commands of `brief-cli` with
 Ollama in a copy of the kit, and copy its cache over `recorded-replies.sqlite`.
 
+**Record them all again in one go** after a prompt of the generator or the judge changes:
+
+```bash
+python tools/diagrams/record_golden_replies.py   # Ollama with gemma3:4b, qwen3:4b, gemma4:latest
+```
+
+It runs recipe 8 and the brief flow against Ollama (only the replies that changed are asked),
+then replays both with no model and deletes the replies no flow uses any more. After it, redraw
+the demos and diagrams, rebuild the download and update the output the pages quote.
+
 # Evaluation flow image
 
 `make_eval_flow.py` draws `docs/assets/images/eval-flow.svg`: your RAG → your logs →

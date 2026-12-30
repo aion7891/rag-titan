@@ -64,7 +64,7 @@ To evaluate a RAG you need **golden data**: questions with the right answer and 
 passage that proves it. rag-titan writes them from your documents, checks each one
 with a second model, and lets two more models judge the set before you trust it:
 
-![How rag-titan makes golden data: a model writes 32 candidate questions from 3 documents, another model and code checks drop 23, golden.json keeps 8, two blind judges mark 5 pass and 3 fix, a person reviews, then rag-titan evaluate uses only judged records](assets/images/golden-flow.svg)
+![How rag-titan makes golden data: a model writes 32 candidate questions from 3 documents, another model and code checks drop 23, golden.json keeps 8, two blind judges mark 6 pass and 2 fix, a person reviews, then rag-titan evaluate uses only judged records](assets/images/golden-flow.svg)
 
 ```bash
 rag-titan golden --files docs/ --size 12 --verifier-model qwen3:4b    # 1. write and check

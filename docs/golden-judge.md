@@ -16,9 +16,9 @@ questions of [recipe 8](cookbook/generate-golden.md). It prints:
 
 ```text
 Golden judge: 8 records (8 judged now, 0 unchanged)
-  pass 5 · fix 3 · unsure 0
+  pass 6 · fix 2 · unsure 0
   decided by: code 22 · judges 33 · adjudicator 9
-  problems: completeness 2 · clear_question 1 · correctness 1 · evidence_fit 1 · single_answer 1
+  problems: completeness 2 · correctness 1 · evidence_fit 1 · single_answer 1
 ...
   models: judge gemma4:latest@eb2177adf764, reviewer gemma3:4b@68ceab7e468a, adjudicator = judge
 ...
@@ -26,11 +26,9 @@ Golden judge: 8 records (8 judged now, 0 unchanged)
 Next: rag-titan golden review golden.json  (unsure and fix come first)
 ```
 
-Two of the three records marked "fix" were real mistakes. They asked what to do before a
-business trip, and the expected answer left out that **trips abroad also need the finance
-office's approval**. The model that checked them while writing (qwen3:4b) had let them through.
-The third, "When must you submit a leave request?", was flagged as unclear by mistake: see
-[how accurate it is](#how-accurate-is-it).
+Both records marked "fix" are real mistakes. They ask what to do before a business trip, and
+the expected answer leaves out that **trips abroad also need the finance office's approval**.
+The model that checked them while writing (qwen3:4b) had let them through.
 
 ## How a record is judged
 
@@ -92,7 +90,7 @@ from the demo with the missing step (some keys left out):
   ],
   "decided_by": {"faithfulness": "judges", "answerable": "code", "completeness": "adjudicator", ...},
   "models": {"judge": "gemma4:latest@eb2177adf764", "reviewer": "gemma3:4b@68ceab7e468a", ...},
-  "prompts": {"judge": "judge-2", "adjudicate": "adjudicate-4"}
+  "prompts": {"judge": "judge-3", "adjudicate": "adjudicate-5", "clarity": "clarity-2"}
 }
 ```
 
@@ -200,10 +198,10 @@ judge and adjudicator, `gemma3:4b` reviewer, 95% ranges:
 
 | | Result |
 |---|---|
-| clean records that pass | 70 / 75 = 93.3% (85.3% to 97.1%) |
-| clean records marked fix (false alarms) | 5 / 75 = 6.7% |
+| clean records that pass | 74 / 75 = 98.7% (92.8% to 99.8%) |
+| clean records marked fix (false alarms) | 1 / 75 = 1.3% |
 | clean records sent to a person | 0 / 75 |
-| **planted errors caught** | **69 / 72 = 95.8% (88.5% to 98.6%)** |
+| **planted errors caught** | **71 / 72 = 98.6% (92.5% to 99.8%)** |
 
 | Planted error | Caught |
 |---|---|
@@ -213,16 +211,20 @@ judge and adjudicator, `gemma3:4b` reviewer, 95% ranges:
 | a step dropped from the answer | 9 / 9 |
 | answerable flipped to unanswerable | 9 / 9 |
 | another document gives a different answer | 8 / 9 |
-| the question says "it" instead of the product | 7 / 9 |
+| the question says "it" instead of the product | 9 / 9 |
 | evidence under the brief's Skip | 9 / 9 (all by code) |
 
 **Its weak spots, as measured:**
 
-- **4 of the 5 false alarms** are clear questions marked unclear, because "the answer is only
-  in the documents". Small models mix up "clear" with "answerable without the documents". The
-  same mistake flagged the leave-request question in the demo.
-- The fifth flagged a record whose answer drops "without its cable" from a weight. We count it
-  as a false alarm, but the judge has a point.
+- **The one false alarm** flagged a record whose answer drops "without its cable" from a
+  weight. We count it as a false alarm, but the judge has a point.
+- **6 of the 71 catches were unsure**, not fix (4 "different answer" records and 2 "it"
+  questions): a person decides them in `golden review`. The one miss is also a "different
+  answer" record.
+- **Clear questions are asked apart.** Before 0.16.6, the judges checked clear_question with
+  the passages in view, and small models read "the answer is only in the documents" as
+  unclear: 4 clean records were flagged that way (70 / 75 passed). Now clear_question is asked
+  with the question alone, so those 4 pass, and all 9 questions that say "it" are caught.
 - In B3, `gemma3:4b` had also written the records it reviewed; a reviewer that didn't write
   them may do better.
 

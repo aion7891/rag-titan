@@ -8,7 +8,7 @@ The judge sees the question, the expected answer split into numbered claims (cla
 numbered required facts, the evidence quotes, the numbered passages (first the ones holding
 the evidence, then the best other ones by BM25), the brief when "fits_brief" is open, what code
 already noticed, and the JSON keys of the checks code left open. Nothing else: never the
-verdict of another judge.
+verdict of another judge. "Is the question clear?" is not in it: clarity.py asks it apart.
 """
 
 import json
@@ -24,7 +24,7 @@ UNANSWERABLE_PASSAGES = 20       # an unanswerable question: is it really not an
 KEYS = {"correctness": ("claims", "answers_question"), "faithfulness": ("claims",),
         "completeness": ("facts", "missing_key_facts"), "evidence_fit": ("evidence_proves",),
         "answerable": ("answerable",), "single_answer": ("single_answer",),
-        "clear_question": ("clear",), "fits_brief": ("brief",)}
+        "clear_question": (), "fits_brief": ("brief",)}   # clear: asked apart (clarity.py)
 BRIEF_SECTIONS = ("purpose", "who", "how", "answers", "risks")
 # small judges read Risks as the only topics allowed: say what "off" means
 BRIEF_RULE = ("Risks say which mistakes hurt most; they do not rule out other topics. Say "

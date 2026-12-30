@@ -133,7 +133,7 @@ proves it. Writing them by hand is slow. rag-titan writes them from your documen
 with a second model, and lets two more models judge the set before you trust it:
 
 <p align="center">
-  <a href="https://aion7891.github.io/rag-titan/cookbook/generate-golden/"><img src="https://cdn.jsdelivr.net/gh/aion7891/rag-titan@main/docs/assets/images/golden-flow.svg" alt="How rag-titan makes golden data: a model writes 32 candidate questions from 3 documents, another model and code checks drop 23, golden.json keeps 8, two blind judges mark 5 pass and 3 fix, a person reviews, then rag-titan evaluate uses only judged records" width="100%"></a>
+  <a href="https://aion7891.github.io/rag-titan/cookbook/generate-golden/"><img src="https://cdn.jsdelivr.net/gh/aion7891/rag-titan@main/docs/assets/images/golden-flow.svg" alt="How rag-titan makes golden data: a model writes 32 candidate questions from 3 documents, another model and code checks drop 23, golden.json keeps 8, two blind judges mark 6 pass and 2 fix, a person reviews, then rag-titan evaluate uses only judged records" width="100%"></a>
 </p>
 
 ```bash

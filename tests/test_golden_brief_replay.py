@@ -3,7 +3,7 @@
 docs/golden-brief.md shows a real run: gemma3:4b writes and qwen3:4b checks recipe 8's set
 with golden-brief.md, then gemma4:latest and gemma3:4b judge it with the same brief. The
 replies are in recorded-replies.sqlite. If a prompt changes, the replies no longer match and
-these tests fail: record the run again (tools/diagrams/README.md says how).
+these tests fail: run tools/diagrams/record_golden_replies.py (Ollama), then redraw.
 """
 
 import json
@@ -60,7 +60,7 @@ def test_the_brief_run_replays_what_the_page_says(briefed):
     assert [r["provenance"]["out_of_scope"] for r in scope] == ["Salaries and bonuses"]
     verdict = scope[0]["validation"]["judge"]
     assert verdict["decided_by"]["fits_brief"] == "code" and verdict["status"] == "pass"
-    assert judged["summary"]["status"] == {"pass": 2, "fix": 4, "unsure": 1}
+    assert judged["summary"]["status"] == {"pass": 3, "fix": 4, "unsure": 0}
 
 
 def test_the_brief_page_quotes_the_real_summary(briefed):

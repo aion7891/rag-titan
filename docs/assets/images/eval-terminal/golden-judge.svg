@@ -89,12 +89,12 @@
   <text class="t l1" x="44" y="114" fill="#e2e8f0"><tspan fill="#f472b6">$ </tspan>rag-titan golden judge golden.json --files docs/</text>
 <g clip-path="url(#screen)"><rect class="cover c1" x="60.9" y="97" width="418" height="24" fill="#0f172a"/></g>
   <text class="t l2" x="44" y="138" fill="#94a3b8">Golden judge: 8 records (8 judged now, 0 unchanged)</text>
-  <text class="t l3" x="44" y="162" fill="#94a3b8">  pass 5 · fix 3 · unsure 0</text>
+  <text class="t l3" x="44" y="162" fill="#94a3b8">  pass 6 · fix 2 · unsure 0</text>
   <text class="t l4" x="44" y="186" fill="#94a3b8">  decided by: code 22 · judges 33 · adjudicator 9</text>
-  <text class="t l5" x="44" y="210" fill="#94a3b8">  problems: completeness 2 · clear_question 1 · correctness 1 · evidence_fit 1 · single_answer 1</text>
+  <text class="t l5" x="44" y="210" fill="#94a3b8">  problems: completeness 2 · correctness 1 · evidence_fit 1 · single_answer 1</text>
   <text class="t l6" x="44" y="234" fill="#94a3b8">  average scores: correctness 0.93 · faithfulness 1.00 · completeness 0.91 · evidence_fit 0.93 · si…</text>
   <text class="t l7" x="44" y="258" fill="#94a3b8">  models: judge gemma4:latest@eb2177adf764, reviewer gemma3:4b@68ceab7e468a, adjudicator = judge</text>
-  <text class="t l8" x="44" y="282" fill="#94a3b8">  calls: gemma4:latest@eb2177adf764 0 (21 cached) · gemma3:4b@68ceab7e468a 0 (16 cached)</text>
+  <text class="t l8" x="44" y="282" fill="#94a3b8">  calls: gemma4:latest@eb2177adf764 0 (33 cached) · gemma3:4b@68ceab7e468a 0 (28 cached)</text>
   <text class="t l9" x="44" y="306" fill="#94a3b8">  Warning: the reviewer gemma3:4b also wrote 8 of these records: a model is kind to its own work; a…</text>
   <text class="t l10" x="44" y="330" fill="#94a3b8">Next: rag-titan golden review golden.json  (unsure and fix come first)</text>
   <text class="t l11" x="44" y="368" fill="#7dd3fc"># 2. Nothing changed, so a rerun calls no model</text>
@@ -102,9 +102,9 @@
   <text class="t l12" x="44" y="392" fill="#e2e8f0"><tspan fill="#f472b6">$ </tspan>rag-titan golden judge golden.json --files docs/</text>
 <g clip-path="url(#screen)"><rect class="cover c12" x="60.9" y="375" width="418" height="24" fill="#0f172a"/></g>
   <text class="t l13" x="44" y="416" fill="#94a3b8">Golden judge: 8 records (0 judged now, 8 unchanged)</text>
-  <text class="t l14" x="44" y="440" fill="#94a3b8">  pass 5 · fix 3 · unsure 0</text>
+  <text class="t l14" x="44" y="440" fill="#94a3b8">  pass 6 · fix 2 · unsure 0</text>
   <text class="t l15" x="44" y="464" fill="#94a3b8">  decided by: code 22 · judges 33 · adjudicator 9</text>
-  <text class="t l16" x="44" y="488" fill="#94a3b8">  problems: completeness 2 · clear_question 1 · correctness 1 · evidence_fit 1 · single_answer 1</text>
+  <text class="t l16" x="44" y="488" fill="#94a3b8">  problems: completeness 2 · correctness 1 · evidence_fit 1 · single_answer 1</text>
   <text class="t l17" x="44" y="512" fill="#94a3b8">  average scores: correctness 0.93 · faithfulness 1.00 · completeness 0.91 · evidence_fit 0.93 · si…</text>
   <text class="t l18" x="44" y="536" fill="#94a3b8">  models: judge gemma4:latest@eb2177adf764, reviewer gemma3:4b@68ceab7e468a, adjudicator = judge</text>
   <text class="t l19" x="44" y="560" fill="#94a3b8">  calls: gemma4:latest@eb2177adf764 0 (0 cached) · gemma3:4b@68ceab7e468a 0 (0 cached)</text>
