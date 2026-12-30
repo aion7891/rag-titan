@@ -6,6 +6,7 @@
     rag-titan golden judge golden.json --files docs/ --reviewer-provider anthropic
     rag-titan golden judge golden.json --files docs/ --only fix,unsure    # judge again
     rag-titan golden judge golden.json --check                            # CI: no model
+    rag-titan golden --files docs/ --size 50 --judge          # write the set, then judge it
 
 The judge is gemma4:latest and the reviewer gemma3:4b, both local (Ollama), unless you pick
 others; the adjudicator is the judge. A cloud provider reads only its own key variable
@@ -31,6 +32,10 @@ def add_judge_options(golden):
         golden.add_argument(f"--{role}-model", help=f"with `golden judge`: the model of {about}")
     golden.add_argument("--only", help="with `golden judge`: judge again only these last "
                                        "verdicts, e.g. fix,unsure (also pass, new)")
+    golden.add_argument("--judge", action="store_true",
+                        help="with --size: judge the new set right away, with two blind "
+                             "judges (the --judge-, --reviewer- and --adjudicator- options "
+                             "pick them)")
     golden.add_argument("--check", action="store_true",
                         help="with `golden judge`: check with no model that every verdict is "
                              "up to date (for CI)")
@@ -47,21 +52,52 @@ def judge_options_used(args):
 def run_judge(args):
     """Run `golden judge FILE`, or `golden judge FILE --check`."""
     _check_options(args)
-    try:
-        if args.check:
+    if args.check:
+        try:
             _check(args)
-            return
+        except (FileNotFoundError, ValueError) as error:
+            raise SystemExit(f"rag-titan golden judge: {error}")
+        return
+    judge_file(args, args.file)
+
+
+def check_judge_after(args):
+    """Stop with a clear message when `golden --judge` is given with what it cannot take."""
+    if args.action:
+        raise SystemExit(f"rag-titan golden {args.action}: drop --judge: it goes with "
+                         "rag-titan golden --files docs/ --size N")
+    if args.size is None:
+        raise SystemExit("rag-titan golden: --judge goes with --size (to judge a golden file "
+                         "you have: rag-titan golden judge FILE --files ...)")
+    alone = [name for name, used in (("--only", args.only), ("--check", args.check)) if used]
+    if alone:
+        raise SystemExit(f"rag-titan golden: drop {', '.join(alone)}: it goes with "
+                         "rag-titan golden judge FILE")
+
+
+def judge_file(args, path, again=None):
+    """
+    Judge the golden file at path with the models of the role options.
+
+    Args:
+        args: the parsed options (roles, --files, --brief, --workspace, --workers, ...).
+        path: the golden file.
+        again: the command that goes on when the run stops (--max-calls); None: the same
+            command again.
+    """
+    try:
         models = role_models(get_settings(), {
             role: (getattr(args, f"{role}_provider"), getattr(args, f"{role}_model"))
             for role in ROLES})
-        result = judge_golden(args.file, files=args.files, brief=args.brief,
+        result = judge_golden(path, files=args.files, brief=args.brief,
                               workspace=args.workspace, workers=args.workers,
                               max_calls=args.max_calls, only=args.only, **models)
     except (FileNotFoundError, ValueError) as error:
         raise SystemExit(f"rag-titan golden judge: {error}")
     if result["summary"]["stopped"]:
-        raise SystemExit("rag-titan golden judge: stopped before the end; run the same "
-                         "command again to go on")
+        raise SystemExit("rag-titan golden judge: stopped before the end; " + (
+            f"go on with: {again}" if again else "run the same command again to go on"))
+    return result
 
 
 def _check_options(args):
@@ -71,7 +107,8 @@ def _check_options(args):
                          "rag-titan golden judge golden.json --files docs/")
     others = [name for name, used in (("--questions", args.questions), ("--size", args.size),
                                       ("--verify", args.verify), ("--mix", args.mix),
-                                      ("--styles", args.styles)) if used]
+                                      ("--styles", args.styles), ("--judge", args.judge))
+              if used]
     if others:
         raise SystemExit(f"rag-titan golden judge: drop {', '.join(others)}: the judge checks "
                          "a golden file")

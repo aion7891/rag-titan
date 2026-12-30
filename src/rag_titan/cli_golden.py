@@ -8,6 +8,7 @@
     rag-titan golden audit golden.json --size 100               # or a random sample
     rag-titan golden brief --files docs/                        # say what to test
     rag-titan golden judge golden.json --files docs/            # two blind judges check it
+    rag-titan golden --files docs/ --size 50 --judge            # write it, then judge it
 
 questions.txt holds one question per line (a JSON list of texts works too).
 With --files, every question gets a suggested evidence sentence from them. With --size or
@@ -59,13 +60,15 @@ def read_questions(path):
 def run_golden(args):
     """Write the template (or, with --size or --verify, use the models) and say what is next."""
     from rag_titan.cli_golden_generate import check_generate_options, run_generate
-    from rag_titan.cli_golden_judge import judge_options_used, run_judge
+    from rag_titan.cli_golden_judge import check_judge_after, judge_options_used, run_judge
     if args.action == "judge":
         run_judge(args)
         return
-    if judge_options_used(args):
+    if args.judge:
+        check_judge_after(args)
+    elif judge_options_used(args):
         raise SystemExit(f"rag-titan golden: {', '.join(judge_options_used(args))} go with "
-                         "rag-titan golden judge FILE")
+                         "rag-titan golden judge FILE, or with --size N --judge")
     if args.action == "brief":
         from rag_titan.cli_golden_brief import run_brief
         run_brief(args)
@@ -75,7 +78,9 @@ def run_golden(args):
         run_review(args)
         return
     if check_generate_options(args):
-        run_generate(args)
+        result = run_generate(args)
+        if args.judge:
+            _judge_new_set(args, result["path"])
         return
     if not args.questions:
         raise SystemExit("rag-titan golden: give --questions (a template to fill in), or "
@@ -102,3 +107,10 @@ def run_golden(args):
     print(f"Wrote {output}: {len(records)} questions, {suggested} with a suggested evidence quote.")
     print("Next: for every question, check the quote, write expected_answer and "
           "required_facts, then set validated to true.")
+
+
+def _judge_new_set(args, path):
+    """`golden --size N --judge`: judge the set just written (it is in golden.json, or -v2...)."""
+    from rag_titan.cli_golden_judge import judge_file
+    print()
+    judge_file(args, path, f"rag-titan golden judge {path} --files {' '.join(args.files)}")
