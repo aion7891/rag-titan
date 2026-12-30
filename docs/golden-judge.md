@@ -129,6 +129,12 @@ rag-titan evaluate --golden golden.json --files docs/ --require-validated judged
 A judge pass counts only while the record stays as it was judged. Change its question,
 answer, facts or evidence, and it waits for the judge again.
 
+`--golden` stops when a question is below the level. To leave those out instead and score the
+rest, use `rag-titan evaluate --files docs/ --auto --judge`: it judges the set (only new or
+changed records cost calls), scores the RAG on the judged questions and says how many it left
+out. To write a set and judge it in one go: `rag-titan golden --files docs/ --size 50 --judge`.
+See the [command line](cli.md#from-documents-to-a-score-in-one-command).
+
 ## Choose the models
 
 | Role | Default | What it does |

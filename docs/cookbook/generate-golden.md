@@ -490,6 +490,40 @@ holds this run's replies too, but they replay only for the exact `gemma4:latest`
 `gemma3:4b` builds that were recorded; with other builds the models really run (about 4
 minutes on a laptop).
 
+## 8. All in one command
+
+With rag-titan 0.16.6 or later, one command writes the set and judges it:
+
+```bash
+rag-titan golden --files docs/ --size 12 --verifier-model qwen3:4b --judge
+```
+
+![One command writes the golden set with gemma3:4b and qwen3:4b, then gemma4 and gemma3 judge it: pass 6, fix 2](../assets/images/eval-terminal/golden-one-command.svg)
+
+And one command goes from your documents to your RAG's score:
+
+```bash
+rag-titan evaluate --files docs/ --auto --judge
+```
+
+![rag-titan evaluate --auto: golden.json is used again or written, the documents are compared with its fingerprints, two models judge it, it says what it trusts and scores the RAG](../assets/images/auto-flow.svg)
+
+It uses `golden.json` when it is there and writes it when it is not (`--size`, default 50).
+With `--judge` the two judges check it, then it says what it trusts and scores your RAG on
+those questions only. On this recipe's documents it prints:
+
+```text
+The documents are the ones golden.json was written from.
+8 questions: 0 checked by a person, 6 passed the judge, 2 to fix, 0 unsure, 8 accepted by the generator; scored on 6 (level judged).
+Review the others: rag-titan golden review golden.json
+```
+
+followed by the report of [recipe 7](weakness-map.md). Run it again and nothing but your RAG
+calls a model: the set and its verdicts come from the cache. If a policy changes, it names
+the document (`Warning: the documents changed since golden.json was written: changed
+leave.md.`); `--regenerate` writes `golden-v2.json` and uses it. See the
+[command line](../cli.md#from-documents-to-a-score-in-one-command) for every option.
+
 ## How good are the labels?
 
 Two benchmarks test the generator. [B1](../golden-generation.md#benchmark-b1) uses 120 made-up

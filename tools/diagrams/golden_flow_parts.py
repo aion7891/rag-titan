@@ -1,4 +1,5 @@
-"""Drawing parts shared by the golden diagrams (make_golden_flow.py, make_judge_flow.py).
+"""Drawing parts shared by the golden diagrams (make_golden_flow.py, make_judge_flow.py,
+make_auto_flow.py).
 
 Every card and arrow is always shown, so any frame (and a viewer that does not animate) shows
 the whole diagram. A blue outline lights the cards in order, so the flow reads step by step;

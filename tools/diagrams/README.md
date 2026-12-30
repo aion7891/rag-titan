@@ -112,8 +112,11 @@ and recipe 8: documents → a model writes → another model checks → `golden.
 judges → a person reviews → evaluate. `make_judge_flow.py` draws
 `docs/assets/images/judge-flow.svg` for [Judge your golden set](../../docs/golden-judge.md):
 code checks, judge A and B, the comparison, the adjudicator and the status, with a real fix.
+`make_auto_flow.py` draws `docs/assets/images/auto-flow.svg` for the command line page, the
+README, the home page and recipe 8: `rag-titan evaluate --auto --judge`, with the trust line
+that command prints for recipe 8 (the RAG's own score is not drawn).
 
-Both get their numbers from `golden_replay.py`, which **replays recipe 8's recorded run**
+All three get their numbers from `golden_replay.py`, which **replays recipe 8's recorded run**
 (generation, then the judge, as in the terminal demos), so every count is real and no model
 runs. `golden_flow_parts.py` holds the shared cards, chips and arrows.
 
@@ -122,6 +125,7 @@ python tools/diagrams/make_golden_flow.py           # draw the images
 python tools/diagrams/make_judge_flow.py
 python tools/diagrams/make_golden_flow.py --check   # fail if one is out of date
 python tools/diagrams/make_judge_flow.py --check
+python tools/diagrams/make_auto_flow.py             # and --check
 ```
 
 # Complete guide: the step diagram and its terminal

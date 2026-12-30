@@ -290,7 +290,7 @@ Questions answered right without documents are kept (they are yours) and tagged 
 |---|---|
 | `golden.json` | accepted records (and review ones with `include_review`), ids `g-0001`, ... (`q-0001`, ... for your questions) |
 | `golden.candidates.jsonl` | every candidate with `decision`, `confidence`, `dropped_because`, the verifier's answers, tags, `note` and the `alternatives` counts |
-| `golden.quality.json` | `wanted`, `written`, `candidates`, counts per decision, `yield` (of written questions; rewrites are not candidates), `planned`, `types`, `styles`, `difficulty`, `difficulty_target`, `short`, `short_styles`, `short_difficulty`, `moved`, `top_ups`, `hardened`, `drop_reasons`, `alternatives` (questions with one), `conflicts`, `calls`, `stopped` |
+| `golden.quality.json` | `wanted`, `written`, `candidates`, counts per decision, `yield` (of written questions; rewrites are not candidates), `planned`, `types`, `styles`, `difficulty`, `difficulty_target`, `short`, `short_styles`, `short_difficulty`, `moved`, `top_ups`, `hardened`, `drop_reasons`, `alternatives` (questions with one), `conflicts`, `calls`, `stopped`, `documents` (a fingerprint of each document, 0.16.6: `evaluate --auto` names the ones that changed since) |
 
 Every model reply is cached in `workspace/cache.sqlite` under a hash of the model and the
 messages. A rerun costs no calls; a stopped run resumes. A candidate that is accepted but of a
