@@ -4,6 +4,7 @@ Add new loaders to the LOADERS list.
 """
 
 import os
+from pathlib import Path
 
 from rag_titan.loaders.docx_loader import DocxLoader
 from rag_titan.loaders.pdf_loader import PdfLoader
@@ -31,6 +32,21 @@ def get_loader(path):
 
     supported = [ext for loader in LOADERS for ext in loader.extensions]
     raise ValueError(f"Unsupported file type '{extension}'. Supported: {supported}")
+
+
+def supported_files(folder):
+    """
+    Every file under a folder that a loader reads, in a fixed order. Files and folders whose
+    names start with "." are left out.
+
+    Args:
+        folder: the folder to read.
+    """
+    folder = Path(folder)
+    extensions = {extension for loader in LOADERS for extension in loader.extensions}
+    return sorted(item for item in folder.rglob("*") if item.is_file()
+                  and item.suffix.lower() in extensions
+                  and not any(part.startswith(".") for part in item.relative_to(folder).parts))
 
 
 def load_document(path):

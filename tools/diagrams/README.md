@@ -82,7 +82,7 @@ The answer-keys demo (`golden-keys.svg`) starts from the same judged set, then r
 nomic-embed-text), with gemma3:4b writing and qwen3:4b checking;
 `tests/test_golden_diagrams.py` checks the numbers `docs/golden-answer-keys.md` quotes. The
 report is an input and is not recorded again by the script below: to renew it, run
-`rag-titan evaluate --golden golden.json --files docs/*.md --output recorded-report.json` with
+`rag-titan evaluate --golden golden.json --files docs/ --output recorded-report.json` with
 Ollama in a replay of the recipe.
 
 **Record them all again in one go** after a prompt of the generator or the judge changes:

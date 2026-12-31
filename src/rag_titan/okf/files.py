@@ -8,6 +8,7 @@ so reading a bundle can never read other files on your computer.
 """
 
 import os
+import re
 import zipfile
 from pathlib import Path, PurePosixPath
 
@@ -92,3 +93,33 @@ def bundle_files(source):
     if source.is_file() and zipfile.is_zipfile(source):
         return zip_files(source)
     raise ValueError(f"An OKF bundle is a folder or a .zip file: {str(source)!r} is neither")
+
+
+FRONTMATTER = re.compile(r"\A---\r?\n(.*?)\r?\n---[ \t]*(?:\r?\n|\Z)", re.S)
+OKF_VERSION = re.compile(r"^okf_version[ \t]*:", re.M)
+CONCEPT_TYPE = re.compile(r"^type[ \t]*:[ \t]*\S", re.M)
+
+
+def has_okf_content(root):
+    """
+    True when a folder holds an OKF bundle: an okf_version in the frontmatter of its root
+    index.md, or a concept (a .md file other than index.md and log.md whose frontmatter has a
+    type). Read as text, so no YAML library is needed; hidden files are left out.
+
+    Args:
+        root: the folder.
+    """
+    root = Path(root)
+    for path in sorted(root.rglob("*.md")):
+        relative = path.relative_to(root)
+        if is_hidden(relative.parts) or not path.is_file():
+            continue
+        found = FRONTMATTER.match(path.read_text(encoding="utf-8", errors="replace"))
+        if found is None:
+            continue
+        if relative.as_posix() == "index.md" and OKF_VERSION.search(found.group(1)):
+            return True
+        # index.md and log.md are reserved names (bundle.py): never concepts
+        if path.name not in ("index.md", "log.md") and CONCEPT_TYPE.search(found.group(1)):
+            return True
+    return False

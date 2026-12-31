@@ -272,7 +272,7 @@ rag-titan golden review golden.json --by "Asha"            # accept all, some or
 rag-titan golden sizes golden.json --files docs/           # short, long, crossing evidence
 rag-titan golden distractors golden.json --files docs/     # look-alikes that do not answer
 rag-titan golden from-report golden.json --report rag_report.json --files docs/
-rag-titan evaluate --golden golden.json --files docs/*.md --blocks
+rag-titan evaluate --golden golden.json --files docs/ --blocks
 ```
 
 `suggest` uses the judge's model (`--judge-*`) and keeps what passes the code checks as
@@ -306,8 +306,10 @@ rag-titan okf validate bundle.zip --strict --json     # warnings fail too; JSON 
 rag-titan okf info examples/okf_bundle                # concepts by type, trust tier, status
 ```
 
-Needs `pip install "rag-titan[okf]"`. A folder or `.zip` given to `--files` is
-indexed as a bundle. See [OKF knowledge bundles](okf.md).
+Needs `pip install "rag-titan[okf]"`. A `.zip` given to `--files` is indexed as a bundle,
+and so is a folder with OKF content (an `okf_version` in its root `index.md`, or concept files
+whose frontmatter has a `type`); any other folder is read file by file. See
+[OKF knowledge bundles](okf.md).
 
 ## Options
 

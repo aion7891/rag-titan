@@ -59,7 +59,10 @@ conformant**; the rest is a warning worth fixing.
 
 ## Index a bundle
 
-Give the folder (or a `.zip` of it) to `index()`, with your other files if you like:
+Give the folder (or a `.zip` of it) to `index()`, with your other files if you like. A folder
+is read as a bundle when it has OKF content: an `okf_version` in its root `index.md`, or concept
+files (Markdown whose frontmatter has a `type`). Any other folder, such as a `docs/` of plain
+Markdown, is read file by file (since 0.16.8):
 
 ```python
 from rag_titan import RAGTitan

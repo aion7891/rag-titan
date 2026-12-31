@@ -110,7 +110,7 @@ add questions whose evidence is a list, a table or two paragraphs.
 ## Tables, lists and code kept whole?
 
 ```bash
-rag-titan evaluate --golden golden.json --files docs/*.md --blocks
+rag-titan evaluate --golden golden.json --files docs/ --blocks
 ```
 
 ```text
@@ -148,7 +148,7 @@ and the built-in RAG ranked the gold above them every time (1.00).
 ## New tests where it broke
 
 ```bash
-rag-titan evaluate --golden golden.json --files docs/*.md --output rag_report.json
+rag-titan evaluate --golden golden.json --files docs/ --output rag_report.json
 rag-titan golden from-report golden.json --report rag_report.json --files docs/
 rag-titan golden review golden.from-report.json
 ```
