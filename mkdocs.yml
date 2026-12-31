@@ -64,6 +64,7 @@ nav:
       - Generate a golden set: cookbook/generate-golden.md
       - Write a brief: golden-brief.md
       - Judge your golden set: golden-judge.md
+      - Score it, critical questions, split: golden-score.md
       - Build one from your questions: cookbook/golden-set.md
       - Generator reference (checks, B1, B2): golden-generation.md
   - Evaluate your RAG:

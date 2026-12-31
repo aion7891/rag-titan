@@ -32,10 +32,12 @@ def test_judge_writes_the_verdicts_and_check_finds_them_up_to_date(project, judg
     out = capsys.readouterr().out
     assert "Golden judge: 2 records (2 judged now, 0 unchanged)" in out
     assert "pass 1 · fix 1 · unsure 0" in out
+    assert out.index("Golden judge:") < out.index("Golden set score:")
     assert json.loads(path.read_text(encoding="utf-8"))[0]["validation"]["judge"]["status"] \
         == "pass"
     cli.main(["golden", "judge", "golden.json", "--check"])
-    assert "all 2 verdicts are up to date" in capsys.readouterr().out
+    checked = capsys.readouterr().out
+    assert "all 2 verdicts are up to date" in checked and "score" not in checked
     assert judges[0] == {"judge": (None, None), "reviewer": (None, None),
                          "adjudicator": (None, None)}
 

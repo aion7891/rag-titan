@@ -23,6 +23,8 @@ KNOWN_METADATA = {
     "style": "how the question is worded (natural, paraphrase, keyword, noisy)",
     "weight": "how much the question counts in weighted scores (number above 0)",
     "smoke": "True for the small fast subset",
+    "critical": "True for a question a release must never get wrong (evaluate "
+                "--fail-on-critical)",
     "validation": "dict describing how the labels were checked, e.g. {'method': 'auto'}",
 }
 
@@ -61,7 +63,7 @@ def _problem(key, value):
         whole = isinstance(value, list) and all(
             isinstance(n, int) and not isinstance(n, bool) and n >= 0 for n in value)
         return None if whole and value else "must be a list of span positions (0, 1, ...)"
-    if key == "smoke":
+    if key in ("smoke", "critical"):
         return None if isinstance(value, bool) else "must be true or false"
     return None if isinstance(value, dict) else "must be a dict"
 

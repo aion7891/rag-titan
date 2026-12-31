@@ -6,6 +6,7 @@ analyze(): everything the evaluation can say about a report beyond its averages.
 It reads the report and the evaluator's input and never changes a score. It adds:
     task_success     the pass rate of all questions with an error range
     outcomes         passed, failed or unknown for every question (compare_reports() pairs them)
+    critical         how the critical questions did (None when none is marked)
     intervals        an error range for every averaged metric and for the scorecard
     codes, failures  a failure code for every failed question
     funnel           where the answerable questions stop, stage by stage
@@ -26,6 +27,7 @@ from rag_titan.evaluation.analysis.score_interval import ROW_STAGES, scorecard_i
 from rag_titan.evaluation.analysis.slices import build_slices, known, question_metadata
 from rag_titan.evaluation.analysis.text import summarize
 from rag_titan.evaluation.analysis.weakness import weakness_map
+from rag_titan.evaluation.critical import critical_results
 from rag_titan.evaluation.golden import load_golden
 
 # per-question columns that are not scores
@@ -79,6 +81,7 @@ def analyze(report, data, golden=None, k=5, scorer=None, keys=None, confidence=0
         "notes": [note] if note else [],
         "settings": {"confidence": confidence, "resamples": resamples, "seed": seed, "k": k},
     }
+    analysis["critical"] = critical_results(golden, analysis["outcomes"])   # the release gate
     analysis["summary"] = summarize(report, analysis)
     return analysis
 

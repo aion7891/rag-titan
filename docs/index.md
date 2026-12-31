@@ -88,6 +88,10 @@ rag-titan evaluate --files docs/ --auto --judge
 [Judge it →](golden-judge.md){ .md-button }
 [Write a brief →](golden-brief.md){ .md-button }
 
+Is the set good enough to trust a score? `rag-titan golden score golden.json` says it by code,
+with what to add; `golden critical` marks the questions a release must pass, and
+`golden split` keeps a test part aside. → [Score your golden set](golden-score.md)
+
 ## Where to go next
 
 | I want to...                         | Read                                   |
@@ -98,6 +102,7 @@ rag-titan evaluate --files docs/ --auto --judge
 | generate golden questions from my documents | [Generate a golden set](cookbook/generate-golden.md) |
 | check my golden set before I trust it | [Judge your golden set](golden-judge.md) |
 | say who asks and what to test | [Write a brief](golden-brief.md) |
+| know if my golden set is good enough, and gate a release | [Score your golden set](golden-score.md) |
 | run RAG types in my browser          | [RAG playground](rag-playground.md)    |
 | choose a RAG type                    | [RAG types](rag-types.md)              |
 | compare setups on my own questions   | [Evaluating RAG](evaluation.md)        |

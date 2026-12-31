@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 1054"
-     width="960" height="1054" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 1102"
+     width="960" height="1102" role="img" aria-labelledby="title desc">
   <title id="title">rag-titan: Generate a golden set with one command</title>
   <desc id="desc">Three policy documents go in; gemma3:4b writes questions, qwen3:4b checks each one, and golden.json comes out with a question, an answer and an evidence quote.</desc>
   <defs>
@@ -11,100 +11,104 @@
   .t { animation: none !important; opacity: 1; }
   .cover { display: none; }
 }
-@keyframes l0 { 0%, 1.13% { opacity: 0; } 1.69%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.l0 { animation: l0 35.5s infinite; }
-@keyframes c0 { 0%, 1.13% { transform: translateX(0); } 5.63%, 100% { transform: translateX(173px); } }
-.c0 { animation: c0 35.5s infinite steps(19, end); }
-@keyframes l1 { 0%, 5.63% { opacity: 0; } 6.19%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.l1 { animation: l1 35.5s infinite; }
-@keyframes c1 { 0%, 5.63% { transform: translateX(0); } 10.13%, 100% { transform: translateX(80px); } }
-.c1 { animation: c1 35.5s infinite steps(8, end); }
-@keyframes l2 { 0%, 12.66% { opacity: 0; } 13.22%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.l2 { animation: l2 35.5s infinite; }
-@keyframes l3 { 0%, 13.92% { opacity: 0; } 14.49%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.l3 { animation: l3 35.5s infinite; }
-@keyframes l4 { 0%, 15.19% { opacity: 0; } 15.75%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.l4 { animation: l4 35.5s infinite; }
-@keyframes l5 { 0%, 18.14% { opacity: 0; } 18.71%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.l5 { animation: l5 35.5s infinite; }
-@keyframes c5 { 0%, 18.14% { transform: translateX(0); } 22.64%, 100% { transform: translateX(604px); } }
-.c5 { animation: c5 35.5s infinite steps(70, end); }
-@keyframes l6 { 0%, 22.64% { opacity: 0; } 23.21%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.l6 { animation: l6 35.5s infinite; }
-@keyframes c6 { 0%, 22.64% { transform: translateX(0); } 27.14%, 100% { transform: translateX(401px); } }
-.c6 { animation: c6 35.5s infinite steps(46, end); }
-@keyframes l7 { 0%, 31.36% { opacity: 0; } 31.93%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.l7 { animation: l7 35.5s infinite; }
-@keyframes c7 { 0%, 31.36% { transform: translateX(0); } 35.86%, 100% { transform: translateX(570px); } }
-.c7 { animation: c7 35.5s infinite steps(66, end); }
-@keyframes l8 { 0%, 38.40% { opacity: 0; } 38.96%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.l8 { animation: l8 35.5s infinite; }
-@keyframes l9 { 0%, 39.66% { opacity: 0; } 40.23%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.l9 { animation: l9 35.5s infinite; }
-@keyframes l10 { 0%, 40.93% { opacity: 0; } 41.49%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.l10 { animation: l10 35.5s infinite; }
-@keyframes l11 { 0%, 42.19% { opacity: 0; } 42.76%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.l11 { animation: l11 35.5s infinite; }
-@keyframes l12 { 0%, 43.46% { opacity: 0; } 44.02%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.l12 { animation: l12 35.5s infinite; }
-@keyframes l13 { 0%, 44.73% { opacity: 0; } 45.29%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.l13 { animation: l13 35.5s infinite; }
-@keyframes l14 { 0%, 45.99% { opacity: 0; } 46.55%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.l14 { animation: l14 35.5s infinite; }
-@keyframes l15 { 0%, 47.26% { opacity: 0; } 47.82%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.l15 { animation: l15 35.5s infinite; }
-@keyframes l16 { 0%, 48.52% { opacity: 0; } 49.09%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.l16 { animation: l16 35.5s infinite; }
-@keyframes l17 { 0%, 49.79% { opacity: 0; } 50.35%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.l17 { animation: l17 35.5s infinite; }
-@keyframes l18 { 0%, 51.05% { opacity: 0; } 51.62%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.l18 { animation: l18 35.5s infinite; }
-@keyframes l19 { 0%, 52.32% { opacity: 0; } 52.88%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.l19 { animation: l19 35.5s infinite; }
-@keyframes l20 { 0%, 53.59% { opacity: 0; } 54.15%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.l20 { animation: l20 35.5s infinite; }
-@keyframes l21 { 0%, 54.85% { opacity: 0; } 55.41%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.l21 { animation: l21 35.5s infinite; }
-@keyframes l22 { 0%, 57.81% { opacity: 0; } 58.37%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.l22 { animation: l22 35.5s infinite; }
-@keyframes c22 { 0%, 57.81% { transform: translateX(0); } 62.31%, 100% { transform: translateX(553px); } }
-.c22 { animation: c22 35.5s infinite steps(64, end); }
-@keyframes l23 { 0%, 62.31% { opacity: 0; } 62.87%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.l23 { animation: l23 35.5s infinite; }
-@keyframes c23 { 0%, 62.31% { transform: translateX(0); } 66.81%, 100% { transform: translateX(198px); } }
-.c23 { animation: c23 35.5s infinite steps(22, end); }
-@keyframes l24 { 0%, 69.34% { opacity: 0; } 69.90%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.l24 { animation: l24 35.5s infinite; }
-@keyframes l25 { 0%, 70.60% { opacity: 0; } 71.17%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.l25 { animation: l25 35.5s infinite; }
-@keyframes l26 { 0%, 71.87% { opacity: 0; } 72.43%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.l26 { animation: l26 35.5s infinite; }
-@keyframes l27 { 0%, 73.14% { opacity: 0; } 73.70%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.l27 { animation: l27 35.5s infinite; }
-@keyframes l28 { 0%, 74.40% { opacity: 0; } 74.96%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.l28 { animation: l28 35.5s infinite; }
-@keyframes l29 { 0%, 75.67% { opacity: 0; } 76.23%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.l29 { animation: l29 35.5s infinite; }
-@keyframes l30 { 0%, 76.93% { opacity: 0; } 77.50%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.l30 { animation: l30 35.5s infinite; }
-@keyframes l31 { 0%, 78.20% { opacity: 0; } 78.76%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.l31 { animation: l31 35.5s infinite; }
-@keyframes l32 { 0%, 79.47% { opacity: 0; } 80.03%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.l32 { animation: l32 35.5s infinite; }
-@keyframes l33 { 0%, 80.73% { opacity: 0; } 81.29%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.l33 { animation: l33 35.5s infinite; }
-@keyframes l34 { 0%, 82.00% { opacity: 0; } 82.56%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.l34 { animation: l34 35.5s infinite; }
-@keyframes l35 { 0%, 83.26% { opacity: 0; } 83.83%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.l35 { animation: l35 35.5s infinite; }
-@keyframes l36 { 0%, 84.53% { opacity: 0; } 85.09%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.l36 { animation: l36 35.5s infinite; }
-@keyframes l37 { 0%, 85.79% { opacity: 0; } 86.36%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.l37 { animation: l37 35.5s infinite; }
+@keyframes l0 { 0%, 1.10% { opacity: 0; } 1.65%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l0 { animation: l0 36.4s infinite; }
+@keyframes c0 { 0%, 1.10% { transform: translateX(0); } 5.49%, 100% { transform: translateX(173px); } }
+.c0 { animation: c0 36.4s infinite steps(19, end); }
+@keyframes l1 { 0%, 5.49% { opacity: 0; } 6.04%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l1 { animation: l1 36.4s infinite; }
+@keyframes c1 { 0%, 5.49% { transform: translateX(0); } 9.88%, 100% { transform: translateX(80px); } }
+.c1 { animation: c1 36.4s infinite steps(8, end); }
+@keyframes l2 { 0%, 12.35% { opacity: 0; } 12.89%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l2 { animation: l2 36.4s infinite; }
+@keyframes l3 { 0%, 13.58% { opacity: 0; } 14.13%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l3 { animation: l3 36.4s infinite; }
+@keyframes l4 { 0%, 14.81% { opacity: 0; } 15.36%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l4 { animation: l4 36.4s infinite; }
+@keyframes l5 { 0%, 17.70% { opacity: 0; } 18.24%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l5 { animation: l5 36.4s infinite; }
+@keyframes c5 { 0%, 17.70% { transform: translateX(0); } 22.09%, 100% { transform: translateX(604px); } }
+.c5 { animation: c5 36.4s infinite steps(70, end); }
+@keyframes l6 { 0%, 22.09% { opacity: 0; } 22.63%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l6 { animation: l6 36.4s infinite; }
+@keyframes c6 { 0%, 22.09% { transform: translateX(0); } 26.47%, 100% { transform: translateX(401px); } }
+.c6 { animation: c6 36.4s infinite steps(46, end); }
+@keyframes l7 { 0%, 30.59% { opacity: 0; } 31.14%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l7 { animation: l7 36.4s infinite; }
+@keyframes c7 { 0%, 30.59% { transform: translateX(0); } 34.98%, 100% { transform: translateX(570px); } }
+.c7 { animation: c7 36.4s infinite steps(66, end); }
+@keyframes l8 { 0%, 37.45% { opacity: 0; } 38.00%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l8 { animation: l8 36.4s infinite; }
+@keyframes l9 { 0%, 38.68% { opacity: 0; } 39.23%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l9 { animation: l9 36.4s infinite; }
+@keyframes l10 { 0%, 39.92% { opacity: 0; } 40.47%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l10 { animation: l10 36.4s infinite; }
+@keyframes l11 { 0%, 41.15% { opacity: 0; } 41.70%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l11 { animation: l11 36.4s infinite; }
+@keyframes l12 { 0%, 42.39% { opacity: 0; } 42.94%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l12 { animation: l12 36.4s infinite; }
+@keyframes l13 { 0%, 43.62% { opacity: 0; } 44.17%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l13 { animation: l13 36.4s infinite; }
+@keyframes l14 { 0%, 44.86% { opacity: 0; } 45.40%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l14 { animation: l14 36.4s infinite; }
+@keyframes l15 { 0%, 46.09% { opacity: 0; } 46.64%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l15 { animation: l15 36.4s infinite; }
+@keyframes l16 { 0%, 47.33% { opacity: 0; } 47.87%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l16 { animation: l16 36.4s infinite; }
+@keyframes l17 { 0%, 48.56% { opacity: 0; } 49.11%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l17 { animation: l17 36.4s infinite; }
+@keyframes l18 { 0%, 49.79% { opacity: 0; } 50.34%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l18 { animation: l18 36.4s infinite; }
+@keyframes l19 { 0%, 51.03% { opacity: 0; } 51.58%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l19 { animation: l19 36.4s infinite; }
+@keyframes l20 { 0%, 52.26% { opacity: 0; } 52.81%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l20 { animation: l20 36.4s infinite; }
+@keyframes l21 { 0%, 53.50% { opacity: 0; } 54.05%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l21 { animation: l21 36.4s infinite; }
+@keyframes l22 { 0%, 54.73% { opacity: 0; } 55.28%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l22 { animation: l22 36.4s infinite; }
+@keyframes l23 { 0%, 55.97% { opacity: 0; } 56.52%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l23 { animation: l23 36.4s infinite; }
+@keyframes l24 { 0%, 58.85% { opacity: 0; } 59.40%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l24 { animation: l24 36.4s infinite; }
+@keyframes c24 { 0%, 58.85% { transform: translateX(0); } 63.24%, 100% { transform: translateX(553px); } }
+.c24 { animation: c24 36.4s infinite steps(64, end); }
+@keyframes l25 { 0%, 63.24% { opacity: 0; } 63.79%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l25 { animation: l25 36.4s infinite; }
+@keyframes c25 { 0%, 63.24% { transform: translateX(0); } 67.63%, 100% { transform: translateX(198px); } }
+.c25 { animation: c25 36.4s infinite steps(22, end); }
+@keyframes l26 { 0%, 70.10% { opacity: 0; } 70.64%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l26 { animation: l26 36.4s infinite; }
+@keyframes l27 { 0%, 71.33% { opacity: 0; } 71.88%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l27 { animation: l27 36.4s infinite; }
+@keyframes l28 { 0%, 72.57% { opacity: 0; } 73.11%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l28 { animation: l28 36.4s infinite; }
+@keyframes l29 { 0%, 73.80% { opacity: 0; } 74.35%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l29 { animation: l29 36.4s infinite; }
+@keyframes l30 { 0%, 75.03% { opacity: 0; } 75.58%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l30 { animation: l30 36.4s infinite; }
+@keyframes l31 { 0%, 76.27% { opacity: 0; } 76.82%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l31 { animation: l31 36.4s infinite; }
+@keyframes l32 { 0%, 77.50% { opacity: 0; } 78.05%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l32 { animation: l32 36.4s infinite; }
+@keyframes l33 { 0%, 78.74% { opacity: 0; } 79.29%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l33 { animation: l33 36.4s infinite; }
+@keyframes l34 { 0%, 79.97% { opacity: 0; } 80.52%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l34 { animation: l34 36.4s infinite; }
+@keyframes l35 { 0%, 81.21% { opacity: 0; } 81.76%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l35 { animation: l35 36.4s infinite; }
+@keyframes l36 { 0%, 82.44% { opacity: 0; } 82.99%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l36 { animation: l36 36.4s infinite; }
+@keyframes l37 { 0%, 83.68% { opacity: 0; } 84.22%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l37 { animation: l37 36.4s infinite; }
+@keyframes l38 { 0%, 84.91% { opacity: 0; } 85.46%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l38 { animation: l38 36.4s infinite; }
+@keyframes l39 { 0%, 86.15% { opacity: 0; } 86.69%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l39 { animation: l39 36.4s infinite; }
     </style>
-    <clipPath id="screen"><rect x="0" y="0" width="960" height="1054"/></clipPath>
+    <clipPath id="screen"><rect x="0" y="0" width="960" height="1102"/></clipPath>
   </defs>
-  <rect x="0.5" y="0.5" width="959" height="1053" rx="14"
+  <rect x="0.5" y="0.5" width="959" height="1101" rx="14"
         fill="#0f172a" stroke="#1e293b"/>
   <rect x="0.5" y="0.5" width="959" height="40" rx="14" fill="#1e293b"/>
   <rect x="0.5" y="26" width="959" height="15" fill="#1e293b"/>
@@ -139,22 +143,24 @@
   <text class="t l19" x="44" y="574" fill="#94a3b8">  model calls: gemma3:4b 0 (cached 44), qwen3:4b 0 (cached 47)</text>
   <text class="t l20" x="44" y="598" fill="#94a3b8">Written: golden.json (and its .candidates.jsonl and .quality.json)</text>
   <text class="t l21" x="44" y="622" fill="#fde68a">Not checked by a person yet: review a sample before you trust the scores.</text>
-  <text class="t l22" x="44" y="660" fill="#7dd3fc"># 3. Your golden set: question, answer, the quote that proves it</text>
-<g clip-path="url(#screen)"><rect class="cover c22" x="44.0" y="643" width="553" height="24" fill="#0f172a"/></g>
-  <text class="t l23" x="44" y="684" fill="#e2e8f0"><tspan fill="#f472b6">$ </tspan>head -n 14 golden.json</text>
-<g clip-path="url(#screen)"><rect class="cover c23" x="60.9" y="667" width="198" height="24" fill="#0f172a"/></g>
-  <text class="t l24" x="44" y="708" fill="#94a3b8">[</text>
-  <text class="t l25" x="44" y="732" fill="#94a3b8">  {</text>
-  <text class="t l26" x="44" y="756" fill="#94a3b8">    "id": "g-0001",</text>
-  <text class="t l27" x="44" y="780" fill="#e2e8f0">    "question": "How many hours do you have to report a lost laptop?",</text>
-  <text class="t l28" x="44" y="804" fill="#e2e8f0">    "expected_answer": "You have 24 hours to report a lost laptop to the IT help desk.",</text>
-  <text class="t l29" x="44" y="828" fill="#94a3b8">    "required_facts": [</text>
-  <text class="t l30" x="44" y="852" fill="#94a3b8">      "24 hours"</text>
-  <text class="t l31" x="44" y="876" fill="#94a3b8">    ],</text>
-  <text class="t l32" x="44" y="900" fill="#94a3b8">    "expected_evidence": [</text>
-  <text class="t l33" x="44" y="924" fill="#94a3b8">      {</text>
-  <text class="t l34" x="44" y="948" fill="#94a3b8">        "doc_id": "equipment.md",</text>
-  <text class="t l35" x="44" y="972" fill="#94a3b8">        "start": 298,</text>
-  <text class="t l36" x="44" y="996" fill="#94a3b8">        "end": 375,</text>
-  <text class="t l37" x="44" y="1020" fill="#e2e8f0">        "quote": "A lost or stolen laptop must be reported to the IT help desk within 24 hours."</text>
+  <text class="t l22" x="44" y="646" fill="#94a3b8"></text>
+  <text class="t l23" x="44" y="670" fill="#94a3b8">Golden set score: 40/100 (C 25 · S 33 · V 0 · E 100 · R n/a). Details: rag-titan golden score golde…</text>
+  <text class="t l24" x="44" y="708" fill="#7dd3fc"># 3. Your golden set: question, answer, the quote that proves it</text>
+<g clip-path="url(#screen)"><rect class="cover c24" x="44.0" y="691" width="553" height="24" fill="#0f172a"/></g>
+  <text class="t l25" x="44" y="732" fill="#e2e8f0"><tspan fill="#f472b6">$ </tspan>head -n 14 golden.json</text>
+<g clip-path="url(#screen)"><rect class="cover c25" x="60.9" y="715" width="198" height="24" fill="#0f172a"/></g>
+  <text class="t l26" x="44" y="756" fill="#94a3b8">[</text>
+  <text class="t l27" x="44" y="780" fill="#94a3b8">  {</text>
+  <text class="t l28" x="44" y="804" fill="#94a3b8">    "id": "g-0001",</text>
+  <text class="t l29" x="44" y="828" fill="#e2e8f0">    "question": "How many hours do you have to report a lost laptop?",</text>
+  <text class="t l30" x="44" y="852" fill="#e2e8f0">    "expected_answer": "You have 24 hours to report a lost laptop to the IT help desk.",</text>
+  <text class="t l31" x="44" y="876" fill="#94a3b8">    "required_facts": [</text>
+  <text class="t l32" x="44" y="900" fill="#94a3b8">      "24 hours"</text>
+  <text class="t l33" x="44" y="924" fill="#94a3b8">    ],</text>
+  <text class="t l34" x="44" y="948" fill="#94a3b8">    "expected_evidence": [</text>
+  <text class="t l35" x="44" y="972" fill="#94a3b8">      {</text>
+  <text class="t l36" x="44" y="996" fill="#94a3b8">        "doc_id": "equipment.md",</text>
+  <text class="t l37" x="44" y="1020" fill="#94a3b8">        "start": 298,</text>
+  <text class="t l38" x="44" y="1044" fill="#94a3b8">        "end": 375,</text>
+  <text class="t l39" x="44" y="1068" fill="#e2e8f0">        "quote": "A lost or stolen laptop must be reported to the IT help desk within 24 hours."</text>
 </svg>

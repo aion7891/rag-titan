@@ -23,6 +23,7 @@ from pathlib import Path
 
 from rag_titan.cli_evaluate_golden import LEVELS
 from rag_titan.evaluation.adapters.documents import expand_files
+from rag_titan.evaluation.critical import check_critical_trusted
 from rag_titan.evaluation.generate.fingerprints import (
     changed_documents,
     read_documents,
@@ -90,6 +91,11 @@ def run_evaluate_auto(args, setups):
         print(line)
     word = args.require_validated or ("judged" if args.judge else "auto")
     records = load_golden(str(path))
+    try:          # a critical question is never left out without a word
+        check_critical_trusted(records, LEVELS[word])
+    except ValueError as error:
+        raise SystemExit(f"rag-titan evaluate --auto: {error} (rag-titan golden judge {path} "
+                         "--files ...)")
     used = [record for record in records if is_trusted(record, LEVELS[word])]
     print(trust_notice(records, used, word, path))
     if not used:

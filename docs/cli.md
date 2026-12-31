@@ -232,6 +232,38 @@ rag-titan evaluate --files docs/ --auto --regenerate     # the documents changed
    is below the level.)
 5. **The score**: the same report as `rag-titan evaluate --golden`, every stage with ranges.
 
+## Score a golden set
+
+```bash
+rag-titan golden score golden.json                                   # code only, no model
+rag-titan golden score golden.json --files docs/ --brief golden-brief.md --weights V=2
+rag-titan golden score golden.json --json                            # for scripts and CI
+```
+
+Is the set good enough to trust a score made with it? Five parts, each from 0 to 100: C the
+question types tested, S the report's slices with 5 or more questions, V the share the judge
+passed or a person checked, E complete answer keys (with `--files`, quotes still in the
+documents), R the brief's Risks a question covers. Then one score (their weighted mean), a
+`ready`, `thin` or `missing` row for each stage, warnings (near duplicates, type balance) and
+what to add. `rag-titan golden --size N` and `golden judge` end with the score in one line.
+See [Score your golden set](golden-score.md).
+
+## Critical questions and a test part
+
+```bash
+rag-titan golden critical golden.json --ids g-0003 g-0017      # a release must pass these
+rag-titan golden critical golden.json --from-risks --brief golden-brief.md
+rag-titan golden split golden.json --test 0.3                  # golden.tune.json + .test.json
+rag-titan evaluate --files docs/ --golden golden.test.json --fail-on-critical
+```
+
+`critical` marks questions with `"critical": true` (`--unmark` takes the mark away; alone it
+lists them). Every evaluation then prints how they did, and `--fail-on-critical` exits with 1
+when one failed, has no known result or was not asked. `split` keeps a test part aside:
+each question type in the same share, questions that share evidence on one side, critical
+questions in both, the same split for the same `--seed`. See
+[Score your golden set](golden-score.md#critical-questions).
+
 ## Write a brief
 
 ```bash
@@ -293,6 +325,7 @@ indexed as a bundle. See [OKF knowledge bundles](okf.md).
 | `--k`         | evaluate    | results scored per query with `--input` (default 5) |
 | `--baseline`  | evaluate    | an earlier JSON report: list what got worse |
 | `--fail-on-regression` | evaluate | exit with code 1 when a metric got worse than the baseline |
+| `--fail-on-critical` | evaluate | with `--golden`, `--auto`, `--input` or `--runs`: exit with code 1 when a critical golden question did not pass |
 | `--require-validated` | evaluate | with `--golden`: use only questions a person validated (`yes`), also audited batches (`batch`), also ones the golden judge passed (`judged`), or also ones the generator accepted (`auto`); with `--auto` it keeps those and leaves the others out |
 | `--auto` | evaluate | with `--files`: use `golden.json` (or `--golden`) or write one, then score the RAG on it |
 | `--size`, `--brief`, `--verifier-model` | evaluate | with `--auto`: for a new golden set (default size 50) |
@@ -307,8 +340,12 @@ indexed as a bundle. See [OKF knowledge bundles](okf.md).
 | `--judge-provider`, `--judge-model`, `--reviewer-*`, `--adjudicator-*` | golden judge | the model of each role (default: `gemma4:latest` judges, `gemma3:4b` reviews, the judge adjudicates) |
 | `--only` | golden judge | judge again only these last verdicts, e.g. `fix,unsure` (also `pass`, `new`) |
 | `--check` | golden judge | check with no model that every verdict is up to date; exit 1 if not |
+| `score FILE` | golden | score the set by code: five parts, readiness per stage, what to add ([Score your golden set](golden-score.md)) |
+| `--weights`, `--json` | golden score | the weights of the parts, e.g. `V=2,R=2` (default all 1); print JSON |
+| `critical FILE` | golden | list, mark (`--ids`, `--from-risks` with `--brief`) or `--unmark` the critical questions |
+| `split FILE` | golden | write `FILE.tune.json` and `FILE.test.json`; `--test` the share kept aside (default 0.3), `--seed`, `--force` |
 | `brief [FILE]` | golden | write the default brief (`golden-brief.md`); `--show` prints it, `--force` replaces a file |
-| `--brief` | golden | with `--size` or `golden judge`: a brief file saying what to test |
+| `--brief` | golden | with `--size`, `golden judge`, `golden score` or `golden critical --from-risks`: a brief file saying what to test |
 | `--size`      | golden      | generate this many questions from `--files` with a model |
 | `--verify`    | golden      | with `--questions`: find and check the evidence with the models |
 | `--mix`       | golden      | with `--size`: shares of the question types, e.g. `fact=3,multi_hop=2` (default: the [default mix](golden-generation.md#the-plan)) |

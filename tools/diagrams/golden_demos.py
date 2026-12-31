@@ -85,10 +85,22 @@ DEMOS = {
          "# 2. Run it",
          "python make_golden_brief.py"],
     ),
+    "golden-score": (
+        "Is the golden set good enough? Score it, mark critical questions, split it",
+        "Recipe 8's judged golden set is scored by code in five parts, the questions on the"
+        " brief's Risks are marked critical, and a test part is kept aside. No model runs.",
+        ["# 1. How good is the golden set? Code only, no model",
+         "rag-titan golden score golden.json --files docs/ --brief golden-brief.md",
+         "# 2. A release must pass the questions on the brief's Risks",
+         "rag-titan golden critical golden.json --from-risks --brief golden-brief.md",
+         "# 3. Keep a test part aside: tune on one part, score once on the other",
+         "rag-titan golden split golden.json"],
+    ),
 }
-JUDGE_DEMOS = {"golden-judge"}                  # they start from recipe 8's golden.json
+JUDGE_DEMOS = {"golden-judge", "golden-score"}  # they start from recipe 8's golden.json
+SCORED = {"golden-score"}                       # ... judged first, from the recording
 # they ask the judge, which needs the models' digests: a stand-in Ollama gives the recorded ones
-STAND_IN = {"golden-judge", "golden-one-command", "brief-cli", "brief-python"}
+STAND_IN = {"golden-judge", "golden-one-command", "brief-cli", "brief-python", "golden-score"}
 
 
 def prepare(folder, name=None):
@@ -118,6 +130,8 @@ def prepare(folder, name=None):
         _replay_golden(folder)
     if name in STAND_IN:
         env["OLLAMA_HOST"] = recorded_ollama.start(MODELS)
+    if name in SCORED:
+        _replay_judge(folder, env["OLLAMA_HOST"])
     return env
 
 
@@ -136,5 +150,25 @@ def _replay_golden(folder):
         generate_golden(files=["docs/"], size=12, show=False,
                         llm=OllamaLLM("gemma3:4b", host=CLOSED_PORT),
                         verifier=OllamaLLM("qwen3:4b", host=CLOSED_PORT))
+    finally:
+        os.chdir(here)
+
+
+def _replay_judge(folder, host):
+    """Judge recipe 8's golden.json in folder from the recorded replies (no model).
+
+    Args:
+        folder: the demo folder, with golden.json, docs/ and the recorded replies.
+        host: the stand-in Ollama (recorded_ollama.py), which refuses every chat request.
+    """
+    from rag_titan.evaluation import judge_golden
+    from rag_titan.llm import OllamaLLM
+
+    here = Path.cwd()
+    os.chdir(folder)
+    try:
+        judge_golden("golden.json", files=["docs/"], show=False,
+                     judge=OllamaLLM("gemma4:latest", host=host),
+                     reviewer=OllamaLLM("gemma3:4b", host=host))
     finally:
         os.chdir(here)
