@@ -13,7 +13,7 @@ golden.rejected.jsonl. See evaluation/generate/review.py and audit.py.
 from rag_titan.evaluation.generate.audit import audit_golden
 from rag_titan.evaluation.generate.review import review_golden
 
-ACTIONS = ["review", "audit", "brief", "judge", "score", "critical"]
+ACTIONS = ["review", "audit", "brief", "judge", "score", "critical", "split"]
 DEFAULT_AUDIT_SIZE = 100
 
 
@@ -25,9 +25,9 @@ def add_review_arguments(golden):
                              "brief: write the brief that says what to test; judge: two "
                              "blind models check every question; score: how good the set "
                              "is, by code; critical: mark the questions a release must "
-                             "pass")
+                             "pass; split: keep a test part aside")
     golden.add_argument("file", nargs="?", help="the golden file to review, audit, judge, "
-                                                "score or mark, or "
+                                                "score, mark or split, or "
                                                 "the brief file to write (default "
                                                 "golden-brief.md)")
 

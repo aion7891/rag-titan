@@ -11,17 +11,27 @@
     rag-titan golden --files docs/ --size 50 --judge            # write it, then judge it
     rag-titan golden score golden.json --files docs/            # how good is the set?
     rag-titan golden critical golden.json --ids g-0003          # a release must pass it
+    rag-titan golden split golden.json --test 0.3               # keep a test part aside
 
 questions.txt holds one question per line (a JSON list of texts works too).
 With --files, every question gets a suggested evidence sentence from them. With --size or
 --verify, models write or check the questions (see cli_golden_generate.py).
 """
 
+import importlib
 import json
 from pathlib import Path
 
 from rag_titan.evaluation.golden_template import make_golden_template
 from rag_titan.loaders import load_document
+
+# `rag-titan golden ACTION FILE` -> (module, function) that runs it; judge is run by run_golden
+RUNNERS = {"score": ("cli_golden_score", "run_score"),
+           "critical": ("cli_golden_critical", "run_critical"),
+           "split": ("cli_golden_split", "run_split"),
+           "brief": ("cli_golden_brief", "run_brief"),
+           "review": ("cli_golden_review", "run_review"),
+           "audit": ("cli_golden_review", "run_review")}
 
 
 def add_golden_command(commands):
@@ -41,12 +51,14 @@ def add_golden_command(commands):
     from rag_titan.cli_golden_judge import add_judge_options
     from rag_titan.cli_golden_review import add_review_arguments
     from rag_titan.cli_golden_score import add_score_options
+    from rag_titan.cli_golden_split import add_split_options
     add_generate_options(golden)
     add_review_arguments(golden)
     add_brief_options(golden)
     add_judge_options(golden)
     add_score_options(golden)
     add_critical_options(golden)
+    add_split_options(golden)
 
 
 def read_questions(path):
@@ -69,8 +81,9 @@ def run_golden(args):
     from rag_titan.cli_golden_generate import check_generate_options
     from rag_titan.cli_golden_judge import check_judge_after, judge_options_used, run_judge
     from rag_titan.cli_golden_score import check_score_options, score_line
-    check_score_options(args)
-    check_critical_options(args)
+    from rag_titan.cli_golden_split import check_split_options
+    for check in (check_score_options, check_critical_options, check_split_options):
+        check(args)
     if args.action == "judge":
         run_judge(args)
         if not args.check:
@@ -90,19 +103,9 @@ def run_golden(args):
 
 
 def _run_action(args):
-    """Run `golden score`, `golden critical`, `golden brief`, `golden review` or `audit`."""
-    if args.action == "critical":
-        from rag_titan.cli_golden_critical import run_critical
-        run_critical(args)
-    elif args.action == "score":
-        from rag_titan.cli_golden_score import run_score
-        run_score(args)
-    elif args.action == "brief":
-        from rag_titan.cli_golden_brief import run_brief
-        run_brief(args)
-    else:
-        from rag_titan.cli_golden_review import run_review
-        run_review(args)
+    """Run `golden score`, `critical`, `split`, `brief`, `review` or `audit` from its module."""
+    module_name, function = RUNNERS[args.action]
+    getattr(importlib.import_module(f"rag_titan.{module_name}"), function)(args)
 
 
 def _generate(args):
