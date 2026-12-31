@@ -81,6 +81,31 @@ def test_a_near_miss_a_passage_answers_is_dropped_and_kept_in_the_trail(tmp_path
     assert result["dropped"][0][0] == "g1"
 
 
+def test_a_question_far_from_its_evidence_gets_the_keyword_rewrite(tmp_path):
+    far = {**records()[0], "question": "How much money may a person spend on food when away?"}
+    rewrite = run(tmp_path, items=[far])["drafts"][0]
+    assert rewrite["style"] == "keyword" and rewrite["question"] == "money person spend food away"
+    copy = {"id": "g9", "question": "Money, person: spend food away!", "answerable": False}
+    duplicate = run(tmp_path, items=[far, copy])
+    assert duplicate["rewrites"] == 0
+    assert ("g1", "duplicate: g9 has the same wording") in duplicate["dropped"]
+    keyword = {**far, "style": "keyword"}           # never a keyword copy of a keyword question
+    again = run(tmp_path, items=[keyword])
+    assert again["rewrites"] == 0
+    assert "shares no word" in again["dropped"][0][1]
+
+
+def test_two_drafts_worded_the_same_are_kept_once(tmp_path):
+    twin = {**records()[0], "id": "g7", "question": "What should STAFF know about the daily "
+                                                    "meal allowance ?"}
+    report = {"analysis": {"failures": [{"id": "g1", "code": None}, {"id": "g7", "code": None}]}}
+    result = run(tmp_path, report=report, items=[records()[0], twin])
+    # the near misses are worded the same; the fake writer's rewrites are not
+    assert [draft["id"] for draft in result["drafts"]] == ["g1-rewrite", "g1-near-miss",
+                                                           "g7-rewrite"]
+    assert result["dropped"] == [("g7", "duplicate: g1-near-miss has the same wording")]
+
+
 def test_ids_and_files_are_never_taken_twice(tmp_path):
     taken = [*records(), {"id": "g1-rewrite", "question": "Old draft?", "answerable": False}]
     first = run(tmp_path, items=taken)

@@ -10,6 +10,7 @@ New test questions where a report says the pipeline broke.
 A question that failed once may fail for a reason that is still there. For each failed
 answerable question of the report, two drafts are written with the generator's own steps:
   a rewrite     the same question in other words (rewrites.py): is the pipeline fragile?
+                (a question already far from its evidence's words gets the keyword rewrite)
   a near miss   one detail changed so the documents no longer answer it (unanswerable.py):
                 does the pipeline admit it does not know, or does it answer anyway?
 Both are checked like generated questions (the round trip, the passage search) and keep
@@ -18,6 +19,7 @@ ones to keep to the golden set. Unanswerable failed questions have no evidence t
 """
 
 import json
+import random
 from pathlib import Path
 
 from rag_titan.evaluation.adapters.documents import DocumentSource
@@ -26,9 +28,11 @@ from rag_titan.evaluation.generate.distractors import placed_record
 from rag_titan.evaluation.generate.outputs import free_path, write_outputs
 from rag_titan.evaluation.generate.passages import split_passages
 from rag_titan.evaluation.generate.report_failures import draft_record, failed_in_report
-from rag_titan.evaluation.generate.rewrites import paraphrase_candidate
+from rag_titan.evaluation.generate.rewrites import code_candidate, paraphrase_candidate
 from rag_titan.evaluation.generate.run_context import make_context, model_calls, waves
+from rag_titan.evaluation.generate.styles import avoid_words
 from rag_titan.evaluation.golden import load_golden
+from rag_titan.evaluation.stages.text import tokenize
 
 
 def golden_from_report(report, golden, files=None, documents=None, llm=None, verifier=None,
@@ -137,22 +141,56 @@ def _source(record, texts):
 def _pair(item, context):
     """The rewrite and the near-miss candidates of one failed question, tagged with it."""
     failure, source = item
-    pair = [paraphrase_candidate(source, context), unanswerable_candidate(source, context)]
+    pair = [_rewrite(source, context), unanswerable_candidate(source, context)]
     for candidate in pair:
         candidate["from_failure"] = failure
         candidate.setdefault("requested_style", None)
     return pair
 
 
+def _rewrite(source, context):
+    """
+    A paraphrase; for a question that shares no word with its evidence (already reworded,
+    nothing to paraphrase), the keyword rewrite of code instead, unless it is keyword style.
+
+    Args:
+        source: the failed question, with placed evidence.
+        context: the run context.
+    """
+    quotes = [item["quote"] for item in source["expected_evidence"]]
+    if avoid_words(source["question"], quotes) or source.get("style") == "keyword":
+        return paraphrase_candidate(source, context)
+    return code_candidate(source, "keyword", context, random.Random(source["id"]))
+
+
 def _drafts(candidates, by_id):
-    """The kept candidates as draft records with free ids, in the order they were written."""
+    """
+    The kept candidates as draft records with free ids, in the order they were written. A
+    draft worded like a golden question (or an earlier draft) is dropped as a duplicate.
+
+    Args:
+        candidates: the run's candidates; a duplicate is marked dropped in place.
+        by_id: {id: golden question}.
+    """
     taken, drafts = set(by_id), []
+    wordings = {_wording(record["question"]): record["id"] for record in by_id.values()}
     for candidate in candidates:
         if candidate["decision"] not in ("accept", "review"):
+            continue
+        same = wordings.get(_wording(candidate["record"]["question"]))
+        if same:
+            candidate.update(decision="drop",
+                             dropped_because=f"duplicate: {same} has the same wording")
             continue
         original = by_id[candidate["from_failure"]["id"]]
         kind = "near-miss" if candidate["requested_type"] == "unanswerable" else "rewrite"
         record = draft_record(candidate, original, kind, taken)
         taken.add(record["id"])
+        wordings[_wording(record["question"])] = record["id"]
         drafts.append(record)
     return drafts
+
+
+def _wording(question):
+    """A question's words, to find the same question written again."""
+    return " ".join(tokenize(question))
