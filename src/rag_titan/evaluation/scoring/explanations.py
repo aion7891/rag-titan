@@ -72,6 +72,7 @@ REASONS = {
     "abstention_accuracy": "The system sometimes answers when it should abstain, or vice versa.",
     "context_grounding": "Answers use wording that is not in the supplied context.",
     "unsupported_number_rate": "Answers contain numbers that are not in the supplied context.",
+    "forbidden_claim_rate": "Answers make claims their golden questions forbid.",
     "task_success": "Some end-user tasks were marked unsuccessful.",
     "task_success_rate": "Some end-user tasks were marked unsuccessful.",
     "p50_latency_ms": "Typical response time exceeds its budget.",

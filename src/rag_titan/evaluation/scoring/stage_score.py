@@ -11,18 +11,35 @@ the stage was really measured is shown separately as "evaluation_coverage":
 
 from rag_titan.evaluation.scoring.explanations import weakest_metrics
 from rag_titan.evaluation.scoring.normalize import normalize
-from rag_titan.evaluation.scoring.policy import METRICS, STAGE_NAMES, TARGET_METRICS, rating
+from rag_titan.evaluation.scoring.policy import (
+    MEASURED_ONLY,
+    METRICS,
+    STAGE_NAMES,
+    TARGET_METRICS,
+    rating,
+)
 
 
-def stage_rules(stage, metric_weights, targets):
+def stage_rules(stage, metric_weights, targets, result=None):
     """
     Return {metric: (direction, weight)} for a stage.
-    Target metrics (sizes, latency, cost) are included only when a target was given.
+    Target metrics (sizes, latency, cost) are included only when a target was given, and
+    MEASURED_ONLY metrics (forbidden claims) only when the stage's result has them.
+
+    Args:
+        stage: the stage name, e.g. "generation".
+        metric_weights: {stage: {metric: weight}} set by you.
+        targets: {stage: {metric: target}} set by you.
+        result: the stage's result from its evaluator, or None.
     """
     rules = dict(METRICS[stage])
     for name, weight in TARGET_METRICS.get(stage, {}).items():
         if name in targets.get(stage, {}):
             rules[name] = ("target", weight)
+    values = result.get("summary", result) if isinstance(result, dict) else {}
+    for name, rule in MEASURED_ONLY.get(stage, {}).items():
+        if values.get(name) is not None:
+            rules[name] = rule
 
     custom = metric_weights.get(stage, {})
     final = {}

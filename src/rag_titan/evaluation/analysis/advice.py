@@ -49,6 +49,10 @@ RULES = [
     ("OVER_REFUSAL", None, None,
      "the prompt is too cautious: allow answers the context supports",
      "a softer abstention instruction in the answer prompt"),
+    ("FORBIDDEN_CLAIM", None, None,
+     "the answer says what the golden question rules out: check for outdated or conflicting "
+     "passages, and ask for answers only from the context",
+     'rag_type="corrective", or a stricter grounding instruction in the answer prompt'),
     ("HALLUCINATION", None, None,
      "ask for answers only from the context, with citations",
      "a stricter grounding instruction in the answer prompt, or another llm_model"),

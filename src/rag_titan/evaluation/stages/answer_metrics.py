@@ -78,17 +78,36 @@ def rouge_l_f1(answer, expected):
     return f1_of(shared / len(answer_words), shared / len(expected_words))
 
 
-def required_fact_coverage(answer, facts):
+def required_fact_coverage(answer, facts, variants=None):
     """
     Share of the required facts written in the answer (case does not matter).
 
         Required Fact Coverage = #required facts found in the answer / #required facts
 
-    A fact counts as whole words only: "7 hours" is not found in "37 hours".
+    A fact counts as whole words only: "7 hours" is not found in "37 hours". A fact with
+    variants ({"24 hours": ["one day"]}) is found when any of its wordings is.
+
+    Args:
+        answer: the generated answer.
+        facts: the required facts, or None.
+        variants: {fact: [other wordings]}, or None.
     """
     if not facts:
         return None
-    return sum(fact_found(fact, answer) for fact in facts) / len(facts)
+    variants = variants or {}
+    return sum(any(fact_found(wording, answer) for wording in [fact, *variants.get(fact, [])])
+               for fact in facts) / len(facts)
+
+
+def forbidden_claims_found(answer, claims):
+    """
+    Return the forbidden claims written in the answer (whole words, case does not matter).
+
+    Args:
+        answer: the generated answer.
+        claims: the claims a right answer must not make.
+    """
+    return [claim for claim in claims or [] if fact_found(claim, answer)]
 
 
 def fact_found(fact, text):

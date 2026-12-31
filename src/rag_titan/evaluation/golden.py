@@ -20,7 +20,9 @@ A quote may also be given as a span, {"doc_id": "hr.md", "start": 120, "end": 17
 can read the record and check_golden() can tell when the document has changed.
 
 Optional metadata (task_type, difficulty, topic, ...) is described in golden_metadata.py, and
-other passages that answer the question (alternative_evidence, ...) in golden_evidence.py.
+other passages that answer the question (alternative_evidence, ...) in golden_evidence.py, and
+other wordings of a fact and claims an answer must not make (fact_variants, forbidden_claims) in
+stages/answer_keys.py.
 
 With file labels a big file has many gold chunks, so Recall@K and citation
 recall look low: nobody retrieves a whole file. Hit@K, MRR and Precision@K
@@ -33,13 +35,14 @@ from pathlib import Path
 from rag_titan.evaluation.golden_evidence import check_extra_evidence, extra_evidence_items
 from rag_titan.evaluation.golden_metadata import check_metadata
 from rag_titan.evaluation.metrics import matches_evidence
+from rag_titan.evaluation.stages.answer_keys import answer_key_problems, check_answer_keys
 from rag_titan.evaluation.stages.queries import check_queries
 from rag_titan.evaluation.stages.spans import evidence_spans
 
 # gold labels copied from a golden question to the query, when present
 GOLD_KEYS = ["expected_evidence", "expected_chunk_ids", "relevance", "expected_answer",
              "required_facts", "expected_citations", "answerable", "max_context_tokens",
-             "alternative_evidence", "related_evidence"]
+             "alternative_evidence", "related_evidence", "fact_variants", "forbidden_claims"]
 
 
 def load_golden(questions):
@@ -60,6 +63,7 @@ def load_golden(questions):
         if not isinstance(record.get("question"), str) or not record["question"].strip():
             raise ValueError(f"Question {record['id']!r}: 'question' must be a non-empty text")
         check_metadata(record)
+        check_answer_keys(record)
         check_extra_evidence(record)
     return questions
 
@@ -149,6 +153,7 @@ def _record_problems(record, documents):
 
     for quote in (record.get("expected_evidence") or []) if documents else []:
         problems += _evidence_problems(quote, documents)
+    problems += answer_key_problems(record, documents)
     if not answerable and record.get("alternative_evidence"):
         problems.append("marked unanswerable but has alternative_evidence")
     for key, item in extra_evidence_items(record) if documents else []:
