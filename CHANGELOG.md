@@ -6,6 +6,46 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.16.7] - 2026-12-31
+
+Is your golden set good enough to trust a score made with it? `rag-titan golden score` says it
+by code, with no model, and says what to add. Two more commands make a set ready for a
+release: critical questions a release must pass (`evaluate --fail-on-critical`), and a split
+that keeps a test part aside. Nothing new to install.
+
+### Added
+- **`rag-titan golden score FILE`** (`golden_score()` in `rag_titan.evaluation.golden_score`):
+  five parts, each from 0 to 100, and their weighted mean.
+  - **C** capabilities: the share of the 8 question types with at least 2 questions.
+  - **S** scenarios: the share of the report's slices (each `task_type`, `difficulty`, `topic`
+    value) with at least 5 questions; how many reach 30, the size a report ranks, is said too.
+  - **V** trusted: the share the judge passed or a person validated.
+  - **E** evidence: the share with complete answer keys; with `--files`, every quote must still
+    be in the documents.
+  - **R** risks: the share of the brief's Risks a question covers (it holds every meaningful
+    word of the risk). n/a without a brief: an n/a part is left out and named.
+  - `--weights V=2,R=2`, `--json`; a `ready` / `thin` / `missing` row for each stage (chunking,
+    retrieval, answer, citations, unanswerable, multi_hop); warnings for near-duplicate
+    questions and a low type balance; what would raise the score most.
+  - `rag-titan golden --size N` and `golden judge` end with the score in one line.
+- **Critical questions**: `"critical": true` on a golden record. `rag-titan golden critical
+  FILE` lists them, marks them (`--ids`, or `--from-risks --brief`: the questions that cover the
+  brief's Risks) or takes the mark away (`--unmark`). Marking keeps the judge's verdict.
+  - Every evaluation prints how they did and keeps it as `analysis["critical"]`.
+  - **`rag-titan evaluate --fail-on-critical`** exits with 1 when a critical question failed,
+    has no known result or was not asked (`--golden`, `--auto`, `--input`, `--runs`).
+  - With `--auto`, a critical question checked less than the level stops the run instead of
+    being left out.
+- **`rag-titan golden split FILE`** (`split_golden()`): writes `FILE.tune.json` and
+  `FILE.test.json` (`--test`, default 0.3, `--seed`, `--force`). Each question type in the same
+  share; questions that share evidence, a quote, or a rewrite stay on one side; critical
+  questions in both; the same file and seed give the same split.
+- Docs: [Score your golden set](https://aion7891.github.io/rag-titan/golden-score/) with an
+  animated diagram and a replayed terminal demo, recipe 8 section 9, the command line page.
+
+### Changed
+- The golden demos of recipe 8 end with the new score line.
+
 ## [0.16.6] - 2026-12-30
 
 From your documents to a scored RAG in one command: `rag-titan evaluate --files docs/ --auto
