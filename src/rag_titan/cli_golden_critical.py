@@ -23,8 +23,8 @@ NOT_WITH_CRITICAL = (("--questions", "questions"), ("--size", "size"), ("--files
 def add_critical_options(golden):
     """Describe the options of `rag-titan golden critical`."""
     golden.add_argument("--ids", nargs="+", help="with `golden critical`: the question ids to "
-                                                 "mark; with `golden suggest`: ask about "
-                                                 "these only")
+                                                 "mark; with `golden suggest` or `distractors`: "
+                                                 "ask about these only")
     golden.add_argument("--from-risks", action="store_true",
                         help="with `golden critical`: mark the questions that cover the "
                              "Risks of --brief")
@@ -37,8 +37,8 @@ def check_critical_options(args):
     """Stop with a clear message when a critical option is given without `golden critical`."""
     used = [name for name, on in (("--ids", args.ids), ("--from-risks", args.from_risks),
                                   ("--unmark", args.unmark)) if on]
-    if used == ["--ids"] and args.action == "suggest":
-        return                       # `golden suggest --ids` asks about these questions only
+    if used == ["--ids"] and args.action in ("suggest", "distractors"):
+        return                       # `--ids` asks about these questions only
     if used and args.action != "critical":
         raise SystemExit(f"rag-titan golden: {', '.join(used)} go with rag-titan golden "
                          "critical FILE")

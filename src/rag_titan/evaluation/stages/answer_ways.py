@@ -10,12 +10,15 @@ to the answer counts: the gold chunks, or the chunks of one alternative.
     Recall@K, Hit@K, MRR@K, AP@K   the best of the ways (finding an alternative counts)
     Precision@K                    the share of the top K that belongs to any way
     nDCG@K                         graded: gold 3, alternative 2, related 1
+    gold above distractors         1.0 when a chunk that answers comes before every related
+                                   chunk (a look-alike that does not answer), else 0.0
 
 A query without these keys is scored exactly as before, by ranking_scores() alone.
 """
 
 from rag_titan.evaluation.stages.queries import relevance_of
 from rag_titan.evaluation.stages.ranking import RANKING_KEYS, gains_at_k, ndcg_at_k, ranking_scores
+from rag_titan.evaluation.stages.text import average
 
 GOLD, ALTERNATIVE, RELATED = 3, 2, 1
 
@@ -86,3 +89,49 @@ def query_ranking_scores(ids, query, k):
         "ndcg_at_k": ndcg_at_k(ids, graded_relevance(query), k),
         "average_precision_at_k": max(scores["average_precision_at_k"] for scores in each),
     }
+
+
+def distractor_ids(query):
+    """The related chunks that do not also answer: the look-alikes of the query, in order."""
+    useful = useful_relevance(query) if answer_ways(query) is not None else {}
+    return [chunk_id for chunk_id in query.get("related_chunk_ids") or []
+            if chunk_id not in useful]
+
+
+def gold_above_distractors(ids, query):
+    """
+    1.0 when a chunk that answers ranks above every distractor in ids, 0.0 when one does not,
+    None for a query without distractors.
+
+    The whole list counts, not only the top K: a distractor that was not retrieved is below
+    the gold, and a list without any answering chunk is 0.0.
+
+    Args:
+        ids: chunk ids, best first.
+        query: the query with its gold labels and "related_chunk_ids".
+    """
+    distractors = set(distractor_ids(query))
+    if not distractors:
+        return None
+    useful = useful_relevance(query)
+    for chunk_id in ids:
+        if chunk_id in useful:
+            return 1.0
+        if chunk_id in distractors:
+            return 0.0
+    return 0.0
+
+
+def add_distractor_score(summary, per_query):
+    """
+    Add "gold_above_distractors" (the mean over the queries that have distractors) to the
+    summary, only when some query has them, so other reports stay as they were.
+
+    Args:
+        summary: the stage summary, changed in place.
+        per_query: the per-query scores.
+    """
+    values = [scores["gold_above_distractors"] for scores in per_query
+              if "gold_above_distractors" in scores]
+    if values:
+        summary["gold_above_distractors"] = average(values)

@@ -24,7 +24,8 @@ SHOWN_PROBLEMS = 10
 def add_judge_options(golden):
     """Describe the options of `rag-titan golden judge`."""
     for role, about in (("judge", "judge A, which also suggests answer keys in `golden "
-                                  "suggest` (default gemma4:latest on Ollama)"),
+                                  "suggest` and checks `golden distractors` (default "
+                                  "gemma4:latest on Ollama)"),
                         ("reviewer", "judge B, blind (default gemma3:4b on Ollama)"),
                         ("adjudicator", "the adjudicator of disagreements (default: the "
                                         "judge)")):

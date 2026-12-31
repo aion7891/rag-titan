@@ -10,9 +10,17 @@ Reranking evaluation: did the reranker put the relevant chunks higher?
     print(scores["summary"]["mrr_gain"])   # 0.667: first relevant chunk moved from rank 3 to 1
 
 A gain is "after - before": above 0 means the reranker helped, below 0 means it hurt.
+When the golden questions have distractors (related_evidence: passages on the topic that do
+not answer), "gold_above_distractors" is the share of queries whose answering chunk the
+reranker put above every distractor, the clearest test of a reranker.
 """
 
-from rag_titan.evaluation.stages.answer_ways import query_ranking_scores, useful_relevance
+from rag_titan.evaluation.stages.answer_ways import (
+    add_distractor_score,
+    gold_above_distractors,
+    query_ranking_scores,
+    useful_relevance,
+)
 from rag_titan.evaluation.stages.queries import check_k, check_queries, ranked_ids
 from rag_titan.evaluation.stages.ranking import RANKING_KEYS, difference, first_relevant_rank
 from rag_titan.evaluation.stages.text import average
@@ -54,6 +62,7 @@ class RerankingEvaluator:
         summary = {"query_count": len(per_query)}
         for name, key in SUMMARY_KEYS.items():
             summary[name] = average([scores[key] for scores in per_query])
+        add_distractor_score(summary, per_query)
         return {"summary": summary, "per_query": per_query}
 
     def _score_query(self, query, k):
@@ -76,6 +85,9 @@ class RerankingEvaluator:
 
         scores["first_relevant_rank_change"] = self._rank_change(retrieved, reranked, relevance)
         scores["candidate_set_preserved"] = self._preserved(retrieved, reranked)
+        above = gold_above_distractors(reranked, query)
+        if above is not None:          # only queries with distractors get the key
+            scores["gold_above_distractors"] = above
         return scores
 
     def _rank_change(self, retrieved, reranked, relevance):
@@ -97,3 +109,4 @@ class RerankingEvaluator:
         if retrieved is None:
             return None
         return float(set(retrieved) == set(reranked))
+

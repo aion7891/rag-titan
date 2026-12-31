@@ -47,6 +47,7 @@ REASONS = {
     "complete_evidence_recall": "Some required evidence spans cannot be recovered in full.",
     "ndcg_gain": "Reranking showed little improvement; the first ranking may already be strong.",
     "mrr_gain": "Reranking did not move the first relevant result up much.",
+    "gold_above_distractors": "Look-alike passages that do not answer rank above the right one.",
     "precision_gain": "Reranking did not bring more relevant chunks into the top results.",
     "candidate_set_preservation_rate": "The reranker dropped or added candidates.",
     # augmentation

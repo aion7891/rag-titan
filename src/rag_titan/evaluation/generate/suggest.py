@@ -70,7 +70,7 @@ def suggest_keys(golden, llm, workspace=".rag_titan_eval", max_calls=None, ids=N
     """
     records = load_records(golden)
     chosen = chosen_records(records, ids, force)
-    model = _cached(llm, workspace, max_calls)
+    model = cached_model(llm, workspace, max_calls)
     counts = {"asked": 0, "suggested": 0, "nothing": 0, "unusable": 0, "stopped": False}
     for record in chosen:
         try:
@@ -127,8 +127,15 @@ def suggest_message(record):
     return "\n".join(lines)
 
 
-def _cached(llm, workspace, max_calls):
-    """The model with the reply cache of the workspace, known by its model id."""
+def cached_model(llm, workspace, max_calls):
+    """
+    The model with the reply cache of the workspace, known by its model id.
+
+    Args:
+        llm: any rag-titan chat model.
+        workspace: the folder of cache.sqlite; None keeps the cache in memory.
+        max_calls: the most real model calls, or None.
+    """
     path = None
     if workspace:
         Path(workspace).mkdir(parents=True, exist_ok=True)
