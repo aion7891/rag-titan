@@ -20,7 +20,9 @@ from rag_titan.app import RAGTitan
 from rag_titan.cli_evaluate_auto import add_auto_options, check_auto_options, run_evaluate_auto
 from rag_titan.cli_evaluate_golden import (
     add_golden_option,
+    check_critical_option,
     check_golden_options,
+    finish_critical,
     run_evaluate_golden,
 )
 from rag_titan.cli_evaluate_runs import add_runs_options, run_evaluate_runs
@@ -31,6 +33,7 @@ from rag_titan.evaluation import (
     evaluate_retriever,
     format_rag_report,
     format_report,
+    load_golden,
     load_questions,
 )
 from rag_titan.evaluation.reports import summary_text
@@ -73,6 +76,9 @@ def add_data_options(evaluate):
     evaluate.add_argument("--k", type=int, default=5, help="results scored per query (--input)")
     evaluate.add_argument("--fail-on-regression", action="store_true",
                           help="exit with code 1 when a metric got worse than the baseline")
+    evaluate.add_argument("--fail-on-critical", action="store_true",
+                          help="with --golden or --auto: exit with code 1 when a critical "
+                               "golden question did not pass")
 
 
 def setup_settings(args, chunker, retriever, reranker=None):
@@ -116,6 +122,8 @@ def run_evaluate(args):
         return
     if args.require_validated and not args.golden:
         raise SystemExit("rag-titan evaluate: --require-validated needs --golden")
+    if args.fail_on_critical and not args.golden:
+        raise SystemExit("rag-titan evaluate: --fail-on-critical needs --golden or --auto")
     if args.runs:
         run_evaluate_runs(args)
         return
@@ -161,12 +169,15 @@ def run_evaluate_data(args):
     if args.fail_on_regression and not args.baseline:
         raise SystemExit("rag-titan evaluate: --fail-on-regression needs --baseline")
 
+    if args.golden:
+        check_critical_option(args, load_golden(args.golden))
     report = evaluate_file(args.input, args.output, k=args.k, baseline=args.baseline,
                            golden=args.golden)
     print(f"Reports saved: {args.output} and {Path(args.output).with_suffix('.md')}")
     print(summary_text(report))
     if report.get("analysis"):
         print("\n" + report["analysis"]["summary"])
+    finish_critical(args, report)
 
     if args.fail_on_regression and report["regressions"]:
         raise SystemExit(1)

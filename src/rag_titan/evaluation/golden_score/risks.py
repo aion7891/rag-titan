@@ -7,10 +7,11 @@ R, the risks part of the golden set score: does a question cover each risk the b
 
 The brief's Risks section is split into items at bullets ("- "), ";", ",", "." and " and ".
 Words that only say "wrong" (wrong, incorrect, mistake, ...) are left out. An item is covered
-when one question holds more than half of its other words, in its question, expected answer,
-required facts or evidence. "number", "amount" and "figure" also match a required fact with a
-digit in it. It is word matching: a question that covers a risk in
-other words is not counted, so read the uncovered items before writing new questions.
+when one question holds every other word of it (like the brief's Focus), in its question,
+expected answer, required facts or evidence: "Brisca lamp refund" is not covered by a question
+on where Brisca lamps are made. "number", "amount" and "figure" also match a required fact
+with a digit in it. It is word matching: a question that covers a risk in other words is not
+counted, so read the uncovered items before writing new questions.
 """
 
 import re
@@ -69,10 +70,8 @@ def covering_ids(records, item):
 
 
 def _covers(words, item):
-    """True when the record's words hold more than half of the item's meaningful words."""
-    wanted = content_words(item) - GENERIC
-    found = {word for word in wanted if word in words}
-    return len(found) > len(wanted) / 2
+    """True when the record's words hold every meaningful word of the item."""
+    return (content_words(item) - GENERIC) <= words
 
 
 def _record_words(record):

@@ -14,6 +14,8 @@ every failed question, the funnel, slices by question type, and the weakest area
 With --input the golden file only supplies the question metadata for the slices.
 --require-validated refuses golden questions checked less than asked: yes (by a person),
 batch (or in an audited batch), auto (or accepted by the generator); see evaluation/trust.py.
+--fail-on-critical exits with 1 when a question marked critical (rag-titan golden critical)
+failed, has no known result or was not asked; see evaluation/critical.py.
 """
 
 import re
@@ -21,6 +23,7 @@ from pathlib import Path
 
 from rag_titan.app import RAGTitan
 from rag_titan.evaluation import RAGEvaluator, analyze, collect_dataset, load_golden
+from rag_titan.evaluation.critical import critical_ids, critical_lines, gate_blocks
 from rag_titan.evaluation.dataset import check_reviewed
 from rag_titan.evaluation.reports import ReportManager
 from rag_titan.evaluation.reports.run import add_baseline
@@ -70,9 +73,10 @@ def run_evaluate_golden(args, setups):
         raise SystemExit("rag-titan evaluate: --baseline compares one setup: "
                          "give one --rag-type, chunker, retriever and reranker")
     try:
-        check_reviewed(load_golden(args.golden), required_level(args))
+        records = check_reviewed(load_golden(args.golden), required_level(args))
     except (FileNotFoundError, ValueError) as error:
         raise SystemExit(f"rag-titan evaluate: {error}")
+    check_critical_option(args, records)
     results = []
     for setup in setups:
         try:
@@ -82,6 +86,9 @@ def run_evaluate_golden(args, setups):
     if len(results) > 1:
         print(comparison_table(results))
     if args.fail_on_regression and any(item["report"].get("regressions") for item in results):
+        raise SystemExit(1)
+    if args.fail_on_critical and any(gate_blocks(item["report"]["analysis"]["critical"])
+                                     for item in results):
         raise SystemExit(1)
 
 
@@ -102,9 +109,44 @@ def evaluate_setup(args, setup, many):
     print(f"\n=== {setup['name']} ===" if many else "")
     print(f"Reports saved: {path} and {path.with_suffix('.md')}")
     print(report["analysis"]["summary"])
-    for line in baseline_lines(report):
+    for line in baseline_lines(report) + critical_report_lines(report):
         print(line)
     return {"name": setup["name"], "report": report}
+
+
+def check_critical_option(args, records):
+    """
+    Stop before any model call when --fail-on-critical has nothing to check.
+
+    Args:
+        args: the parsed options.
+        records: the golden questions that will be asked.
+    """
+    if getattr(args, "fail_on_critical", False) and not critical_ids(records):
+        raise SystemExit("rag-titan evaluate: --fail-on-critical, but no golden question is "
+                         "marked critical; mark them: rag-titan golden critical FILE --ids ...")
+
+
+def finish_critical(args, report):
+    """
+    Print the critical questions' gate of one report; exit with 1 when --fail-on-critical
+    is given and the gate blocks.
+
+    Args:
+        args: the parsed options.
+        report: the report, with its "analysis".
+    """
+    for line in critical_report_lines(report):
+        print(line)
+    if args.fail_on_critical and gate_blocks((report.get("analysis") or {}).get("critical")):
+        raise SystemExit(1)
+
+
+def critical_report_lines(report):
+    """The critical questions' gate of a report, after a blank line ([] without any)."""
+    analysis = report.get("analysis") or {}
+    lines = critical_lines(analysis.get("critical"), analysis.get("failures"))
+    return [""] + lines if lines else []
 
 
 def output_path(output, name, many):

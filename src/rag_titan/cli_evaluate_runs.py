@@ -12,9 +12,15 @@ place the returned text and the gold evidence, not indexed.
 
 from pathlib import Path
 
-from rag_titan.cli_evaluate_golden import baseline_lines, required_level
+from rag_titan.cli_evaluate_golden import (
+    baseline_lines,
+    check_critical_option,
+    finish_critical,
+    required_level,
+)
 from rag_titan.evaluation.adapters import evaluate_logs, runs_from_jsonl
 from rag_titan.evaluation.adapters.evaluate import shown_text
+from rag_titan.evaluation.golden import load_golden
 from rag_titan.evaluation.reports import ReportManager
 
 
@@ -48,6 +54,7 @@ def run_evaluate_runs(args):
     if args.fail_on_regression and not args.baseline:
         raise SystemExit("rag-titan evaluate: --fail-on-regression needs --baseline")
     try:
+        check_critical_option(args, load_golden(args.golden))
         runs = runs_from_jsonl(args.runs, rename_map(args.rename))
         report = evaluate_logs(runs, args.golden, files=args.files, k=args.k,
                                require_validated=required_level(args),
@@ -62,5 +69,6 @@ def run_evaluate_runs(args):
     print(shown_text(report))
     for line in baseline_lines(report):
         print(line)
+    finish_critical(args, report)
     if args.fail_on_regression and report.get("regressions"):
         raise SystemExit(1)

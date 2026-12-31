@@ -10,6 +10,7 @@
     rag-titan golden judge golden.json --files docs/            # two blind judges check it
     rag-titan golden --files docs/ --size 50 --judge            # write it, then judge it
     rag-titan golden score golden.json --files docs/            # how good is the set?
+    rag-titan golden critical golden.json --ids g-0003          # a release must pass it
 
 questions.txt holds one question per line (a JSON list of texts works too).
 With --files, every question gets a suggested evidence sentence from them. With --size or
@@ -35,6 +36,7 @@ def add_golden_command(commands):
                         help="overwrite --output if it exists (you lose your edits)")
     golden.add_argument("--log-level", default="WARNING", help="DEBUG, INFO or WARNING")
     from rag_titan.cli_golden_brief import add_brief_options
+    from rag_titan.cli_golden_critical import add_critical_options
     from rag_titan.cli_golden_generate import add_generate_options
     from rag_titan.cli_golden_judge import add_judge_options
     from rag_titan.cli_golden_review import add_review_arguments
@@ -44,6 +46,7 @@ def add_golden_command(commands):
     add_brief_options(golden)
     add_judge_options(golden)
     add_score_options(golden)
+    add_critical_options(golden)
 
 
 def read_questions(path):
@@ -62,10 +65,12 @@ def read_questions(path):
 
 def run_golden(args):
     """Write the template (or, with --size or --verify, use the models) and say what is next."""
+    from rag_titan.cli_golden_critical import check_critical_options
     from rag_titan.cli_golden_generate import check_generate_options
     from rag_titan.cli_golden_judge import check_judge_after, judge_options_used, run_judge
     from rag_titan.cli_golden_score import check_score_options, score_line
     check_score_options(args)
+    check_critical_options(args)
     if args.action == "judge":
         run_judge(args)
         if not args.check:
@@ -85,8 +90,11 @@ def run_golden(args):
 
 
 def _run_action(args):
-    """Run `golden score`, `golden brief`, `golden review` or `golden audit`."""
-    if args.action == "score":
+    """Run `golden score`, `golden critical`, `golden brief`, `golden review` or `audit`."""
+    if args.action == "critical":
+        from rag_titan.cli_golden_critical import run_critical
+        run_critical(args)
+    elif args.action == "score":
         from rag_titan.cli_golden_score import run_score
         run_score(args)
     elif args.action == "brief":

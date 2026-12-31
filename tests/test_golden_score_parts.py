@@ -73,6 +73,7 @@ def test_risks_are_split_and_matched_by_words():
     part = risks(records, brief)
     assert part["score"] == 2 / 3 and part["missing"] == ["made up bonus rules"]
     assert covering_ids(records, "wrong refund days") == ["q2"]
+    assert covering_ids(records, "refund days for printers") == []      # every word is needed
     assert risks(records, None)["score"] is None
     assert risks(records, load_brief("Who asks: new staff"))["score"] is None
 

@@ -25,7 +25,8 @@ def test_the_analysis_has_every_part_and_is_plain_json():
     assert set(analysis) == {"questions", "task_success", "basis", "intervals", "codes",
                              "failures", "funnel", "unanswerable", "slices", "weakness_map",
                              "coarser", "labels", "notes", "settings", "summary",
-                             "outcomes"}
+                             "outcomes", "critical"}
+    assert analysis["critical"] is None                       # no question is marked critical
     assert json.loads(json.dumps(analysis)) == analysis
 
 
