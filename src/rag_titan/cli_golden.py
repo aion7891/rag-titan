@@ -15,6 +15,7 @@
     rag-titan golden suggest golden.json                        # answer keys to accept in review
     rag-titan golden sizes golden.json --files docs/            # short, long, crossing evidence
     rag-titan golden distractors golden.json --files docs/      # look-alikes that do not answer
+    rag-titan golden from-report golden.json --report rag_report.json --files docs/
 
 questions.txt holds one question per line (a JSON list of texts works too).
 With --files, every question gets a suggested evidence sentence from them. With --size or
@@ -37,7 +38,8 @@ RUNNERS = {"score": ("cli_golden_score", "run_score"),
            "audit": ("cli_golden_review", "run_review"),
            "suggest": ("cli_golden_suggest", "run_suggest"),
            "sizes": ("cli_golden_sizes", "run_sizes"),
-           "distractors": ("cli_golden_distractors", "run_distractors")}
+           "distractors": ("cli_golden_distractors", "run_distractors"),
+           "from-report": ("cli_golden_from_report", "run_from_report")}
 
 
 def add_golden_command(commands):
@@ -55,6 +57,7 @@ def add_golden_command(commands):
     golden.add_argument("--log-level", default="WARNING", help="DEBUG, INFO or WARNING")
     from rag_titan.cli_golden_brief import add_brief_options
     from rag_titan.cli_golden_critical import add_critical_options
+    from rag_titan.cli_golden_from_report import add_from_report_options
     from rag_titan.cli_golden_generate import add_generate_options
     from rag_titan.cli_golden_judge import add_judge_options
     from rag_titan.cli_golden_review import add_review_arguments
@@ -67,6 +70,7 @@ def add_golden_command(commands):
     add_score_options(golden)
     add_critical_options(golden)
     add_split_options(golden)
+    add_from_report_options(golden)
 
 
 def read_questions(path):
@@ -86,13 +90,14 @@ def read_questions(path):
 def run_golden(args):
     """Write the template (or, with --size or --verify, use the models) and say what is next."""
     from rag_titan.cli_golden_critical import check_critical_options
+    from rag_titan.cli_golden_from_report import check_report_option
     from rag_titan.cli_golden_generate import check_generate_options
     from rag_titan.cli_golden_judge import check_judge_after, judge_options_used, run_judge
     from rag_titan.cli_golden_review import check_by_option
     from rag_titan.cli_golden_score import check_score_options, score_line
     from rag_titan.cli_golden_split import check_split_options
     for check in (check_score_options, check_critical_options, check_split_options,
-                  check_by_option):
+                  check_by_option, check_report_option):
         check(args)
     if args.action == "judge":
         run_judge(args)

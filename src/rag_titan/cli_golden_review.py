@@ -16,7 +16,7 @@ from rag_titan.evaluation.generate.review import review_golden
 from rag_titan.evaluation.generate.review_files import reviewer_name
 
 ACTIONS = ["review", "audit", "brief", "judge", "score", "critical", "split", "suggest",
-           "sizes", "distractors"]
+           "sizes", "distractors", "from-report"]
 DEFAULT_AUDIT_SIZE = 100
 
 
@@ -31,10 +31,11 @@ def add_review_arguments(golden):
                              "pass; split: keep a test part aside; suggest: a model "
                              "suggests answer keys for review; sizes: label how big each "
                              "evidence is (--files); distractors: a model adds "
-                             "look-alikes that do not answer (--files)")
+                             "look-alikes that do not answer (--files); from-report: "
+                             "new drafts where a report failed (--report, --files)")
     golden.add_argument("file", nargs="?", help="the golden file to review, audit, judge, "
                                                 "score, mark, split, suggest for, size or add "
-                                                "distractors to, or "
+                                                "distractors to, the set of from-report, or "
                                                 "the brief file to write (default "
                                                 "golden-brief.md)")
     golden.add_argument("--by", help="with `golden review` or `audit`: the reviewer's name, "
