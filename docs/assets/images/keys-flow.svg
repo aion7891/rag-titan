@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540"
+     width="960" height="540" role="img" aria-labelledby="title desc">
+  <title id="title">rag-titan 0.16.8: richer answer keys</title>
+  <desc id="desc">8 judged questions: gemma4 suggested answer keys for 7, a person accepts them in golden review, and code scores them; evidence sizes 7 short; distractors for 4 questions, gold above distractors 1.00; 3 failed questions of a real report gave 1 near miss to review.</desc>
+  <defs>
+    <style>
+.bg { fill: #ffffff; stroke: #e2e8f0; }
+.title { font: 700 22px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #0f172a; }
+.sub { font: 12.5px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #475569; }
+.label { font: 600 15px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #0f172a; }
+.small { font: 12.5px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #475569; }
+.mono { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #0f172a; }
+.code-h { font: 700 12px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #0891b2; }
+.llm-h { font: 700 12px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #b45309; }
+.chip { font: 600 12.5px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #0f172a; }
+.skipped { fill: #94a3b8; text-decoration: line-through; }
+.neutral, .search, .llm { stroke-width: 1.5; }
+.neutral { fill: #f8fafc; stroke: #94a3b8; } .search { fill: #ecfeff; stroke: #06b6d4; }
+.llm { fill: #fffbeb; stroke: #f59e0b; }
+.flow { fill: none; stroke: #64748b; stroke-width: 2; stroke-dasharray: 6 5;
+        animation: dash 0.9s linear infinite; }
+.glow { fill: none; stroke: #2563eb; stroke-width: 3; opacity: 0; }
+@keyframes dash { to { stroke-dashoffset: -11; } }
+@media (prefers-reduced-motion: reduce) {
+  .flow { animation: none !important; }
+  .glow { display: none; }
+}
+
+.mono-s { font: 11.5px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #0f172a; }
+.count { font: 700 26px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #0f172a; }
+.pass { fill: #dcfce7; stroke: #16a34a; } .fix { fill: #ffedd5; stroke: #ea580c; }
+.unsure { fill: #f1f5f9; stroke: #94a3b8; }
+.edge { font: 600 12px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #475569; }
+.count-s { font: 700 22px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #0f172a; }@keyframes glow-golden { 0%, 2.5% { opacity: 0; } 5.8%, 17.5% { opacity: 1; } 20.8%, 100% { opacity: 0; } }
+.glow-golden { animation: glow-golden 12.0s infinite; }
+@keyframes glow-suggest { 0%, 12.5% { opacity: 0; } 15.8%, 27.5% { opacity: 1; } 30.8%, 100% { opacity: 0; } }
+.glow-suggest { animation: glow-suggest 12.0s infinite; }
+@keyframes glow-review { 0%, 22.5% { opacity: 0; } 25.8%, 37.5% { opacity: 1; } 40.8%, 100% { opacity: 0; } }
+.glow-review { animation: glow-review 12.0s infinite; }
+@keyframes glow-scored { 0%, 32.5% { opacity: 0; } 35.8%, 47.5% { opacity: 1; } 50.8%, 100% { opacity: 0; } }
+.glow-scored { animation: glow-scored 12.0s infinite; }
+@keyframes glow-sizes { 0%, 42.5% { opacity: 0; } 45.8%, 57.5% { opacity: 1; } 60.8%, 100% { opacity: 0; } }
+.glow-sizes { animation: glow-sizes 12.0s infinite; }
+@keyframes glow-distract { 0%, 52.5% { opacity: 0; } 55.8%, 67.5% { opacity: 1; } 70.8%, 100% { opacity: 0; } }
+.glow-distract { animation: glow-distract 12.0s infinite; }
+@keyframes glow-report { 0%, 62.5% { opacity: 0; } 65.8%, 77.5% { opacity: 1; } 80.8%, 100% { opacity: 0; } }
+.glow-report { animation: glow-report 12.0s infinite; }
+</style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7"
+            orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#64748b"/></marker>
+  </defs>
+  <rect class="bg" x="0.5" y="0.5" width="959" height="539" rx="16"/>
+  <text class="title" x="30" y="44">Richer answer keys: exact, approved, and tests where it broke</text>
+  <text class="mono" x="30" y="70">rag-titan golden suggest · review · sizes · distractors · from-report</text>
+  <path class="flow" d="M212 196 L230 196" marker-end="url(#arrow)"/>
+  <path class="flow" d="M536 196 L554 196" marker-end="url(#arrow)"/>
+  <path class="flow" d="M740 196 L758 196" marker-end="url(#arrow)"/>
+  <path class="flow" d="M120 298 L120 326" marker-end="url(#arrow)"/>
+  <path class="flow" d="M240 405 L260 405" marker-end="url(#arrow)"/>
+  <path class="flow" d="M596 405 L614 405" marker-end="url(#arrow)"/>
+  <g>
+  <rect class="neutral" x="30" y="96" width="180" height="200" rx="12"/>
+  <rect class="glow glow-golden" x="26" y="92" width="188" height="208" rx="15"/>
+  <text class="label" x="44" y="122">golden.json</text>
+  <text class="small" x="44" y="146">8 questions,</text>
+  <text class="small" x="44" y="164">judged (recipe 8)</text>
+  <text class="small" x="44" y="182">+ your documents</text>
+  <text class="small" x="44" y="200">+ a real report</text>
+  </g>
+  <g>
+  <rect class="search" x="234" y="96" width="300" height="200" rx="12"/>
+  <rect class="glow glow-suggest" x="230" y="92" width="308" height="208" rx="15"/>
+  <text class="label" x="248" y="122">1. golden suggest</text>
+  <text class="small" x="248" y="146">gemma4 suggests, code checks:</text>
+  <text class="mono-s" x="248" y="164">'24 hours' = 'one day'</text>
+  <text class="mono-s" x="248" y="182">never '48 hours'</text>
+  <text class="small" x="248" y="200">7 of 7 questions got suggestions;</text>
+  <text class="small" x="248" y="218">no score reads them yet</text>
+  </g>
+  <g>
+  <rect class="neutral" x="558" y="96" width="180" height="200" rx="12"/>
+  <rect class="glow glow-review" x="554" y="92" width="188" height="208" rx="15"/>
+  <text class="label" x="572" y="122">2. golden review</text>
+  <text class="small" x="572" y="146">a person accepts</text>
+  <text class="small" x="572" y="164">all, some or none;</text>
+  <text class="small" x="572" y="182">kept with by and at</text>
+  <text class="small" x="572" y="200">(--by or</text>
+  <text class="small" x="572" y="218">RAG_TITAN_REVIEWER)</text>
+  </g>
+  <g>
+  <rect class="llm" x="762" y="96" width="168" height="200" rx="12"/>
+  <rect class="glow glow-scored" x="758" y="92" width="176" height="208" rx="15"/>
+  <text class="label" x="776" y="122">3. Scored by code</text>
+  <text class="small" x="776" y="146">'one day' counts</text>
+  <text class="small" x="776" y="164">as '24 hours';</text>
+  <text class="small" x="776" y="182">'48 hours' fails</text>
+  <text class="small" x="776" y="200">the answer:</text>
+  <text class="mono-s" x="776" y="218">FORBIDDEN_CLAIM</text>
+  </g>
+  <g>
+  <rect class="neutral" x="30" y="330" width="210" height="150" rx="12"/>
+  <rect class="glow glow-sizes" x="26" y="326" width="218" height="158" rx="15"/>
+  <text class="label" x="44" y="356">4. golden sizes (code)</text>
+  <text class="small" x="44" y="380">7 short, 0 long,</text>
+  <text class="small" x="44" y="398">0 crossing a heading;</text>
+  <text class="mono-s" x="44" y="416">evaluate --blocks</text>
+  <text class="small" x="44" y="434">are tables kept whole?</text>
+  </g>
+  <g>
+  <rect class="search" x="264" y="330" width="330" height="150" rx="12"/>
+  <rect class="glow glow-distract" x="260" y="326" width="338" height="158" rx="15"/>
+  <text class="label" x="278" y="356">5. golden distractors</text>
+  <text class="small" x="278" y="380">4 of 7 questions got look-alikes:</text>
+  <text class="small" x="278" y="398">When must you submit a leave request?</text>
+  <text class="small" x="278" y="416">≠ Sick days do not count as leave.</text>
+  <text class="small" x="278" y="434">gold above distractors: 1.00</text>
+  </g>
+  <g>
+  <rect class="neutral" x="618" y="330" width="312" height="150" rx="12"/>
+  <rect class="glow glow-report" x="614" y="326" width="320" height="158" rx="15"/>
+  <text class="label" x="632" y="356">6. golden from-report</text>
+  <text class="small" x="632" y="380">3 failed in a real report -&gt;</text>
+  <text class="small" x="632" y="398">0 rewrites, 1 near miss:</text>
+  <text class="small" x="632" y="416">…prior to scheduling a personal journey?</text>
+  <text class="small" x="632" y="434">drafts for golden review</text>
+  </g>
+  <text class="small" x="30" y="510">Real numbers: recipe 8 of the cookbook, replayed with its recorded replies (gemma4 suggests and finds look-alikes; gemma3:4b writes, qwen3:4b checks).</text>
+</svg>

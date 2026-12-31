@@ -85,6 +85,12 @@ METRICS = {
     },
 }
 
+# Metrics only some golden sets have labels for: scored when measured, and never counted as
+# missing, so the coverage of a report without those labels stays what it was
+MEASURED_ONLY = {"retrieval": {"gold_above_distractors": ("high", 2)},
+                 "reranking": {"gold_above_distractors": ("high", 3)},
+                 "generation": {"forbidden_claim_rate": ("low", 3)}}
+
 # Sizes, latency and cost have no universal "good" value: they are scored only
 # when you give a target, e.g. targets={"end_to_end": {"p95_latency_ms": 2000}}.
 TARGET_METRICS = {

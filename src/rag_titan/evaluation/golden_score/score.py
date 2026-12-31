@@ -78,7 +78,8 @@ def golden_score(questions, documents=None, brief=None, weights=None):
              "E": evidence(records, documents), "R": risks(records, brief)}
     parts = {letter: {"name": PARTS[letter], "weight": weights[letter], **found[letter]}
              for letter in PARTS}
-    return {"score": combine(parts), "parts": parts, "readiness": stage_readiness(records),
+    return {"score": combine(parts), "parts": parts,
+            "readiness": stage_readiness(records, documents),
             "warnings": set_warnings(records), "advice": advice(parts),
             "questions": len(records)}
 

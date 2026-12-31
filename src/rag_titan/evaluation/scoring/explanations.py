@@ -47,6 +47,7 @@ REASONS = {
     "complete_evidence_recall": "Some required evidence spans cannot be recovered in full.",
     "ndcg_gain": "Reranking showed little improvement; the first ranking may already be strong.",
     "mrr_gain": "Reranking did not move the first relevant result up much.",
+    "gold_above_distractors": "Look-alike passages that do not answer rank above the right one.",
     "precision_gain": "Reranking did not bring more relevant chunks into the top results.",
     "candidate_set_preservation_rate": "The reranker dropped or added candidates.",
     # augmentation
@@ -72,6 +73,7 @@ REASONS = {
     "abstention_accuracy": "The system sometimes answers when it should abstain, or vice versa.",
     "context_grounding": "Answers use wording that is not in the supplied context.",
     "unsupported_number_rate": "Answers contain numbers that are not in the supplied context.",
+    "forbidden_claim_rate": "Answers make claims their golden questions forbid.",
     "task_success": "Some end-user tasks were marked unsuccessful.",
     "task_success_rate": "Some end-user tasks were marked unsuccessful.",
     "p50_latency_ms": "Typical response time exceeds its budget.",

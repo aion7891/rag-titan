@@ -3,8 +3,10 @@
 Usage: python tools/diagrams/record_golden_replies.py [--prune-only]
 
 Run it when a prompt of the generator or the judge changes (the replay tests then fail with
-"not recorded"). It needs Ollama with gemma3:4b, qwen3:4b and gemma4:latest, the models whose
-digests are in recorded-models.json.
+"not recorded"). Recipe 8 without a brief also gets the answer-key commands of 0.16.8:
+`golden suggest`, `golden distractors` (gemma4) and `golden from-report` on the recorded
+report of a real evaluation (gemma3:4b writes, qwen3:4b checks). It needs Ollama with
+gemma3:4b, qwen3:4b and gemma4:latest, the models whose digests are in recorded-models.json.
 1. record: each demo flow runs against Ollama; every reply goes into recorded-replies.sqlite
    (a reply already there costs nothing, so only what changed is asked);
 2. prune: the same flows replay with no model while every reply used is noted; the rest
@@ -19,10 +21,14 @@ import tempfile
 from pathlib import Path
 
 import recorded_ollama
-from golden_demos import CLOSED_PORT, KIT, MODELS, REPLIES
+from golden_demos import CLOSED_PORT, KIT, MODELS, REPLIES, REPORT
 
 import rag_titan.evaluation.runtime.cached_llm as cached_llm
 from rag_titan.evaluation import generate_golden, judge_golden
+from rag_titan.evaluation.generate.distractors import find_distractors
+from rag_titan.evaluation.generate.fingerprints import read_documents
+from rag_titan.evaluation.generate.from_report import golden_from_report
+from rag_titan.evaluation.generate.suggest import suggest_keys
 from rag_titan.llm import OllamaLLM
 
 FLOWS = {"plain": None, "brief": "golden-brief.md"}       # recipe 8, then with the brief
@@ -52,11 +58,30 @@ def run_flows(workspace, writer_host, judge_host):
                                       workspace=str(workspace), show=False,
                                       judge=OllamaLLM("gemma4:latest", host=judge_host),
                                       reviewer=OllamaLLM("gemma3:4b", host=judge_host))
+                if brief is None:
+                    run_keys_flow(workspace, writer_host, judge_host)
             finally:
                 os.chdir(here)
         print(f"{name}: {result['summary']['status']}", flush=True)
         if result["summary"]["stopped"]:
             sys.exit(f"{name} stopped: {result['summary']['stopped']}")
+
+
+def run_keys_flow(workspace, writer_host, judge_host):
+    """
+    The answer-key commands of the golden-keys demo, on the judged golden.json of the folder.
+
+    Args:
+        workspace: the folder of cache.sqlite.
+        writer_host: the Ollama address of the writer and the checker.
+        judge_host: the Ollama address of the judge (gemma4 suggests and finds distractors).
+    """
+    judge = OllamaLLM("gemma4:latest", host=judge_host)
+    suggest_keys("golden.json", judge, workspace=str(workspace))
+    find_distractors("golden.json", read_documents(["docs/"]), judge, workspace=str(workspace))
+    golden_from_report(str(REPORT), "golden.json", files=["docs/"], workspace=str(workspace),
+                       llm=OllamaLLM("gemma3:4b", host=writer_host),
+                       verifier=OllamaLLM("qwen3:4b", host=writer_host))
 
 
 def used_keys(workspace):

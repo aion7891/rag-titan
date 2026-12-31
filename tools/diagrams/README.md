@@ -76,6 +76,15 @@ demo's replies), then runs `golden score`, `golden critical --from-risks` and `g
 which use no model; `tests/test_golden_diagrams.py` checks the numbers
 `docs/golden-score.md` quotes.
 
+The answer-keys demo (`golden-keys.svg`) starts from the same judged set, then replays
+`golden suggest` and `golden distractors` (gemma4) and `golden from-report` on
+`recorded-report.json`, the report of a real `rag-titan evaluate` of recipe 8's set (gemma3:4b,
+nomic-embed-text), with gemma3:4b writing and qwen3:4b checking;
+`tests/test_golden_diagrams.py` checks the numbers `docs/golden-answer-keys.md` quotes. The
+report is an input and is not recorded again by the script below: to renew it, run
+`rag-titan evaluate --golden golden.json --files docs/ --output recorded-report.json` with
+Ollama in a replay of the recipe.
+
 **Record them all again in one go** after a prompt of the generator or the judge changes:
 
 ```bash
@@ -122,9 +131,11 @@ README, the home page and recipe 8: `rag-titan evaluate --auto --judge`, with th
 that command prints for recipe 8 (the RAG's own score is not drawn). `make_score_flow.py`
 draws `docs/assets/images/score-flow.svg` for [Score your golden set](../../docs/golden-score.md):
 the five parts of `rag-titan golden score`, the score, stage readiness, critical questions
-and the split, for recipe 8's judged set with the kit's brief.
+and the split, for recipe 8's judged set with the kit's brief. `make_keys_flow.py` draws
+`docs/assets/images/keys-flow.svg` for [Richer answer keys](../../docs/golden-answer-keys.md):
+suggest, review, scoring, sizes, distractors and from-report, with the golden-keys demo's run.
 
-All four get their numbers from `golden_replay.py`, which **replays recipe 8's recorded run**
+All five get their numbers from `golden_replay.py`, which **replays recipe 8's recorded run**
 (generation, then the judge, as in the terminal demos), so every count is real and no model
 runs. `golden_flow_parts.py` holds the shared cards, chips and arrows.
 
@@ -135,6 +146,7 @@ python tools/diagrams/make_golden_flow.py --check   # fail if one is out of date
 python tools/diagrams/make_judge_flow.py --check
 python tools/diagrams/make_auto_flow.py             # and --check
 python tools/diagrams/make_score_flow.py            # and --check
+python tools/diagrams/make_keys_flow.py             # and --check
 ```
 
 # Complete guide: the step diagram and its terminal

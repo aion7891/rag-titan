@@ -12,6 +12,7 @@ the test set you supplied; they are not a certificate that a system is ready.
 """
 
 from rag_titan.evaluation.scoring.policy import (
+    MEASURED_ONLY,
     METRICS,
     QUALITY_GATES,
     STAGE_NAMES,
@@ -67,7 +68,8 @@ class ScoreAggregator:
                                  "for a scored stage")
 
         for stage, weights in self.metric_weights.items():
-            known = set(METRICS.get(stage, {})) | set(TARGET_METRICS.get(stage, {}))
+            known = set(METRICS.get(stage, {})) | set(TARGET_METRICS.get(stage, {})) | \
+                set(MEASURED_ONLY.get(stage, {}))
             for name, weight in weights.items():
                 if name not in known or not is_number(weight) or weight < 0:
                     raise ValueError(f"Invalid metric weight for {stage}.{name}")
@@ -82,7 +84,7 @@ class ScoreAggregator:
         """
         cards, weighted, measured = {}, 0.0, 0.0
         for stage in self.stages:
-            rules = stage_rules(stage, self.metric_weights, self.targets)
+            rules = stage_rules(stage, self.metric_weights, self.targets, report.get(stage))
             card, score, coverage = score_stage(stage, report.get(stage) or {}, rules,
                                                 self.targets.get(stage, {}), self.min_coverage)
             cards[stage] = card

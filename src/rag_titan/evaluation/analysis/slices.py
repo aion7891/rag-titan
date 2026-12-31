@@ -14,7 +14,7 @@ from rag_titan.evaluation.analysis.intervals import wilson_interval
 from rag_titan.evaluation.golden import load_golden
 
 # the golden metadata keys that make slices
-SLICE_KEYS = ("task_type", "difficulty", "topic", "style", "hops")
+SLICE_KEYS = ("task_type", "difficulty", "topic", "style", "hops", "evidence_size")
 MIN_SLICE = 30
 
 

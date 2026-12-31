@@ -12,6 +12,10 @@
     rag-titan golden score golden.json --files docs/            # how good is the set?
     rag-titan golden critical golden.json --ids g-0003          # a release must pass it
     rag-titan golden split golden.json --test 0.3               # keep a test part aside
+    rag-titan golden suggest golden.json                        # answer keys to accept in review
+    rag-titan golden sizes golden.json --files docs/            # short, long, crossing evidence
+    rag-titan golden distractors golden.json --files docs/      # look-alikes that do not answer
+    rag-titan golden from-report golden.json --report rag_report.json --files docs/
 
 questions.txt holds one question per line (a JSON list of texts works too).
 With --files, every question gets a suggested evidence sentence from them. With --size or
@@ -31,7 +35,11 @@ RUNNERS = {"score": ("cli_golden_score", "run_score"),
            "split": ("cli_golden_split", "run_split"),
            "brief": ("cli_golden_brief", "run_brief"),
            "review": ("cli_golden_review", "run_review"),
-           "audit": ("cli_golden_review", "run_review")}
+           "audit": ("cli_golden_review", "run_review"),
+           "suggest": ("cli_golden_suggest", "run_suggest"),
+           "sizes": ("cli_golden_sizes", "run_sizes"),
+           "distractors": ("cli_golden_distractors", "run_distractors"),
+           "from-report": ("cli_golden_from_report", "run_from_report")}
 
 
 def add_golden_command(commands):
@@ -43,10 +51,13 @@ def add_golden_command(commands):
     golden.add_argument("--files", nargs="+", help="your documents, to suggest evidence quotes")
     golden.add_argument("--output", default="golden.json", help="where to write the template")
     golden.add_argument("--force", action="store_true",
-                        help="overwrite --output if it exists (you lose your edits)")
+                        help="overwrite --output if it exists (you lose your edits); with "
+                             "`golden split`: replace the parts; with `golden suggest` "
+                             "or `distractors`: ask again")
     golden.add_argument("--log-level", default="WARNING", help="DEBUG, INFO or WARNING")
     from rag_titan.cli_golden_brief import add_brief_options
     from rag_titan.cli_golden_critical import add_critical_options
+    from rag_titan.cli_golden_from_report import add_from_report_options
     from rag_titan.cli_golden_generate import add_generate_options
     from rag_titan.cli_golden_judge import add_judge_options
     from rag_titan.cli_golden_review import add_review_arguments
@@ -59,6 +70,7 @@ def add_golden_command(commands):
     add_score_options(golden)
     add_critical_options(golden)
     add_split_options(golden)
+    add_from_report_options(golden)
 
 
 def read_questions(path):
@@ -78,11 +90,14 @@ def read_questions(path):
 def run_golden(args):
     """Write the template (or, with --size or --verify, use the models) and say what is next."""
     from rag_titan.cli_golden_critical import check_critical_options
+    from rag_titan.cli_golden_from_report import check_report_option
     from rag_titan.cli_golden_generate import check_generate_options
     from rag_titan.cli_golden_judge import check_judge_after, judge_options_used, run_judge
+    from rag_titan.cli_golden_review import check_by_option
     from rag_titan.cli_golden_score import check_score_options, score_line
     from rag_titan.cli_golden_split import check_split_options
-    for check in (check_score_options, check_critical_options, check_split_options):
+    for check in (check_score_options, check_critical_options, check_split_options,
+                  check_by_option, check_report_option):
         check(args)
     if args.action == "judge":
         run_judge(args)
@@ -91,7 +106,7 @@ def run_golden(args):
         return
     if args.judge:
         check_judge_after(args)
-    elif judge_options_used(args):
+    elif judge_options_used(args) and args.action not in ("suggest", "distractors"):
         raise SystemExit(f"rag-titan golden: {', '.join(judge_options_used(args))} go with "
                          "rag-titan golden judge FILE, or with --size N --judge")
     if args.action:
@@ -103,7 +118,7 @@ def run_golden(args):
 
 
 def _run_action(args):
-    """Run `golden score`, `critical`, `split`, `brief`, `review` or `audit` from its module."""
+    """Run `golden score`, `critical`, `split`, `brief`, `review`, `audit` and the others."""
     module_name, function = RUNNERS[args.action]
     getattr(importlib.import_module(f"rag_titan.{module_name}"), function)(args)
 

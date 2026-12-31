@@ -8,8 +8,12 @@ The files of a review or an audit: saved after every decision, never half-writte
 A reviewed golden set is hours of work. Each decision is written at once, so quitting, a crash
 or Ctrl-C loses nothing; the rename makes each write all or nothing; the original stays next
 to it, and a rejected question is moved out, not deleted.
+
+A person's decision keeps the date ("at") and, when you give it, the reviewer's name ("by"):
+from --by or the RAG_TITAN_REVIEWER variable, never read from git or the computer.
 """
 
+import datetime
 import json
 import os
 import shutil
@@ -51,7 +55,44 @@ def reject(path, record, reason):
     return rejected
 
 
-def human_checked(record, edited=False):
+REVIEWER_VARIABLE = "RAG_TITAN_REVIEWER"
+MAX_NAME = 80
+
+
+def reviewer_name(given=None):
+    """
+    The reviewer's name to record: the one given, else RAG_TITAN_REVIEWER, else None.
+
+    Args:
+        given: the name typed with --by, or None.
+    """
+    name = given if given is not None else os.environ.get(REVIEWER_VARIABLE)
+    if name is None or not name.strip():
+        return None
+    name = name.strip()
+    if len(name) > MAX_NAME or any(char in name for char in "\r\n\t"):
+        raise ValueError(f"The reviewer's name must be one line of at most {MAX_NAME} "
+                         "characters")
+    return name
+
+
+def today():
+    """Today's date as text, e.g. "2027-01-05": when a person decided."""
+    return datetime.date.today().isoformat()
+
+
+def signed(block, by):
+    """
+    The block with the date of the decision, and the reviewer's name when there is one.
+
+    Args:
+        block: a dict such as the record's new "validation".
+        by: the reviewer's name, or None.
+    """
+    return {**block, "at": today(), **({"by": by} if by else {})}
+
+
+def human_checked(record, edited=False, by=None):
     """
     The record as a person confirmed it: validated, with the method and what the models said
     (an edit drops the judge's verdict: it was about the old answer).
@@ -59,9 +100,10 @@ def human_checked(record, edited=False):
     Args:
         record: the golden question.
         edited: True when the person changed its answer or facts.
+        by: the reviewer's name, or None.
     """
     before = record.get("validation") if isinstance(record.get("validation"), dict) else {}
-    validation = {"method": "human", "edited": edited}
+    validation = signed({"method": "human", "edited": edited}, by)
     if before.get("method") in ("auto", "batch"):
         validation["auto_confidence"] = before.get("confidence")
     if isinstance(before.get("judge"), dict) and not edited:

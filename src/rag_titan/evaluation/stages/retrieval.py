@@ -10,10 +10,15 @@ Retrieval evaluation: did the retriever return the chunks and the evidence a que
     print(scores["summary"]["recall_at_k"])   # 1.0
 
 Add the source text (document_text or documents) and "expected_evidence" on
-the queries to also get the token metrics, which do not depend on chunk ids.
+the queries to also get the token metrics, which do not depend on chunk ids. Queries with
+distractors ("related_chunk_ids" that do not answer) also get "gold_above_distractors".
 """
 
-from rag_titan.evaluation.stages.answer_ways import query_ranking_scores
+from rag_titan.evaluation.stages.answer_ways import (
+    add_distractor_score,
+    gold_above_distractors,
+    query_ranking_scores,
+)
 from rag_titan.evaluation.stages.coverage import covered_tokens, document_tokens
 from rag_titan.evaluation.stages.queries import check_k, check_queries, ranked_ids
 from rag_titan.evaluation.stages.ranking import RANKING_KEYS
@@ -70,6 +75,9 @@ class RetrievalEvaluator:
         scores = {"query_id": query["id"]}
         scores.update(query_ranking_scores(selected, query, k))
         scores.update(self._token_scores(query, selected, by_id, documents, tokens))
+        above = gold_above_distractors(ranked_ids(query, "retrieved_ids"), query)
+        if above is not None:          # the whole list: a distractor below rank K is fine
+            scores["gold_above_distractors"] = above
         scores["latency_ms"] = query.get("retrieval_latency_ms")
         scores["missing_chunk_ids"] = [cid for cid in selected if cid not in by_id]
         return scores
@@ -109,4 +117,5 @@ class RetrievalEvaluator:
         times = [scores["latency_ms"] for scores in per_query]
         summary["p50_latency_ms"] = percentile(times, 50)
         summary["p95_latency_ms"] = percentile(times, 95)
+        add_distractor_score(summary, per_query)
         return summary

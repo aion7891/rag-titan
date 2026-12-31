@@ -2,14 +2,16 @@
 Offline indexing, shared by every RAG type:
     load files -> chunk -> embed -> store
 
-A folder or a .zip in the file list is read as an OKF knowledge bundle: its
-concepts become the documents (see okf/documents.py).
+A .zip in the file list, or a folder with OKF content (an okf_version in its root
+index.md, or concept files), is read as an OKF knowledge bundle: its concepts become
+the documents (see okf/documents.py). Any other folder is read file by file.
 """
 
 from pathlib import Path
 
-from rag_titan.loaders.loader_registry import load_document
+from rag_titan.loaders.loader_registry import load_document, supported_files
 from rag_titan.okf.documents import check_okf_options, okf_documents
+from rag_titan.okf.files import has_okf_content
 from rag_titan.utils.logger import get_logger
 from rag_titan.vector_stores.index_info import build_info, check_same_build
 
@@ -106,7 +108,7 @@ class IndexingPipeline:
         """Load every file (and every OKF bundle's concepts); skip the ones without text."""
         documents = []
 
-        for path in file_paths:
+        for path in with_folder_files(file_paths):
             if is_bundle(path):
                 documents += okf_documents(path, self.okf_include, self.okf_min_trust)
                 continue
@@ -124,6 +126,32 @@ class IndexingPipeline:
 
 
 def is_bundle(path):
-    """True for a folder or a .zip file: they are read as OKF bundles."""
+    """
+    True for what is read as an OKF bundle: a .zip file, or a folder with OKF content.
+
+    Args:
+        path: a file or folder path.
+    """
     path = Path(path)
-    return path.is_dir() or (path.is_file() and path.suffix.lower() == ".zip")
+    if path.is_dir():
+        return has_okf_content(path)
+    return path.is_file() and path.suffix.lower() == ".zip"
+
+
+def with_folder_files(paths):
+    """
+    The paths, with every folder that is not an OKF bundle replaced by its supported files.
+
+    Args:
+        paths: file and folder paths.
+    """
+    expanded = []
+    for path in paths:
+        if Path(path).is_dir() and not is_bundle(path):
+            files = supported_files(path)
+            if not files:
+                logger.warning("No file rag-titan can read in the folder %s", path)
+            expanded += [str(item) for item in files]
+        else:
+            expanded.append(path)
+    return expanded

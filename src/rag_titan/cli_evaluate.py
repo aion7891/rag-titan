@@ -18,6 +18,7 @@ from pathlib import Path
 
 from rag_titan.app import RAGTitan
 from rag_titan.cli_evaluate_auto import add_auto_options, check_auto_options, run_evaluate_auto
+from rag_titan.cli_evaluate_blocks import add_blocks_option, check_blocks_option
 from rag_titan.cli_evaluate_golden import (
     add_golden_option,
     check_critical_option,
@@ -63,6 +64,7 @@ def add_evaluate_command(commands):
     add_data_options(evaluate)
     add_golden_option(evaluate)
     add_runs_options(evaluate)
+    add_blocks_option(evaluate)
     add_auto_options(evaluate)
 
 
@@ -117,6 +119,7 @@ def build_setups(args):
 
 def run_evaluate(args):
     """Print the report for `rag-titan evaluate`, then the questions that went wrong."""
+    check_blocks_option(args)
     if check_auto_options(args):
         run_evaluate_auto(args, build_setups(args))
         return
@@ -168,7 +171,6 @@ def run_evaluate_data(args):
     """Evaluate a data file, save the JSON and Markdown reports and print a summary."""
     if args.fail_on_regression and not args.baseline:
         raise SystemExit("rag-titan evaluate: --fail-on-regression needs --baseline")
-
     if args.golden:
         check_critical_option(args, load_golden(args.golden))
     report = evaluate_file(args.input, args.output, k=args.k, baseline=args.baseline,

@@ -6,10 +6,13 @@ Stage readiness: for each stage of a RAG, are there enough golden questions to s
               #  "note": "48 questions with evidence quotes or spans"}
 
 A stage is "ready" with at least READY_AT questions that carry what it needs, "thin" with
-fewer, "missing" with none. The note says what to add when it is not ready.
+fewer, "missing" with none. The note says what to add when it is not ready. The chunking row
+also says how big the evidence is (golden_sizes.py), when the records or the documents tell:
+short evidence alone is easy to keep whole, so a chunker is tested by long and crossing ones.
 """
 
 from rag_titan.evaluation.golden_score.parts import MIN_SCENARIO
+from rag_titan.evaluation.golden_sizes import size_counts
 
 READY_AT = MIN_SCENARIO
 EVIDENCE_KEYS = ("expected_evidence", "expected_chunk_ids", "relevance", "required_evidence_ids")
@@ -31,12 +34,14 @@ NEEDS = {
 }
 
 
-def stage_readiness(records):
+def stage_readiness(records, documents=None):
     """
     Return one row per stage: {"stage", "status", "count", "note"}.
 
     Args:
         records: the golden questions.
+        documents: {doc_id: text}; when given, the evidence sizes are worked out from them
+            (else the records' "evidence_size" labels are read).
     """
     answerable = [record for record in records if record.get("answerable") is not False]
     counts = {
@@ -49,7 +54,20 @@ def stage_readiness(records):
         "unanswerable": len(records) - len(answerable),
         "multi_hop": sum(_hops(record) >= 2 for record in answerable),
     }
-    return [_row(stage, count) for stage, count in counts.items()]
+    rows = [_row(stage, count) for stage, count in counts.items()]
+    rows[0]["note"] += _sizes_note(size_counts(records, documents), rows[0]["status"])
+    return rows
+
+
+def _sizes_note(sizes, status):
+    """What the chunking row adds about evidence sizes ("" when no size is known)."""
+    if not sizes["short"] + sizes["long"] + sizes["crossing"]:
+        return ""
+    note = f" ({sizes['short']} short, {sizes['long']} long, {sizes['crossing']} crossing)"
+    if status == "ready" and not sizes["long"] + sizes["crossing"]:
+        note += "; add questions with long or crossing evidence: short evidence alone is " \
+                "easy to keep whole"
+    return note
 
 
 def _row(stage, count):

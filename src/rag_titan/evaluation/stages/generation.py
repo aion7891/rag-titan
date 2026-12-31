@@ -14,10 +14,12 @@ No LLM judge is used. Labels that need judgement ("verified_claims",
 "task_success", "answerable") come from you; everything else is computed.
 """
 
+from rag_titan.evaluation.stages.answer_keys import check_answer_keys
 from rag_titan.evaluation.stages.answer_metrics import (
     citation_scores,
     context_grounding,
     exact_match,
+    forbidden_claims_found,
     required_fact_coverage,
     rouge_l_f1,
     token_scores,
@@ -44,7 +46,9 @@ class GenerationEvaluator:
 
         Args:
             queries: list of dicts with "id", "answer" and any of:
-                "expected_answer", "required_facts" (phrases), "citations" and
+                "expected_answer", "required_facts" (phrases), "fact_variants"
+                ({fact: [other wordings]}), "forbidden_claims" (phrases a right
+                answer must not hold; scored as forbidden_claim_rate), "citations" and
                 "expected_citations" (source ids), "verified_claims" (list of
                 {"supported": True/False}), "answerable" and "abstained",
                 "task_success", "generation_latency_ms", and the context as
@@ -66,6 +70,10 @@ class GenerationEvaluator:
         summary = {"query_count": len(per_query)}
         for key in SUMMARY_KEYS:
             summary[key] = average([scores[key] for scores in per_query])
+        # only a golden set with forbidden claims gets the key: old reports stay the same
+        if any("forbidden_claim_rate" in scores for scores in per_query):
+            summary["forbidden_claim_rate"] = average(
+                [scores.get("forbidden_claim_rate") for scores in per_query])
         times = [scores["latency_ms"] for scores in per_query]
         summary["p50_latency_ms"] = percentile(times, 50)
         summary["p95_latency_ms"] = percentile(times, 95)
@@ -79,8 +87,10 @@ class GenerationEvaluator:
 
         scores = {"query_id": query["id"]}
         scores.update(self._reference_scores(answer, reference_answer(query)))
+        check_answer_keys(query)
         scores["required_fact_coverage"] = required_fact_coverage(
-            answer, query.get("required_facts"))
+            answer, query.get("required_facts"), query.get("fact_variants"))
+        scores.update(self._forbidden_scores(answer, query.get("forbidden_claims")))
         scores.update(citation_scores(query.get("citations"), query.get("expected_citations")))
         scores.update(self._label_scores(query))
 
@@ -91,6 +101,17 @@ class GenerationEvaluator:
         scores["unsupported_number_rate"] = unsupported_number_rate(answer, context)
         scores["latency_ms"] = query.get("generation_latency_ms")
         return scores
+
+    def _forbidden_scores(self, answer, claims):
+        """
+        The claims the answer must not make, only for a query that lists them.
+
+            forbidden_claim_rate = #forbidden claims in the answer / #forbidden claims
+        """
+        if not claims:
+            return {}
+        found = forbidden_claims_found(answer, claims)
+        return {"forbidden_claims_found": found, "forbidden_claim_rate": len(found) / len(claims)}
 
     def _reference_scores(self, answer, expected):
         """Compare the answer with the reference answer (None when there is none)."""

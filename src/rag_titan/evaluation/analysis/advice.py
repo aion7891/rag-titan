@@ -18,6 +18,10 @@ RULES = [
     ("RETRIEVAL_MISS", "style", {"paraphrase", "keyword", "noisy"},
      "add keyword search, or search with a drafted answer instead of the question",
      'retriever="hybrid" or rag_type="hyde"'),
+    ("CHUNKING_SPLIT", "evidence_size", {"long", "crossing"},
+     "the evidence is long or crosses a paragraph or heading: use bigger chunks with overlap, "
+     "or chunk by structure",
+     'a larger chunk_size and chunk_overlap, chunker="markdown", or rag_type="parent_child"'),
     ("CHUNKING_SPLIT", "task_type", {"procedural", "numeric", "conditional"},
      "chunk by structure so steps, tables and exceptions stay together",
      'chunker="markdown" or "heading", or rag_type="parent_child"'),
@@ -49,6 +53,10 @@ RULES = [
     ("OVER_REFUSAL", None, None,
      "the prompt is too cautious: allow answers the context supports",
      "a softer abstention instruction in the answer prompt"),
+    ("FORBIDDEN_CLAIM", None, None,
+     "the answer says what the golden question rules out: check for outdated or conflicting "
+     "passages, and ask for answers only from the context",
+     'rag_type="corrective", or a stricter grounding instruction in the answer prompt'),
     ("HALLUCINATION", None, None,
      "ask for answers only from the context, with citations",
      "a stricter grounding instruction in the answer prompt, or another llm_model"),

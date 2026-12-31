@@ -34,6 +34,9 @@ def failed_queries(report):
                 found.append({"query_id": scores["query_id"], "stage": stage, "reason": reason})
 
     for scores in _per_query(report, "generation"):
+        for claim in scores.get("forbidden_claims_found") or []:
+            found.append({"query_id": scores["query_id"], "stage": "generation",
+                          "reason": f"the answer makes a forbidden claim: {claim!r}"})
         answer_f1 = scores.get("answer_f1")
         if answer_f1 is not None and answer_f1 < LOW_ANSWER_F1:
             found.append({"query_id": scores["query_id"], "stage": "generation",

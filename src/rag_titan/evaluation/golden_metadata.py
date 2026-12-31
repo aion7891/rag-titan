@@ -10,6 +10,7 @@ here would put a question in the wrong slice without any error.
 """
 
 DIFFICULTIES = ("easy", "medium", "hard")
+EVIDENCE_SIZES = ("short", "long", "crossing")      # golden_sizes.py works them out
 
 # key -> what it means, for the docs and for error messages
 KNOWN_METADATA = {
@@ -23,6 +24,8 @@ KNOWN_METADATA = {
     "style": "how the question is worded (natural, paraphrase, keyword, noisy)",
     "weight": "how much the question counts in weighted scores (number above 0)",
     "smoke": "True for the small fast subset",
+    "evidence_size": "short, long or crossing: how the gold evidence is spread in its document "
+                     "(rag-titan golden sizes)",
     "critical": "True for a question a release must never get wrong (evaluate "
                 "--fail-on-critical)",
     "validation": "dict describing how the labels were checked, e.g. {'method': 'auto'}",
@@ -52,6 +55,8 @@ def _problem(key, value):
         return None if isinstance(value, str) and value.strip() else "must be a non-empty text"
     if key == "difficulty":
         return None if value in DIFFICULTIES else f"must be one of {', '.join(DIFFICULTIES)}"
+    if key == "evidence_size":
+        return None if value in EVIDENCE_SIZES else f"must be one of {', '.join(EVIDENCE_SIZES)}"
     if key == "difficulty_score":
         return None if _is_number(value) and 0 <= value <= 1 else "must be a number from 0 to 1"
     if key == "weight":

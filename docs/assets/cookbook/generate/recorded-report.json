@@ -1,0 +1,1823 @@
+{
+  "chunking": {
+    "chunk_count": 6,
+    "total_source_tokens": 513,
+    "coverage": 1.0,
+    "overlap_ratio": 0.17543859649122806,
+    "mean_chunk_tokens": 100.5,
+    "min_chunk_tokens": 45,
+    "max_chunk_tokens": 152,
+    "size_cv": 0.5000845617131237,
+    "size_compliance": null,
+    "evidence_completeness": null,
+    "evidence_fragmentation": null,
+    "structural_integrity": null,
+    "metadata_completeness": null,
+    "metadata_accuracy": null,
+    "lexical_cohesion": 0.08573254143294616,
+    "lexical_boundary_clarity": 0.9364357864357865,
+    "lexical_chunk_stickiness": 0.30056706432950026,
+    "semantic_cohesion": null,
+    "semantic_boundary_clarity": null,
+    "semantic_chunk_stickiness": 0.8164712932897857,
+    "boundary_f1": null,
+    "warnings": []
+  },
+  "embedding": {
+    "vector_count": 6,
+    "dimension": 768,
+    "zero_norm_rate": 0.0,
+    "duplicate_vector_rate": 0.0,
+    "mean_vector_norm": 1.000000141240344,
+    "index_coverage": 1.0,
+    "query_topk_recall": 1.0,
+    "ann_recall_at_k": null,
+    "positive_similarity": 0.6408570009800567,
+    "negative_similarity": 0.5393252516499907,
+    "similarity_margin": 0.10153174933006603
+  },
+  "retrieval": {
+    "summary": {
+      "query_count": 8,
+      "precision_at_k": 0.17142857142857146,
+      "recall_at_k": 0.8571428571428571,
+      "f1_at_k": 0.2857142857142857,
+      "hit_at_k": 0.8571428571428571,
+      "mrr_at_k": 0.8571428571428571,
+      "ndcg_at_k": 0.8217083197341245,
+      "average_precision_at_k": 0.8571428571428571,
+      "token_recall": 0.8571428571428571,
+      "token_precision": 0.04010711809664625,
+      "token_iou": 0.04010711809664625,
+      "complete_evidence_recall": 0.8571428571428571,
+      "p50_latency_ms": 8.119,
+      "p95_latency_ms": 23.911800000000007,
+      "gold_above_distractors": 1.0
+    },
+    "per_query": [
+      {
+        "query_id": "g-0001",
+        "precision_at_k": 0.2,
+        "recall_at_k": 1.0,
+        "f1_at_k": 0.33333333333333337,
+        "hit_at_k": 1.0,
+        "mrr_at_k": 1.0,
+        "ndcg_at_k": 1.0,
+        "average_precision_at_k": 1.0,
+        "token_recall": 1.0,
+        "token_precision": 0.0446927374301676,
+        "token_iou": 0.0446927374301676,
+        "complete_evidence_recall": 1.0,
+        "latency_ms": 13.348,
+        "missing_chunk_ids": []
+      },
+      {
+        "query_id": "g-0003",
+        "precision_at_k": 0.2,
+        "recall_at_k": 1.0,
+        "f1_at_k": 0.33333333333333337,
+        "hit_at_k": 1.0,
+        "mrr_at_k": 1.0,
+        "ndcg_at_k": 0.9173194127129571,
+        "average_precision_at_k": 1.0,
+        "token_recall": 1.0,
+        "token_precision": 0.05813953488372093,
+        "token_iou": 0.05813953488372093,
+        "complete_evidence_recall": 1.0,
+        "gold_above_distractors": 1.0,
+        "latency_ms": 29.6,
+        "missing_chunk_ids": []
+      },
+      {
+        "query_id": "g-0004",
+        "precision_at_k": 0.2,
+        "recall_at_k": 1.0,
+        "f1_at_k": 0.33333333333333337,
+        "hit_at_k": 1.0,
+        "mrr_at_k": 1.0,
+        "ndcg_at_k": 1.0,
+        "average_precision_at_k": 1.0,
+        "token_recall": 1.0,
+        "token_precision": 0.033185840707964605,
+        "token_iou": 0.033185840707964605,
+        "complete_evidence_recall": 1.0,
+        "latency_ms": 7.506,
+        "missing_chunk_ids": []
+      },
+      {
+        "query_id": "g-0005",
+        "precision_at_k": null,
+        "recall_at_k": null,
+        "f1_at_k": null,
+        "hit_at_k": null,
+        "mrr_at_k": null,
+        "ndcg_at_k": null,
+        "average_precision_at_k": null,
+        "token_recall": null,
+        "token_precision": null,
+        "token_iou": null,
+        "complete_evidence_recall": null,
+        "latency_ms": 9.47,
+        "missing_chunk_ids": []
+      },
+      {
+        "query_id": "g-0006",
+        "precision_at_k": 0.2,
+        "recall_at_k": 1.0,
+        "f1_at_k": 0.33333333333333337,
+        "hit_at_k": 1.0,
+        "mrr_at_k": 1.0,
+        "ndcg_at_k": 0.9173194127129571,
+        "average_precision_at_k": 1.0,
+        "token_recall": 1.0,
+        "token_precision": 0.0446927374301676,
+        "token_iou": 0.0446927374301676,
+        "complete_evidence_recall": 1.0,
+        "gold_above_distractors": 1.0,
+        "latency_ms": 8.032,
+        "missing_chunk_ids": []
+      },
+      {
+        "query_id": "g-0007",
+        "precision_at_k": 0.2,
+        "recall_at_k": 1.0,
+        "f1_at_k": 0.33333333333333337,
+        "hit_at_k": 1.0,
+        "mrr_at_k": 1.0,
+        "ndcg_at_k": 1.0,
+        "average_precision_at_k": 1.0,
+        "token_recall": 1.0,
+        "token_precision": 0.04189944134078212,
+        "token_iou": 0.04189944134078212,
+        "complete_evidence_recall": 1.0,
+        "latency_ms": 8.181,
+        "missing_chunk_ids": []
+      },
+      {
+        "query_id": "g-0008",
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "f1_at_k": 0.0,
+        "hit_at_k": 0.0,
+        "mrr_at_k": 0.0,
+        "ndcg_at_k": 0.0,
+        "average_precision_at_k": 0.0,
+        "token_recall": 0.0,
+        "token_precision": 0.0,
+        "token_iou": 0.0,
+        "complete_evidence_recall": 0.0,
+        "latency_ms": 7.643,
+        "missing_chunk_ids": []
+      },
+      {
+        "query_id": "g-0009",
+        "precision_at_k": 0.2,
+        "recall_at_k": 1.0,
+        "f1_at_k": 0.33333333333333337,
+        "hit_at_k": 1.0,
+        "mrr_at_k": 1.0,
+        "ndcg_at_k": 0.9173194127129571,
+        "average_precision_at_k": 1.0,
+        "token_recall": 1.0,
+        "token_precision": 0.05813953488372093,
+        "token_iou": 0.05813953488372093,
+        "complete_evidence_recall": 1.0,
+        "gold_above_distractors": 1.0,
+        "latency_ms": 8.057,
+        "missing_chunk_ids": []
+      }
+    ],
+    "warnings": []
+  },
+  "reranking": {
+    "summary": {
+      "query_count": 8,
+      "ndcg_at_k": 0.7689839988157613,
+      "ndcg_gain": -0.05272432091836321,
+      "mrr_at_k": 0.7857142857142857,
+      "mrr_gain": -0.07142857142857142,
+      "precision_at_k": 0.17142857142857146,
+      "precision_gain": 0.0,
+      "first_relevant_rank_change": -0.16666666666666666,
+      "candidate_set_preservation_rate": 0.0,
+      "gold_above_distractors": 1.0
+    },
+    "per_query": [
+      {
+        "query_id": "g-0001",
+        "before_ndcg": 1.0,
+        "after_ndcg": 1.0,
+        "ndcg_gain": 0.0,
+        "before_mrr": 1.0,
+        "after_mrr": 1.0,
+        "mrr_gain": 0.0,
+        "before_precision": 0.2,
+        "after_precision": 0.2,
+        "precision_gain": 0.0,
+        "first_relevant_rank_change": 0,
+        "candidate_set_preserved": 0.0
+      },
+      {
+        "query_id": "g-0003",
+        "before_ndcg": 0.9173194127129571,
+        "after_ndcg": 0.9173194127129571,
+        "ndcg_gain": 0.0,
+        "before_mrr": 1.0,
+        "after_mrr": 1.0,
+        "mrr_gain": 0.0,
+        "before_precision": 0.2,
+        "after_precision": 0.2,
+        "precision_gain": 0.0,
+        "first_relevant_rank_change": 0,
+        "candidate_set_preserved": 0.0,
+        "gold_above_distractors": 1.0
+      },
+      {
+        "query_id": "g-0004",
+        "before_ndcg": 1.0,
+        "after_ndcg": 0.6309297535714575,
+        "ndcg_gain": -0.36907024642854247,
+        "before_mrr": 1.0,
+        "after_mrr": 0.5,
+        "mrr_gain": -0.5,
+        "before_precision": 0.2,
+        "after_precision": 0.2,
+        "precision_gain": 0.0,
+        "first_relevant_rank_change": -1,
+        "candidate_set_preserved": 0.0
+      },
+      {
+        "query_id": "g-0005",
+        "before_ndcg": null,
+        "after_ndcg": null,
+        "ndcg_gain": null,
+        "before_mrr": null,
+        "after_mrr": null,
+        "mrr_gain": null,
+        "before_precision": null,
+        "after_precision": null,
+        "precision_gain": null,
+        "first_relevant_rank_change": null,
+        "candidate_set_preserved": 0.0
+      },
+      {
+        "query_id": "g-0006",
+        "before_ndcg": 0.9173194127129571,
+        "after_ndcg": 0.9173194127129571,
+        "ndcg_gain": 0.0,
+        "before_mrr": 1.0,
+        "after_mrr": 1.0,
+        "mrr_gain": 0.0,
+        "before_precision": 0.2,
+        "after_precision": 0.2,
+        "precision_gain": 0.0,
+        "first_relevant_rank_change": 0,
+        "candidate_set_preserved": 0.0,
+        "gold_above_distractors": 1.0
+      },
+      {
+        "query_id": "g-0007",
+        "before_ndcg": 1.0,
+        "after_ndcg": 1.0,
+        "ndcg_gain": 0.0,
+        "before_mrr": 1.0,
+        "after_mrr": 1.0,
+        "mrr_gain": 0.0,
+        "before_precision": 0.2,
+        "after_precision": 0.2,
+        "precision_gain": 0.0,
+        "first_relevant_rank_change": 0,
+        "candidate_set_preserved": 0.0
+      },
+      {
+        "query_id": "g-0008",
+        "before_ndcg": 0.0,
+        "after_ndcg": 0.0,
+        "ndcg_gain": 0.0,
+        "before_mrr": 0.0,
+        "after_mrr": 0.0,
+        "mrr_gain": 0.0,
+        "before_precision": 0.0,
+        "after_precision": 0.0,
+        "precision_gain": 0.0,
+        "first_relevant_rank_change": null,
+        "candidate_set_preserved": 0.0
+      },
+      {
+        "query_id": "g-0009",
+        "before_ndcg": 0.9173194127129571,
+        "after_ndcg": 0.9173194127129571,
+        "ndcg_gain": 0.0,
+        "before_mrr": 1.0,
+        "after_mrr": 1.0,
+        "mrr_gain": 0.0,
+        "before_precision": 0.2,
+        "after_precision": 0.2,
+        "precision_gain": 0.0,
+        "first_relevant_rank_change": 0,
+        "candidate_set_preserved": 0.0,
+        "gold_above_distractors": 1.0
+      }
+    ]
+  },
+  "augmentation": {
+    "summary": {
+      "query_count": 8,
+      "context_precision": 0.057246028969734755,
+      "context_recall": 0.8571428571428571,
+      "context_noise": 0.9427539710302651,
+      "context_sufficient": 0.8571428571428571,
+      "duplicate_ratio": 0.0,
+      "budget_compliant": null,
+      "evidence_edge_placement": 1.0
+    },
+    "per_query": [
+      {
+        "query_id": "g-0001",
+        "context_precision": 0.07766990291262135,
+        "context_recall": 1.0,
+        "context_noise": 0.9223300970873787,
+        "context_sufficient": 1.0,
+        "context_tokens": 206,
+        "duplicate_ratio": 0.0,
+        "budget_compliant": null,
+        "evidence_edge_placement": 1.0,
+        "missing_chunk_ids": []
+      },
+      {
+        "query_id": "g-0003",
+        "context_precision": 0.07389162561576355,
+        "context_recall": 1.0,
+        "context_noise": 0.9261083743842364,
+        "context_sufficient": 1.0,
+        "context_tokens": 203,
+        "duplicate_ratio": 0.0,
+        "budget_compliant": null,
+        "evidence_edge_placement": 1.0,
+        "missing_chunk_ids": []
+      },
+      {
+        "query_id": "g-0004",
+        "context_precision": 0.05,
+        "context_recall": 1.0,
+        "context_noise": 0.95,
+        "context_sufficient": 1.0,
+        "context_tokens": 300,
+        "duplicate_ratio": 0.0,
+        "budget_compliant": null,
+        "evidence_edge_placement": 1.0,
+        "missing_chunk_ids": []
+      },
+      {
+        "query_id": "g-0005",
+        "context_precision": null,
+        "context_recall": null,
+        "context_noise": null,
+        "context_sufficient": null,
+        "context_tokens": 206,
+        "duplicate_ratio": 0.0,
+        "budget_compliant": null,
+        "evidence_edge_placement": null,
+        "missing_chunk_ids": []
+      },
+      {
+        "query_id": "g-0006",
+        "context_precision": 0.052805280528052806,
+        "context_recall": 1.0,
+        "context_noise": 0.9471947194719472,
+        "context_sufficient": 1.0,
+        "context_tokens": 303,
+        "duplicate_ratio": 0.0,
+        "budget_compliant": null,
+        "evidence_edge_placement": 1.0,
+        "missing_chunk_ids": []
+      },
+      {
+        "query_id": "g-0007",
+        "context_precision": 0.07246376811594203,
+        "context_recall": 1.0,
+        "context_noise": 0.927536231884058,
+        "context_sufficient": 1.0,
+        "context_tokens": 207,
+        "duplicate_ratio": 0.0,
+        "budget_compliant": null,
+        "evidence_edge_placement": 1.0,
+        "missing_chunk_ids": []
+      },
+      {
+        "query_id": "g-0008",
+        "context_precision": 0.0,
+        "context_recall": 0.0,
+        "context_noise": 1.0,
+        "context_sufficient": 0.0,
+        "context_tokens": 207,
+        "duplicate_ratio": 0.0,
+        "budget_compliant": null,
+        "evidence_edge_placement": null,
+        "missing_chunk_ids": []
+      },
+      {
+        "query_id": "g-0009",
+        "context_precision": 0.07389162561576355,
+        "context_recall": 1.0,
+        "context_noise": 0.9261083743842364,
+        "context_sufficient": 1.0,
+        "context_tokens": 203,
+        "duplicate_ratio": 0.0,
+        "budget_compliant": null,
+        "evidence_edge_placement": 1.0,
+        "missing_chunk_ids": []
+      }
+    ],
+    "warnings": []
+  },
+  "generation": {
+    "summary": {
+      "query_count": 8,
+      "exact_match": 0.14285714285714285,
+      "answer_precision": 0.6130952380952381,
+      "answer_recall": 0.505907626208378,
+      "answer_f1": 0.5326797385620915,
+      "rouge_l_f1": 0.4972922502334267,
+      "required_fact_coverage": 0.7142857142857143,
+      "citation_precision": 1.0,
+      "citation_recall": 0.7142857142857143,
+      "citation_f1": 1.0,
+      "annotated_claim_support": null,
+      "abstention_accuracy": 0.625,
+      "context_grounding": 0.9726522187822497,
+      "unsupported_number_rate": 0.0,
+      "task_success": null,
+      "p50_latency_ms": 765.9749999999999,
+      "p95_latency_ms": 2689.073800000001
+    },
+    "per_query": [
+      {
+        "query_id": "g-0001",
+        "exact_match": 0.0,
+        "answer_precision": 0.6666666666666666,
+        "answer_recall": 0.14285714285714285,
+        "answer_f1": 0.23529411764705882,
+        "rouge_l_f1": 0.23529411764705882,
+        "required_fact_coverage": 1.0,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "citation_f1": 1.0,
+        "annotated_claim_support": null,
+        "abstention_accuracy": 1.0,
+        "task_success": null,
+        "context_grounding": 1.0,
+        "unsupported_number_rate": 0.0,
+        "latency_ms": 3653.307
+      },
+      {
+        "query_id": "g-0003",
+        "exact_match": 1.0,
+        "answer_precision": 1.0,
+        "answer_recall": 1.0,
+        "answer_f1": 1.0,
+        "rouge_l_f1": 1.0,
+        "required_fact_coverage": 1.0,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "citation_f1": 1.0,
+        "annotated_claim_support": null,
+        "abstention_accuracy": 1.0,
+        "task_success": null,
+        "context_grounding": 0.8947368421052632,
+        "unsupported_number_rate": null,
+        "latency_ms": 773.829
+      },
+      {
+        "query_id": "g-0004",
+        "exact_match": 0.0,
+        "answer_precision": 0.0,
+        "answer_recall": 0.0,
+        "answer_f1": 0.0,
+        "rouge_l_f1": 0.0,
+        "required_fact_coverage": 0.0,
+        "citation_precision": null,
+        "citation_recall": 0.0,
+        "citation_f1": null,
+        "annotated_claim_support": null,
+        "abstention_accuracy": 0.0,
+        "task_success": null,
+        "context_grounding": null,
+        "unsupported_number_rate": null,
+        "latency_ms": 898.355
+      },
+      {
+        "query_id": "g-0005",
+        "exact_match": null,
+        "answer_precision": null,
+        "answer_recall": null,
+        "answer_f1": null,
+        "rouge_l_f1": null,
+        "required_fact_coverage": null,
+        "citation_precision": null,
+        "citation_recall": null,
+        "citation_f1": null,
+        "annotated_claim_support": null,
+        "abstention_accuracy": 0.0,
+        "task_success": null,
+        "context_grounding": 1.0,
+        "unsupported_number_rate": 0.0,
+        "latency_ms": 758.121
+      },
+      {
+        "query_id": "g-0006",
+        "exact_match": 0.0,
+        "answer_precision": 0.625,
+        "answer_recall": 0.7142857142857143,
+        "answer_f1": 0.6666666666666666,
+        "rouge_l_f1": 0.5333333333333333,
+        "required_fact_coverage": 1.0,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "citation_f1": 1.0,
+        "annotated_claim_support": null,
+        "abstention_accuracy": 1.0,
+        "task_success": null,
+        "context_grounding": 1.0,
+        "unsupported_number_rate": 0.0,
+        "latency_ms": 859.852
+      },
+      {
+        "query_id": "g-0007",
+        "exact_match": 0.0,
+        "answer_precision": 1.0,
+        "answer_recall": 0.7894736842105263,
+        "answer_f1": 0.8823529411764706,
+        "rouge_l_f1": 0.8235294117647058,
+        "required_fact_coverage": 1.0,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "citation_f1": 1.0,
+        "annotated_claim_support": null,
+        "abstention_accuracy": 1.0,
+        "task_success": null,
+        "context_grounding": 1.0,
+        "unsupported_number_rate": null,
+        "latency_ms": 756.852
+      },
+      {
+        "query_id": "g-0008",
+        "exact_match": 0.0,
+        "answer_precision": 0.0,
+        "answer_recall": 0.0,
+        "answer_f1": 0.0,
+        "rouge_l_f1": 0.0,
+        "required_fact_coverage": 0.0,
+        "citation_precision": null,
+        "citation_recall": 0.0,
+        "citation_f1": null,
+        "annotated_claim_support": null,
+        "abstention_accuracy": 0.0,
+        "task_success": null,
+        "context_grounding": null,
+        "unsupported_number_rate": null,
+        "latency_ms": 610.972
+      },
+      {
+        "query_id": "g-0009",
+        "exact_match": 0.0,
+        "answer_precision": 1.0,
+        "answer_recall": 0.8947368421052632,
+        "answer_f1": 0.9444444444444444,
+        "rouge_l_f1": 0.8888888888888888,
+        "required_fact_coverage": 1.0,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "citation_f1": 1.0,
+        "annotated_claim_support": null,
+        "abstention_accuracy": 1.0,
+        "task_success": null,
+        "context_grounding": 0.9411764705882353,
+        "unsupported_number_rate": null,
+        "latency_ms": 741.451
+      }
+    ]
+  },
+  "end_to_end": {
+    "query_count": 8,
+    "answer_exact_match": 0.14285714285714285,
+    "answer_f1": 0.5326797385620915,
+    "task_success_rate": null,
+    "p50_latency_ms": 785.7239584554918,
+    "p95_latency_ms": 2700.588752416662,
+    "mean_cost_usd": null,
+    "mean_total_tokens": null
+  },
+  "root_causes": {
+    "first_failing_stage": "reranking",
+    "failures": [
+      {
+        "stage": "reranking",
+        "metric": "ndcg_gain",
+        "observed": -0.05272432091836321,
+        "minimum": -0.03,
+        "suggestion": "The reranker makes the order worse: check its model and the relevance labels."
+      },
+      {
+        "stage": "augmentation",
+        "metric": "context_sufficient",
+        "observed": 0.8571428571428571,
+        "minimum": 0.9,
+        "suggestion": "Pack all the supporting evidence into the context, within the budget."
+      },
+      {
+        "stage": "generation",
+        "metric": "answer_f1",
+        "observed": 0.5326797385620915,
+        "minimum": 0.75,
+        "suggestion": "Compare the answers with the references: check the prompt and the LLM."
+      }
+    ],
+    "method": "rule-based hints from thresholds, in pipeline order; not a proof of the cause"
+  },
+  "scorecard": {
+    "overall": {
+      "score": 70.24,
+      "score_0_1": 0.7024,
+      "rating": "Good",
+      "status": "Evaluated",
+      "message": "Results look promising, but some areas need improvement. Review individual stages before deciding whether to deploy.",
+      "evaluation_coverage": 0.7644,
+      "is_provisional": false,
+      "evaluated_stages": 7,
+      "total_stages": 7,
+      "quality_gate_failures": [],
+      "areas_to_review": [
+        {
+          "stage": "end_to_end",
+          "label": "User experience",
+          "score": 45.47,
+          "improvement_areas": [
+            {
+              "metric": "answer_f1",
+              "metric_score": 53.3,
+              "reason": "The response differs from the reference answer's wording or details."
+            },
+            {
+              "metric": "answer_exact_match",
+              "metric_score": 14.3,
+              "reason": "The generated answer does not exactly match the reference wording."
+            }
+          ]
+        },
+        {
+          "stage": "reranking",
+          "label": "Search ordering",
+          "score": 65.72,
+          "improvement_areas": [
+            {
+              "metric": "candidate_set_preservation_rate",
+              "metric_score": 0.0,
+              "reason": "The reranker dropped or added candidates."
+            },
+            {
+              "metric": "ndcg_at_k",
+              "metric_score": 76.9,
+              "reason": "The most relevant chunks are not ranked high enough."
+            },
+            {
+              "metric": "ndcg_gain",
+              "metric_score": 47.4,
+              "reason": "Reranking showed little improvement; the first ranking may already be strong."
+            }
+          ]
+        },
+        {
+          "stage": "retrieval",
+          "label": "Information search",
+          "score": 68.07,
+          "improvement_areas": [
+            {
+              "metric": "token_iou",
+              "metric_score": 4.0,
+              "reason": "Retrieved chunks contain unnecessary text or miss evidence."
+            },
+            {
+              "metric": "precision_at_k",
+              "metric_score": 17.1,
+              "reason": "The search returns extra irrelevant chunks."
+            },
+            {
+              "metric": "token_precision",
+              "metric_score": 4.0,
+              "reason": "A large share of the retrieved text is unrelated to the answer."
+            }
+          ]
+        }
+      ]
+    },
+    "stages": {
+      "chunking": {
+        "name": "Document preparation",
+        "description": "Whether documents were split without losing important facts.",
+        "score": 86.77,
+        "score_0_1": 0.8677,
+        "rating": "Very Good",
+        "message": "The evaluated results are strong, with some room to improve. Main improvement areas: lexical cohesion, semantic chunk stickiness. Only some configured metrics were available.",
+        "evaluation_coverage": 0.3085,
+        "metrics_scored": 7,
+        "metrics_expected": 16,
+        "missing_metrics": [
+          "size_compliance",
+          "evidence_completeness",
+          "evidence_fragmentation",
+          "structural_integrity",
+          "metadata_completeness",
+          "metadata_accuracy",
+          "boundary_f1",
+          "semantic_cohesion",
+          "semantic_boundary_clarity"
+        ],
+        "metric_breakdown": {
+          "coverage": {
+            "value": 1.0,
+            "normalized_score": 1.0,
+            "weight": 4,
+            "direction": "high",
+            "contribution": 4.0
+          },
+          "overlap_ratio": {
+            "value": 0.17543859649122806,
+            "normalized_score": 0.8507,
+            "weight": 0.5,
+            "direction": "ratio",
+            "contribution": 0.42537313432835816
+          },
+          "size_cv": {
+            "value": 0.5000845617131237,
+            "normalized_score": 0.6666,
+            "weight": 0.2,
+            "direction": "ratio",
+            "contribution": 0.13332581716033154
+          },
+          "lexical_cohesion": {
+            "value": 0.08573254143294616,
+            "normalized_score": 0.0857,
+            "weight": 0.3,
+            "direction": "high",
+            "contribution": 0.025719762429883847
+          },
+          "lexical_boundary_clarity": {
+            "value": 0.9364357864357865,
+            "normalized_score": 0.9364,
+            "weight": 0.3,
+            "direction": "high",
+            "contribution": 0.2809307359307359
+          },
+          "lexical_chunk_stickiness": {
+            "value": 0.30056706432950026,
+            "normalized_score": 0.6994,
+            "weight": 0.2,
+            "direction": "low",
+            "contribution": 0.13988658713409996
+          },
+          "semantic_chunk_stickiness": {
+            "value": 0.8164712932897857,
+            "normalized_score": 0.0918,
+            "weight": 0.3,
+            "direction": "cos_low",
+            "contribution": 0.02752930600653214
+          }
+        },
+        "improvement_areas": [
+          {
+            "metric": "lexical_cohesion",
+            "metric_score": 8.6,
+            "reason": "Some chunks mix distinct vocabulary or concepts."
+          },
+          {
+            "metric": "semantic_chunk_stickiness",
+            "metric_score": 9.2,
+            "reason": "Adjacent chunks are very similar and may be over-split."
+          },
+          {
+            "metric": "size_cv",
+            "metric_score": 66.7,
+            "reason": "Chunk sizes vary a lot; check whether this is expected for the document."
+          }
+        ],
+        "warnings": []
+      },
+      "embedding": {
+        "name": "Semantic indexing",
+        "description": "Whether content is represented and indexed so it can be found.",
+        "score": 92.71,
+        "score_0_1": 0.9271,
+        "rating": "Excellent",
+        "message": "Performance is strong across the available tests. Main improvement areas: similarity margin, negative similarity.",
+        "evaluation_coverage": 0.8582,
+        "metrics_scored": 7,
+        "metrics_expected": 8,
+        "missing_metrics": [
+          "ann_recall_at_k"
+        ],
+        "metric_breakdown": {
+          "zero_norm_rate": {
+            "value": 0.0,
+            "normalized_score": 1.0,
+            "weight": 2,
+            "direction": "low",
+            "contribution": 2.0
+          },
+          "duplicate_vector_rate": {
+            "value": 0.0,
+            "normalized_score": 1.0,
+            "weight": 1,
+            "direction": "low",
+            "contribution": 1.0
+          },
+          "index_coverage": {
+            "value": 1.0,
+            "normalized_score": 1.0,
+            "weight": 3,
+            "direction": "high",
+            "contribution": 3.0
+          },
+          "query_topk_recall": {
+            "value": 1.0,
+            "normalized_score": 1.0,
+            "weight": 4,
+            "direction": "high",
+            "contribution": 4.0
+          },
+          "positive_similarity": {
+            "value": 0.6408570009800567,
+            "normalized_score": 0.8204,
+            "weight": 0.3,
+            "direction": "cos_high",
+            "contribution": 0.2461285501470085
+          },
+          "negative_similarity": {
+            "value": 0.5393252516499907,
+            "normalized_score": 0.2303,
+            "weight": 0.3,
+            "direction": "cos_low",
+            "contribution": 0.06910121225250139
+          },
+          "similarity_margin": {
+            "value": 0.10153174933006603,
+            "normalized_score": 0.6015,
+            "weight": 1.5,
+            "direction": "margin",
+            "contribution": 0.902297623995099
+          }
+        },
+        "improvement_areas": [
+          {
+            "metric": "similarity_margin",
+            "metric_score": 60.2,
+            "reason": "Relevant and irrelevant chunks are not clearly separated."
+          },
+          {
+            "metric": "negative_similarity",
+            "metric_score": 23.0,
+            "reason": "Irrelevant content is too similar to the queries."
+          }
+        ],
+        "warnings": []
+      },
+      "retrieval": {
+        "name": "Information search",
+        "description": "How reliably the search finds the required information.",
+        "score": 68.07,
+        "score_0_1": 0.6807,
+        "rating": "Average",
+        "message": "Several checks need improvement before wider use. Main improvement areas: token iou, precision at k.",
+        "evaluation_coverage": 1.0,
+        "metrics_scored": 12,
+        "metrics_expected": 12,
+        "missing_metrics": [],
+        "metric_breakdown": {
+          "precision_at_k": {
+            "value": 0.17142857142857146,
+            "normalized_score": 0.1714,
+            "weight": 2,
+            "direction": "high",
+            "contribution": 0.3428571428571429
+          },
+          "recall_at_k": {
+            "value": 0.8571428571428571,
+            "normalized_score": 0.8571,
+            "weight": 4,
+            "direction": "high",
+            "contribution": 3.4285714285714284
+          },
+          "f1_at_k": {
+            "value": 0.2857142857142857,
+            "normalized_score": 0.2857,
+            "weight": 1,
+            "direction": "high",
+            "contribution": 0.2857142857142857
+          },
+          "hit_at_k": {
+            "value": 0.8571428571428571,
+            "normalized_score": 0.8571,
+            "weight": 1,
+            "direction": "high",
+            "contribution": 0.8571428571428571
+          },
+          "mrr_at_k": {
+            "value": 0.8571428571428571,
+            "normalized_score": 0.8571,
+            "weight": 1.5,
+            "direction": "high",
+            "contribution": 1.2857142857142856
+          },
+          "ndcg_at_k": {
+            "value": 0.8217083197341245,
+            "normalized_score": 0.8217,
+            "weight": 2,
+            "direction": "high",
+            "contribution": 1.643416639468249
+          },
+          "average_precision_at_k": {
+            "value": 0.8571428571428571,
+            "normalized_score": 0.8571,
+            "weight": 1,
+            "direction": "high",
+            "contribution": 0.8571428571428571
+          },
+          "token_recall": {
+            "value": 0.8571428571428571,
+            "normalized_score": 0.8571,
+            "weight": 4,
+            "direction": "high",
+            "contribution": 3.4285714285714284
+          },
+          "token_precision": {
+            "value": 0.04010711809664625,
+            "normalized_score": 0.0401,
+            "weight": 1.5,
+            "direction": "high",
+            "contribution": 0.06016067714496938
+          },
+          "token_iou": {
+            "value": 0.04010711809664625,
+            "normalized_score": 0.0401,
+            "weight": 2,
+            "direction": "high",
+            "contribution": 0.0802142361932925
+          },
+          "complete_evidence_recall": {
+            "value": 0.8571428571428571,
+            "normalized_score": 0.8571,
+            "weight": 4,
+            "direction": "high",
+            "contribution": 3.4285714285714284
+          },
+          "gold_above_distractors": {
+            "value": 1.0,
+            "normalized_score": 1.0,
+            "weight": 2,
+            "direction": "high",
+            "contribution": 2.0
+          }
+        },
+        "improvement_areas": [
+          {
+            "metric": "token_iou",
+            "metric_score": 4.0,
+            "reason": "Retrieved chunks contain unnecessary text or miss evidence."
+          },
+          {
+            "metric": "precision_at_k",
+            "metric_score": 17.1,
+            "reason": "The search returns extra irrelevant chunks."
+          },
+          {
+            "metric": "token_precision",
+            "metric_score": 4.0,
+            "reason": "A large share of the retrieved text is unrelated to the answer."
+          }
+        ],
+        "warnings": []
+      },
+      "reranking": {
+        "name": "Search ordering",
+        "description": "Whether the important results are near the top.",
+        "score": 65.72,
+        "score_0_1": 0.6572,
+        "rating": "Average",
+        "message": "Several checks need improvement before wider use. Main improvement areas: candidate set preservation rate, ndcg at k.",
+        "evaluation_coverage": 1.0,
+        "metrics_scored": 7,
+        "metrics_expected": 7,
+        "missing_metrics": [],
+        "metric_breakdown": {
+          "ndcg_at_k": {
+            "value": 0.7689839988157613,
+            "normalized_score": 0.769,
+            "weight": 4,
+            "direction": "high",
+            "contribution": 3.075935995263045
+          },
+          "ndcg_gain": {
+            "value": -0.05272432091836321,
+            "normalized_score": 0.4736,
+            "weight": 1.5,
+            "direction": "gain",
+            "contribution": 0.7104567593112276
+          },
+          "mrr_at_k": {
+            "value": 0.7857142857142857,
+            "normalized_score": 0.7857,
+            "weight": 3,
+            "direction": "high",
+            "contribution": 2.357142857142857
+          },
+          "mrr_gain": {
+            "value": -0.07142857142857142,
+            "normalized_score": 0.4643,
+            "weight": 1,
+            "direction": "gain",
+            "contribution": 0.4642857142857143
+          },
+          "precision_gain": {
+            "value": 0.0,
+            "normalized_score": 0.5,
+            "weight": 0.5,
+            "direction": "gain",
+            "contribution": 0.25
+          },
+          "candidate_set_preservation_rate": {
+            "value": 0.0,
+            "normalized_score": 0.0,
+            "weight": 2,
+            "direction": "high",
+            "contribution": 0.0
+          },
+          "gold_above_distractors": {
+            "value": 1.0,
+            "normalized_score": 1.0,
+            "weight": 3,
+            "direction": "high",
+            "contribution": 3.0
+          }
+        },
+        "improvement_areas": [
+          {
+            "metric": "candidate_set_preservation_rate",
+            "metric_score": 0.0,
+            "reason": "The reranker dropped or added candidates."
+          },
+          {
+            "metric": "ndcg_at_k",
+            "metric_score": 76.9,
+            "reason": "The most relevant chunks are not ranked high enough."
+          },
+          {
+            "metric": "ndcg_gain",
+            "metric_score": 47.4,
+            "reason": "Reranking showed little improvement; the first ranking may already be strong."
+          }
+        ],
+        "warnings": []
+      },
+      "augmentation": {
+        "name": "Answer context",
+        "description": "Whether the LLM receives complete, relevant supporting material.",
+        "score": 72.47,
+        "score_0_1": 0.7247,
+        "rating": "Good",
+        "message": "Results look promising, but some areas need improvement. Main improvement areas: context precision.",
+        "evaluation_coverage": 0.8462,
+        "metrics_scored": 6,
+        "metrics_expected": 7,
+        "missing_metrics": [
+          "budget_compliant"
+        ],
+        "metric_breakdown": {
+          "context_precision": {
+            "value": 0.057246028969734755,
+            "normalized_score": 0.0572,
+            "weight": 1.5,
+            "direction": "high",
+            "contribution": 0.08586904345460214
+          },
+          "context_recall": {
+            "value": 0.8571428571428571,
+            "normalized_score": 0.8571,
+            "weight": 3,
+            "direction": "high",
+            "contribution": 2.571428571428571
+          },
+          "context_noise": {
+            "value": 0.9427539710302651,
+            "normalized_score": 0.0572,
+            "weight": 0.5,
+            "direction": "low",
+            "contribution": 0.028623014484867426
+          },
+          "context_sufficient": {
+            "value": 0.8571428571428571,
+            "normalized_score": 0.8571,
+            "weight": 5,
+            "direction": "high",
+            "contribution": 4.285714285714286
+          },
+          "duplicate_ratio": {
+            "value": 0.0,
+            "normalized_score": 1.0,
+            "weight": 0.5,
+            "direction": "low",
+            "contribution": 0.5
+          },
+          "evidence_edge_placement": {
+            "value": 1.0,
+            "normalized_score": 1.0,
+            "weight": 0.5,
+            "direction": "high",
+            "contribution": 0.5
+          }
+        },
+        "improvement_areas": [
+          {
+            "metric": "context_precision",
+            "metric_score": 5.7,
+            "reason": "The final prompt contains substantial irrelevant context."
+          }
+        ],
+        "warnings": []
+      },
+      "generation": {
+        "name": "Answer quality",
+        "description": "Answers compared with validated references and labels.",
+        "score": 70.39,
+        "score_0_1": 0.7039,
+        "rating": "Good",
+        "message": "Results look promising, but some areas need improvement. Main improvement areas: answer f1, rouge l f1. Only some configured metrics were available.",
+        "evaluation_coverage": 0.7288,
+        "metrics_scored": 12,
+        "metrics_expected": 14,
+        "missing_metrics": [
+          "annotated_claim_support",
+          "task_success"
+        ],
+        "metric_breakdown": {
+          "exact_match": {
+            "value": 0.14285714285714285,
+            "normalized_score": 0.1429,
+            "weight": 1,
+            "direction": "high",
+            "contribution": 0.14285714285714285
+          },
+          "answer_precision": {
+            "value": 0.6130952380952381,
+            "normalized_score": 0.6131,
+            "weight": 0.5,
+            "direction": "high",
+            "contribution": 0.30654761904761907
+          },
+          "answer_recall": {
+            "value": 0.505907626208378,
+            "normalized_score": 0.5059,
+            "weight": 1,
+            "direction": "high",
+            "contribution": 0.505907626208378
+          },
+          "answer_f1": {
+            "value": 0.5326797385620915,
+            "normalized_score": 0.5327,
+            "weight": 4,
+            "direction": "high",
+            "contribution": 2.130718954248366
+          },
+          "rouge_l_f1": {
+            "value": 0.4972922502334267,
+            "normalized_score": 0.4973,
+            "weight": 2,
+            "direction": "high",
+            "contribution": 0.9945845004668534
+          },
+          "required_fact_coverage": {
+            "value": 0.7142857142857143,
+            "normalized_score": 0.7143,
+            "weight": 3,
+            "direction": "high",
+            "contribution": 2.142857142857143
+          },
+          "citation_precision": {
+            "value": 1.0,
+            "normalized_score": 1.0,
+            "weight": 2,
+            "direction": "high",
+            "contribution": 2.0
+          },
+          "citation_recall": {
+            "value": 0.7142857142857143,
+            "normalized_score": 0.7143,
+            "weight": 1,
+            "direction": "high",
+            "contribution": 0.7142857142857143
+          },
+          "citation_f1": {
+            "value": 1.0,
+            "normalized_score": 1.0,
+            "weight": 1,
+            "direction": "high",
+            "contribution": 1.0
+          },
+          "abstention_accuracy": {
+            "value": 0.625,
+            "normalized_score": 0.625,
+            "weight": 2,
+            "direction": "high",
+            "contribution": 1.25
+          },
+          "context_grounding": {
+            "value": 0.9726522187822497,
+            "normalized_score": 0.9727,
+            "weight": 2,
+            "direction": "high",
+            "contribution": 1.9453044375644994
+          },
+          "unsupported_number_rate": {
+            "value": 0.0,
+            "normalized_score": 1.0,
+            "weight": 2,
+            "direction": "low",
+            "contribution": 2.0
+          }
+        },
+        "improvement_areas": [
+          {
+            "metric": "answer_f1",
+            "metric_score": 53.3,
+            "reason": "The response differs from the reference answer's wording or details."
+          },
+          {
+            "metric": "rouge_l_f1",
+            "metric_score": 49.7,
+            "reason": "Answers do not follow the reference answer's phrasing."
+          },
+          {
+            "metric": "exact_match",
+            "metric_score": 14.3,
+            "reason": "The generated answer does not exactly match the reference wording."
+          }
+        ],
+        "warnings": []
+      },
+      "end_to_end": {
+        "name": "User experience",
+        "description": "Overall correctness, task success and performance.",
+        "score": 45.47,
+        "score_0_1": 0.4547,
+        "rating": "Needs Improvement",
+        "message": "Important weaknesses were found in the evaluated pipeline. Main improvement areas: answer f1, answer exact match. Only some configured metrics were available.",
+        "evaluation_coverage": 0.5,
+        "metrics_scored": 2,
+        "metrics_expected": 3,
+        "missing_metrics": [
+          "task_success_rate"
+        ],
+        "metric_breakdown": {
+          "answer_exact_match": {
+            "value": 0.14285714285714285,
+            "normalized_score": 0.1429,
+            "weight": 1,
+            "direction": "high",
+            "contribution": 0.14285714285714285
+          },
+          "answer_f1": {
+            "value": 0.5326797385620915,
+            "normalized_score": 0.5327,
+            "weight": 4,
+            "direction": "high",
+            "contribution": 2.130718954248366
+          }
+        },
+        "improvement_areas": [
+          {
+            "metric": "answer_f1",
+            "metric_score": 53.3,
+            "reason": "The response differs from the reference answer's wording or details."
+          },
+          {
+            "metric": "answer_exact_match",
+            "metric_score": 14.3,
+            "reason": "The generated answer does not exactly match the reference wording."
+          }
+        ],
+        "warnings": []
+      }
+    },
+    "stage_weights": {
+      "chunking": 10,
+      "embedding": 10,
+      "retrieval": 20,
+      "reranking": 10,
+      "augmentation": 15,
+      "generation": 20,
+      "end_to_end": 15
+    },
+    "method": "Weighted normalized metrics; metrics that were not measured are left out of the score and shown in the coverage. The overall score weights each stage by its weight x measured coverage. Ratings describe the supplied test set, not production readiness."
+  },
+  "analysis": {
+    "questions": {
+      "total": 8,
+      "answerable": 7,
+      "unanswerable": 1,
+      "known": 8,
+      "failed": 3
+    },
+    "task_success": {
+      "rate": 0.625,
+      "passed": 5,
+      "n": 8,
+      "interval": [
+        0.30574239460262737,
+        0.8631557141764026
+      ]
+    },
+    "basis": {
+      "required_facts": 7,
+      "abstained": 1
+    },
+    "intervals": {
+      "retrieval.average_precision_at_k": [
+        0.5714285714285714,
+        1.0
+      ],
+      "retrieval.complete_evidence_recall": [
+        0.5714285714285714,
+        1.0
+      ],
+      "retrieval.f1_at_k": [
+        0.1904761904761905,
+        0.3333333333333334
+      ],
+      "retrieval.gold_above_distractors": [
+        1.0,
+        1.0
+      ],
+      "retrieval.hit_at_k": [
+        0.5714285714285714,
+        1.0
+      ],
+      "retrieval.mrr_at_k": [
+        0.5714285714285714,
+        1.0
+      ],
+      "retrieval.ndcg_at_k": [
+        0.5478055464894164,
+        0.9763769750608449
+      ],
+      "retrieval.precision_at_k": [
+        0.1142857142857143,
+        0.19999999999999998
+      ],
+      "retrieval.recall_at_k": [
+        0.5714285714285714,
+        1.0
+      ],
+      "retrieval.token_iou": [
+        0.025136616963904866,
+        0.05197757939085729
+      ],
+      "retrieval.token_precision": [
+        0.025136616963904866,
+        0.05197757939085729
+      ],
+      "retrieval.token_recall": [
+        0.5714285714285714,
+        1.0
+      ],
+      "reranking.after_mrr": [
+        0.5,
+        1.0
+      ],
+      "reranking.after_ndcg": [
+        0.5068927380406307,
+        0.9645654625912673
+      ],
+      "reranking.after_precision": [
+        0.1142857142857143,
+        0.19999999999999998
+      ],
+      "reranking.before_mrr": [
+        0.5714285714285714,
+        1.0
+      ],
+      "reranking.before_ndcg": [
+        0.5478055464894164,
+        0.9763769750608449
+      ],
+      "reranking.before_precision": [
+        0.1142857142857143,
+        0.19999999999999998
+      ],
+      "reranking.candidate_set_preserved": [
+        0.0,
+        0.0
+      ],
+      "reranking.first_relevant_rank_change": [
+        -0.5,
+        0.0
+      ],
+      "reranking.gold_above_distractors": [
+        1.0,
+        1.0
+      ],
+      "reranking.mrr_gain": [
+        -0.21428571428571427,
+        0.0
+      ],
+      "reranking.ndcg_gain": [
+        -0.15817296275508963,
+        0.0
+      ],
+      "reranking.precision_gain": [
+        0.0,
+        0.0
+      ],
+      "augmentation.context_noise": [
+        0.9275503744313697,
+        0.9631221305209579
+      ],
+      "augmentation.context_precision": [
+        0.036877869479042216,
+        0.07244962556863035
+      ],
+      "augmentation.context_recall": [
+        0.5714285714285714,
+        1.0
+      ],
+      "augmentation.context_sufficient": [
+        0.5714285714285714,
+        1.0
+      ],
+      "augmentation.duplicate_ratio": [
+        0.0,
+        0.0
+      ],
+      "augmentation.evidence_edge_placement": [
+        1.0,
+        1.0
+      ],
+      "generation.abstention_accuracy": [
+        0.25,
+        0.875
+      ],
+      "generation.answer_f1": [
+        0.2356209150326799,
+        0.8085901027077498
+      ],
+      "generation.answer_precision": [
+        0.32142857142857145,
+        0.8988095238095237
+      ],
+      "generation.answer_recall": [
+        0.20408163265306123,
+        0.7712137486573577
+      ],
+      "generation.citation_f1": [
+        1.0,
+        1.0
+      ],
+      "generation.citation_precision": [
+        1.0,
+        1.0
+      ],
+      "generation.citation_recall": [
+        0.42857142857142855,
+        1.0
+      ],
+      "generation.context_grounding": [
+        0.9375644994840041,
+        1.0
+      ],
+      "generation.exact_match": [
+        0.0,
+        0.42857142857142855
+      ],
+      "generation.required_fact_coverage": [
+        0.42857142857142855,
+        1.0
+      ],
+      "generation.rouge_l_f1": [
+        0.21903361344537814,
+        0.7607609710550887
+      ],
+      "generation.unsupported_number_rate": [
+        0.0,
+        0.0
+      ],
+      "scorecard.overall": [
+        53.98,
+        81.70625
+      ],
+      "scorecard.stages.chunking": [
+        86.77,
+        86.77
+      ],
+      "scorecard.stages.embedding": [
+        92.71,
+        92.71
+      ],
+      "scorecard.stages.retrieval": [
+        47.889250000000004,
+        78.26
+      ],
+      "scorecard.stages.reranking": [
+        52.7,
+        75.56
+      ],
+      "scorecard.stages.augmentation": [
+        51.30975,
+        83.13
+      ],
+      "scorecard.stages.generation": [
+        49.956500000000005,
+        88.175
+      ],
+      "scorecard.stages.end_to_end": [
+        17.621250000000025,
+        72.78
+      ]
+    },
+    "codes": {
+      "OVER_REFUSAL": 1,
+      "FALSE_ANSWER": 1,
+      "RETRIEVAL_MISS": 1
+    },
+    "failures": [
+      {
+        "id": "g-0004",
+        "code": "OVER_REFUSAL",
+        "stage": "generation",
+        "question": "What steps must be taken prior to scheduling a professional journey?",
+        "expected": "A written approval from your team lead is required before booking any business trip.",
+        "answer": "I don't know based on the available documents.",
+        "evidence": [
+          "Every business trip needs a written approval from your team lead before you book anything."
+        ]
+      },
+      {
+        "id": "g-0005",
+        "code": "FALSE_ANSWER",
+        "stage": "generation",
+        "question": "How many hours do you have to report a lost tablet?",
+        "expected": null,
+        "answer": "A lost or stolen laptop must be reported to the IT help desk within 24 hours.",
+        "evidence": []
+      },
+      {
+        "id": "g-0008",
+        "code": "RETRIEVAL_MISS",
+        "stage": "retrieval",
+        "question": "steps taken prior scheduling professional",
+        "expected": "A written approval from your team lead is required before booking any business trip.",
+        "answer": "I don't know based on the available documents.",
+        "evidence": [
+          "Every business trip needs a written approval from your team lead before you book anything."
+        ]
+      }
+    ],
+    "funnel": [
+      {
+        "stage": "chunking",
+        "enter": 7,
+        "pass": 7,
+        "lost": 0,
+        "rate": 1.0,
+        "correct_anyway": 0,
+        "unchecked": 0,
+        "if_perfect": 0.7142857142857143
+      },
+      {
+        "stage": "retrieval",
+        "enter": 7,
+        "pass": 6,
+        "lost": 1,
+        "rate": 0.8571428571428571,
+        "correct_anyway": 0,
+        "unchecked": 0,
+        "if_perfect": 0.8333333333333334
+      },
+      {
+        "stage": "reranking",
+        "enter": 6,
+        "pass": 6,
+        "lost": 0,
+        "rate": 1.0,
+        "correct_anyway": 0,
+        "unchecked": 0,
+        "if_perfect": 0.7142857142857143
+      },
+      {
+        "stage": "augmentation",
+        "enter": 6,
+        "pass": 6,
+        "lost": 0,
+        "rate": 1.0,
+        "correct_anyway": 0,
+        "unchecked": 0,
+        "if_perfect": 0.7142857142857143
+      },
+      {
+        "stage": "generation",
+        "enter": 6,
+        "pass": 5,
+        "lost": 1,
+        "rate": 0.8333333333333334,
+        "correct_anyway": 0,
+        "unchecked": 0,
+        "if_perfect": 0.8571428571428571
+      }
+    ],
+    "unanswerable": {
+      "n": 1,
+      "answered": 1,
+      "rate": 1.0,
+      "interval": [
+        0.2065493143772375,
+        1.0
+      ]
+    },
+    "slices": {
+      "task_type": {
+        "fact": {
+          "n": 5,
+          "failed": 2,
+          "pass_rate": 0.6,
+          "interval": [
+            0.23072428127601302,
+            0.882379225767352
+          ],
+          "ranked": false
+        },
+        "numeric": {
+          "n": 2,
+          "failed": 0,
+          "pass_rate": 1.0,
+          "interval": [
+            0.3423802275066532,
+            1.0
+          ],
+          "ranked": false
+        },
+        "unanswerable": {
+          "n": 1,
+          "failed": 1,
+          "pass_rate": 0.0,
+          "interval": [
+            0.0,
+            0.7934506856227624
+          ],
+          "ranked": false
+        }
+      },
+      "difficulty": {
+        "easy": {
+          "n": 5,
+          "failed": 0,
+          "pass_rate": 1.0,
+          "interval": [
+            0.5655175352168255,
+            1.0
+          ],
+          "ranked": false
+        },
+        "hard": {
+          "n": 1,
+          "failed": 1,
+          "pass_rate": 0.0,
+          "interval": [
+            0.0,
+            0.7934506856227624
+          ],
+          "ranked": false
+        },
+        "medium": {
+          "n": 1,
+          "failed": 1,
+          "pass_rate": 0.0,
+          "interval": [
+            0.0,
+            0.7934506856227624
+          ],
+          "ranked": false
+        }
+      },
+      "style": {
+        "keyword": {
+          "n": 1,
+          "failed": 1,
+          "pass_rate": 0.0,
+          "interval": [
+            0.0,
+            0.7934506856227624
+          ],
+          "ranked": false
+        },
+        "natural": {
+          "n": 4,
+          "failed": 2,
+          "pass_rate": 0.5,
+          "interval": [
+            0.15003898915214958,
+            0.8499610108478504
+          ],
+          "ranked": false
+        },
+        "noisy": {
+          "n": 1,
+          "failed": 0,
+          "pass_rate": 1.0,
+          "interval": [
+            0.2065493143772375,
+            1.0
+          ],
+          "ranked": false
+        },
+        "paraphrase": {
+          "n": 2,
+          "failed": 0,
+          "pass_rate": 1.0,
+          "interval": [
+            0.3423802275066532,
+            1.0
+          ],
+          "ranked": false
+        }
+      },
+      "answerable": {
+        "False": {
+          "n": 1,
+          "failed": 1,
+          "pass_rate": 0.0,
+          "interval": [
+            0.0,
+            0.7934506856227624
+          ],
+          "ranked": false
+        },
+        "True": {
+          "n": 7,
+          "failed": 2,
+          "pass_rate": 0.7142857142857143,
+          "interval": [
+            0.3589344518326194,
+            0.9177810759959433
+          ],
+          "ranked": false
+        }
+      }
+    },
+    "weakness_map": [],
+    "coarser": [],
+    "labels": {
+      "questions": 8,
+      "validated": 0
+    },
+    "outcomes": [
+      {
+        "id": "g-0001",
+        "passed": true
+      },
+      {
+        "id": "g-0003",
+        "passed": true
+      },
+      {
+        "id": "g-0004",
+        "passed": false
+      },
+      {
+        "id": "g-0005",
+        "passed": false
+      },
+      {
+        "id": "g-0006",
+        "passed": true
+      },
+      {
+        "id": "g-0007",
+        "passed": true
+      },
+      {
+        "id": "g-0008",
+        "passed": false
+      },
+      {
+        "id": "g-0009",
+        "passed": true
+      }
+    ],
+    "notes": [],
+    "settings": {
+      "confidence": 0.95,
+      "resamples": 1000,
+      "seed": 0,
+      "k": 5
+    },
+    "critical": null,
+    "summary": "Overall 70 / 100 (Good)  [54 to 82]      8 questions\nTask success 0.62 [0.31 to 0.86]  (5 of 8)\n\nWhere answers are lost (7 answerable questions)\n  chunking 1.00 -> retrieval 0.86 -> reranking 1.00 -> context 1.00 -> generation 0.83\n  most lost at retrieval: 1 of 2 lost questions; a perfect retrieval would lift success\n      to 0.83\n\nUnanswerable questions: 1 of 1 answered anyway (FALSE_ANSWER) [0.21 to 1.00]\n\nMost common failures (no slice stands out)\n  OVER_REFUSAL: 1\n  FALSE_ANSWER: 1\n  RETRIEVAL_MISS: 1\n    try: the prompt is too cautious: allow answers the context supports (a softer\n        abstention instruction in the answer prompt)\n\nRight or wrong was decided by word matching for 7 of 8 questions (no judge model).\nOnly 0 of 8 golden questions were checked by a person: the labels may contain errors."
+  }
+}

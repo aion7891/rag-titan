@@ -544,6 +544,29 @@ The 8 questions score 57/100: the answer keys are complete (E 100) and the judge
 and `rag-titan evaluate ... --fail-on-critical` stops a release when it fails. See
 [Score your golden set](../golden-score.md).
 
+## 10. Richer answer keys: suggest, sizes, distractors, new tests from a report
+
+With rag-titan 0.16.8 or later, each answer key can be exact, and the set can test what it could
+not before:
+
+```bash
+rag-titan golden suggest golden.json                       # gemma4 suggests answer keys
+rag-titan golden review golden.json --by "Asha"            # you accept all, some or none
+rag-titan golden sizes golden.json --files docs/
+rag-titan golden distractors golden.json --files docs/
+rag-titan golden from-report golden.json --report rag_report.json --files docs/
+```
+
+![The four commands on this recipe's judged set: answer keys suggested for 7 of 7 questions, 7 short evidences, distractors for 4 of 7 questions, and one near miss from a real report's 3 failed questions](../assets/images/eval-terminal/golden-keys.svg)
+
+gemma4 suggested keys for all 7 answerable questions: good ones ("one day" for "24 hours", never
+"48 hours") and wrong ones ("manager" for "team lead"), which is why a person accepts them. All 7
+evidences are one short sentence, so add questions over a list or two paragraphs to test
+chunking. Look-alikes were found for 4 questions, and the built-in RAG ranked the right passage
+above them every time. A real evaluation of the set failed 3 questions: `from-report` wrote one
+near miss ("... prior to scheduling a personal journey?") and said why it dropped the other
+drafts. See [Richer answer keys](../golden-answer-keys.md).
+
 ## How good are the labels?
 
 Two benchmarks test the generator. [B1](../golden-generation.md#benchmark-b1) uses 120 made-up

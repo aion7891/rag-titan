@@ -6,7 +6,7 @@ import pytest
 
 from rag_titan.evaluation import load_golden
 from rag_titan.evaluation.generate.review import review_golden
-from rag_titan.evaluation.generate.review_files import save_records
+from rag_titan.evaluation.generate.review_files import save_records, today
 
 AUTO = {"method": "auto", "confidence": 0.95, "checks": ["round_trip"]}
 RECORDS = [
@@ -52,7 +52,8 @@ def test_correct_wrong_and_skip_are_saved_and_the_original_is_kept(golden):
     assert (result["correct"], result["wrong"], result["skipped"], result["left"]) == (1, 1, 1, 1)
     first = records["g-1"]
     assert first["validated"] is True and "decision" not in first and "note" not in first
-    assert first["validation"] == {"method": "human", "edited": False, "auto_confidence": 0.95}
+    assert first["validation"] == {"method": "human", "edited": False, "auto_confidence": 0.95,
+                                   "at": today()}
     assert "g-2" not in records and records["g-3"]["validated"] is False
     [line] = (golden.parent / "golden.rejected.jsonl").read_text(encoding="utf-8").splitlines()
     assert json.loads(line) == {"reason": "the year is wrong", "record": RECORDS[1]}

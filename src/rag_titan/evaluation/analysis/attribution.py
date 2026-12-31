@@ -18,6 +18,7 @@ Codes, in pipeline order:
     RERANK_DROP        retrieved, then pushed out by the reranker
     CONTEXT_DROP       reranked, but not packed into the context
     OVER_REFUSAL       the evidence was in the context and the system declined
+    FORBIDDEN_CLAIM    the answer makes a claim its golden question forbids
     HALLUCINATION      the answer states something the context does not support
     INCOMPLETE         some of the required facts are in the answer, not all
     WRONG_ANSWER       the evidence was there and the answer is still wrong
@@ -34,7 +35,7 @@ CODE_STAGES = {
     "CHUNKING_SPLIT": "chunking", "EMBEDDING_MISS": "embedding",
     "RETRIEVAL_MISS": "retrieval", "RETRIEVAL_PARTIAL": "retrieval",
     "RERANK_DROP": "reranking", "CONTEXT_DROP": "augmentation",
-    "OVER_REFUSAL": "generation", "HALLUCINATION": "generation",
+    "OVER_REFUSAL": "generation", "FORBIDDEN_CLAIM": "generation", "HALLUCINATION": "generation",
     "INCOMPLETE": "generation", "WRONG_ANSWER": "generation", "FALSE_ANSWER": "generation",
 }
 
@@ -114,6 +115,8 @@ def _answer_code(query, scores):
     """Return the code for a wrong answer whose evidence reached the model (or is unknown)."""
     if query.get("abstained") is True:
         return "OVER_REFUSAL"
+    if scores.get("forbidden_claims_found"):
+        return "FORBIDDEN_CLAIM"
     claims = query.get("verified_claims") or []
     unsupported = any(claim.get("supported") is False for claim in claims)
     if unsupported or (scores.get("unsupported_number_rate") or 0) > 0:

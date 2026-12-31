@@ -13,9 +13,7 @@ in a "doc_id". A collection of millions of documents is never loaded.
 from pathlib import Path
 
 from rag_titan.evaluation.metrics import parse_evidence_id
-from rag_titan.loaders.loader_registry import LOADERS, load_document
-
-SUPPORTED = {extension for loader in LOADERS for extension in loader.extensions}
+from rag_titan.loaders.loader_registry import load_document, supported_files
 
 
 class DocumentSource:
@@ -105,10 +103,7 @@ def _expand(files):
     for value in files:
         path = Path(value)
         if path.is_dir():
-            paths += sorted(item for item in path.rglob("*") if item.is_file()
-                            and item.suffix.lower() in SUPPORTED
-                            and not any(part.startswith(".")
-                                        for part in item.relative_to(path).parts))
+            paths += supported_files(path)
         elif path.is_file():
             paths.append(path)
         else:

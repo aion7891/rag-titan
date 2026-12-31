@@ -29,6 +29,7 @@ from rag_titan.evaluation.generate.rewrites import rewrite_stage
 from rag_titan.evaluation.generate.run_context import make_context, model_calls, waves
 from rag_titan.evaluation.generate.styles import STYLE_MIX, style_counts
 from rag_titan.evaluation.generate.unanswerable_stage import unanswerable_waves
+from rag_titan.evaluation.golden_sizes import with_size
 from rag_titan.evaluation.stages.text import tokenize
 
 
@@ -65,7 +66,7 @@ def generate_golden(files=None, documents=None, size=50, llm=None, verifier=None
             "size": size, "styles": counts, "skip": skip}
     context = apply_brief(make_context(llm, verifier, passages, workspace, max_calls,
                                        keep_parametric), brief)
-    candidates, stopped = _run(plan, context, workers, seed)
+    candidates, stopped = _run(plan, context, workers, seed, texts)
 
     kept = [c for c in candidates if c["decision"] == "accept"
             or (include_review and c["decision"] == "review")]
@@ -96,10 +97,11 @@ def _documents(files, documents, llm):
     return texts, [p for name, text in sorted(texts.items()) for p in split_passages(name, text)]
 
 
-def _run(plan, context, workers, seed):
+def _run(plan, context, workers, seed, texts):
     """
     Write and verify the answerable questions (topped up, easy ones hardened), then the
-    unanswerable ones, then the style rewrites; number them.
+    unanswerable ones, then the style rewrites (with the evidence size of their original, from
+    the documents' texts); number them.
     """
     wanted = dict(plan["types"])
     done = {kind: 0 for kind in wanted}
@@ -119,6 +121,7 @@ def _run(plan, context, workers, seed):
     for candidate in candidates:
         if candidate.get("record"):
             candidate["record"].setdefault("style", "natural")
+            candidate["record"] = with_size(candidate["record"], texts)   # short, long, ...
     rewrites = {style: n for style, n in plan.get("styles", {}).items() if style != "natural"}
     if not stopped and rewrites:     # rewrites point to their original by its id
         stopped = rewrite_stage(candidates, rewrites, context, workers, seed)

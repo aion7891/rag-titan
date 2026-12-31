@@ -1,10 +1,10 @@
 """Tests that the golden diagrams of the README and docs show recipe 8's real numbers.
 
 golden-flow.svg (generate, check, judge, review, evaluate), judge-flow.svg (how one record
-is judged), auto-flow.svg (evaluate --auto) and score-flow.svg (golden score) replay the
-recorded runs, with no model. If the generator or the judge changes, redraw them:
-python tools/diagrams/make_golden_flow.py, make_judge_flow.py, make_auto_flow.py and
-make_score_flow.py.
+is judged), auto-flow.svg (evaluate --auto), score-flow.svg (golden score) and keys-flow.svg
+(richer answer keys) replay the recorded runs, with no model. If the generator or the judge
+changes, redraw them: python tools/diagrams/make_golden_flow.py, make_judge_flow.py,
+make_auto_flow.py, make_score_flow.py and make_keys_flow.py.
 """
 
 import importlib.util
@@ -31,7 +31,7 @@ def load_script(monkeypatch, name):
 
 
 @pytest.mark.parametrize("name", ["make_golden_flow", "make_judge_flow", "make_auto_flow",
-                                  "make_score_flow"])
+                                  "make_score_flow", "make_keys_flow"])
 def test_the_golden_diagrams_are_up_to_date(monkeypatch, name):
     """If this fails, the generator or the judge changed: run the script to redraw it."""
     monkeypatch.setattr(sys, "argv", [f"{name}.py", "--check"])
@@ -69,7 +69,8 @@ def test_the_one_command_diagram_shows_the_trust_line_evaluate_auto_prints(monke
 
 
 def test_both_images_move_but_stand_still_for_reduced_motion():
-    for name in ("golden-flow.svg", "judge-flow.svg", "auto-flow.svg", "score-flow.svg"):
+    for name in ("golden-flow.svg", "judge-flow.svg", "auto-flow.svg", "score-flow.svg",
+                 "keys-flow.svg"):
         svg = (ROOT / "docs" / "assets" / "images" / name).read_text(encoding="utf-8")
         assert "@keyframes" in svg and "prefers-reduced-motion: reduce" in svg
         assert "<title" in svg and "<desc" in svg
@@ -86,3 +87,25 @@ def test_the_score_diagram_and_page_show_the_real_score(monkeypatch):
     assert "Golden set score: 57/100 (C 25 · S 33 · V 75 · E 100 · R 50)" in page
     demo = (ROOT / "docs" / "assets" / "images" / "eval-terminal" / "golden-score.svg")
     assert "Golden set score: 57/100" in demo.read_text(encoding="utf-8")
+
+
+def test_the_keys_diagram_and_page_show_the_real_run(monkeypatch):
+    numbers = load_script(monkeypatch, "make_keys_flow").keys_numbers()
+    assert numbers["questions"] == 8
+    assert (numbers["suggested"]["asked"], numbers["suggested"]["suggested"]) == (7, 7)
+    assert numbers["sizes"] == {"short": 7, "long": 0, "crossing": 0, "none": 0}
+    assert (numbers["distractors"]["asked"], numbers["distractors"]["found"]) == (7, 4)
+    assert numbers["keys"] == ("24 hours", "one day", "48 hours")
+    assert numbers["look_alike"] == ("When must you submit a leave request?",
+                                     "Sick days do not count as leave.")
+    assert numbers["above"] == 1.0
+    assert numbers["failed"] == [("g-0004", "OVER_REFUSAL"), ("g-0005", "FALSE_ANSWER"),
+                                 ("g-0008", "RETRIEVAL_MISS")]
+    drafts = numbers["drafts"]
+    assert (drafts["rewrites"], drafts["near_misses"]) == (0, 1)
+    near = drafts["drafts"][0]["question"]
+    page = (ROOT / "docs" / "golden-answer-keys.md").read_text(encoding="utf-8")
+    assert near == "What steps must be taken prior to scheduling a personal journey?"
+    assert near in page and "duplicate: g-0008" in str(drafts["dropped"])
+    demo = ROOT / "docs" / "assets" / "images" / "eval-terminal" / "golden-keys.svg"
+    assert "distractors added to 4 of 7 questions" in demo.read_text(encoding="utf-8")

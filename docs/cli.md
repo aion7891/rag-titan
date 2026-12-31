@@ -264,6 +264,28 @@ each question type in the same share, questions that share evidence on one side,
 questions in both, the same split for the same `--seed`. See
 [Score your golden set](golden-score.md#critical-questions).
 
+## Richer answer keys
+
+```bash
+rag-titan golden suggest golden.json                       # a model suggests answer keys
+rag-titan golden review golden.json --by "Asha"            # accept all, some or none
+rag-titan golden sizes golden.json --files docs/           # short, long, crossing evidence
+rag-titan golden distractors golden.json --files docs/     # look-alikes that do not answer
+rag-titan golden from-report golden.json --report rag_report.json --files docs/
+rag-titan evaluate --golden golden.json --files docs/ --blocks
+```
+
+`suggest` uses the judge's model (`--judge-*`) and keeps what passes the code checks as
+`"suggested"`: other wordings of each required fact and claims only a wrong answer makes.
+`review` turns the ones you accept into `fact_variants` and `forbidden_claims`, and `--by` (or
+`RAG_TITAN_REVIEWER`) keeps your name with each decision of `review` and `audit`. `sizes`
+labels each evidence short, long or crossing. `distractors` (judge's model) adds look-alikes
+that do not answer, scored as `gold_above_distractors`. `from-report` writes a rewrite and a
+near miss of each failed question of a report (the writing model; `--verifier-model` checks)
+to `golden.from-report.json`. `--ids` and `--force` pick and ask again with `suggest` and
+`distractors`. `evaluate --blocks` scores whether tables, lists and code stayed whole. See
+[Richer answer keys](golden-answer-keys.md).
+
 ## Write a brief
 
 ```bash
@@ -284,8 +306,10 @@ rag-titan okf validate bundle.zip --strict --json     # warnings fail too; JSON 
 rag-titan okf info examples/okf_bundle                # concepts by type, trust tier, status
 ```
 
-Needs `pip install "rag-titan[okf]"`. A folder or `.zip` given to `--files` is
-indexed as a bundle. See [OKF knowledge bundles](okf.md).
+Needs `pip install "rag-titan[okf]"`. A `.zip` given to `--files` is indexed as a bundle,
+and so is a folder with OKF content (an `okf_version` in its root `index.md`, or concept files
+whose frontmatter has a `type`); any other folder is read file by file. See
+[OKF knowledge bundles](okf.md).
 
 ## Options
 

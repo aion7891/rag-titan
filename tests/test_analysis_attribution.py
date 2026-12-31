@@ -124,7 +124,7 @@ def test_a_question_that_cannot_be_answered_and_was_declined_passes():
 
 
 def test_every_code_is_covered_by_a_test_and_has_a_stage():
-    assert len(CODE_STAGES) == 11
+    assert len(CODE_STAGES) == 12
     assert set(CODE_STAGES.values()) == {"chunking", "embedding", "retrieval", "reranking",
                                          "augmentation", "generation"}
 

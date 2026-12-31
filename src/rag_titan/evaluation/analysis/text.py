@@ -20,7 +20,7 @@ from rag_titan.evaluation.analysis.advice import advice
 
 # the funnel calls the stage "augmentation"; people say "context"
 SHOWN = {"augmentation": "context"}
-WORD_RULES = ("required_facts", "answer_f1")
+WORD_RULES = ("forbidden_claims", "required_facts", "answer_f1")
 MOST_COMMON = 3
 # longer lines are wrapped, so the text reads in a terminal and in a narrow page
 WIDTH = 88

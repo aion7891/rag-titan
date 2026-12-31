@@ -6,6 +6,51 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.16.8] - 2027-01-01
+
+Richer answer keys: each golden question can say which other wordings of a fact count and
+which wrong claims make an answer fail. A model suggests them, a person accepts them, and the
+reviewer's name and date are kept. Three more tests the set could not express before: evidence
+sizes, tables and lists kept whole, and look-alike passages that must rank below the gold. A
+report's failed questions turn into new drafts. Nothing new to install; older golden files and
+reports load and score the same.
+
+### Added
+- **Fact variants and forbidden claims** in a golden record: `fact_variants` ({fact: [other
+  wordings]}) and `forbidden_claims` (a list). `required_facts` stays a list of texts.
+  - Required fact coverage counts a variant. A forbidden claim in the answer fails it with the
+    new failure code `FORBIDDEN_CLAIM`, so a critical question blocks a release.
+  - `forbidden_claim_rate` is reported only when a question lists claims.
+  - Both keys are checked on load; `check_golden` flags a forbidden claim in the expected
+    answer or the gold evidence.
+- **`rag-titan golden suggest FILE`**: the judge's model suggests variants and claims (at most 3
+  each, checked by code). They wait in `suggested` until **`rag-titan golden review`** accepts
+  all, some or none of them.
+- **Who approved, and when**: every review and batch decision keeps `at` (the date) and `by`
+  (`--by NAME` or `RAG_TITAN_REVIEWER`; never taken from git or the system).
+- **`rag-titan golden sizes FILE --files`**: `evidence_size` is `short` (one sentence of at most
+  25 words), `long` or `crossing` (a blank line or a heading inside the span). It is a report
+  slice, and the chunking readiness asks for long or crossing evidence when all of it is short.
+  `golden generate` and `from-questions` label new records.
+- **`rag-titan evaluate --blocks`**: `detect_blocks()` finds tables, whole lists, code and quotes
+  in the documents, and `structural_integrity` says how many a chunk cuts. Opt-in.
+- **`rag-titan golden distractors FILE --files`**: up to 3 look-alike passages per question that
+  the model confirms do not answer it, kept as `related_evidence`. Retrieval and reranking then
+  score `gold_above_distractors`, only for questions that have them.
+- **`rag-titan golden from-report FILE --report REPORT --files`**: for each failed question, one
+  style rewrite and one near miss (a question the documents do not answer), checked like
+  `golden generate` drafts and written to `FILE.from-report.json` for review. A rewrite keeps
+  the person's evidence; a draft worded like a golden question or an earlier draft is dropped.
+- Docs: [Richer answer keys](https://aion7891.github.io/rag-titan/golden-answer-keys/) with an
+  animated diagram and a replayed terminal demo, recipe 8 section 10, the command line page and
+  the metrics page.
+
+### Fixed
+- `--files docs/` (`rag-titan evaluate`, `index`, `ask`) reads a plain folder file by file
+  again. Since 0.15.3 every folder was read as an OKF bundle, so a folder of `.md` files gave
+  "No chunks created". A folder is an OKF bundle only when it has OKF content (`okf_version` in
+  its `index.md`, or a concept page with a `type`); a `.zip` file still always is.
+
 ## [0.16.7] - 2026-12-31
 
 Is your golden set good enough to trust a score made with it? `rag-titan golden score` says it

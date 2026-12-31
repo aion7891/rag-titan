@@ -116,7 +116,7 @@
   <text class="t l7" x="44" y="258" fill="#94a3b8">  E evidence         100       1  8/8 with evidence, answer and facts in order</text>
   <text class="t l8" x="44" y="282" fill="#94a3b8">  R risks             50       1  1 of 2 risks have a question</text>
   <text class="t l9" x="44" y="306" fill="#94a3b8">Stage readiness</text>
-  <text class="t l10" x="44" y="330" fill="#94a3b8">  chunking      ready    7 questions with evidence quotes or spans</text>
+  <text class="t l10" x="44" y="330" fill="#94a3b8">  chunking      ready    7 questions with evidence quotes or spans (7 short, 0 long, 0 crossing); a…</text>
   <text class="t l11" x="44" y="354" fill="#94a3b8">  retrieval     ready    7 questions with gold evidence (also scores reranking and context)</text>
   <text class="t l12" x="44" y="378" fill="#94a3b8">  answer        ready    7 questions with an expected answer or required facts</text>
   <text class="t l13" x="44" y="402" fill="#94a3b8">  citations     ready    7 questions to check citations with</text>
