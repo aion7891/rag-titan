@@ -176,6 +176,10 @@ edit (who asks, what to focus on, what to skip), and `--brief golden-brief.md` u
 trust a score (question types, slice sizes, judged share, answer keys, the brief's risks) and
 what to add; `golden critical` marks the questions a release must pass
 (`evaluate --fail-on-critical`), and `golden split` keeps a test part aside.
+`golden suggest` has a model propose other wordings of each fact ("one day" for "24 hours") and
+claims only a wrong answer makes ("48 hours"); you accept them in `golden review`, and code
+scores them. `golden distractors` adds look-alikes for a reranking score, and
+`golden from-report` writes new tests where a report says your RAG broke.
 
 | See it run | Read |
 |---|---|
@@ -184,6 +188,7 @@ what to add; `golden critical` marks the questions a release must pass
 | Two blind models judge every record, and how accurate they are | [Judge your golden set →](https://aion7891.github.io/rag-titan/golden-judge/) |
 | Steer what is asked: who asks, focus, skip, out of scope | [Write a brief →](https://aion7891.github.io/rag-titan/golden-brief/) |
 | Is the set good enough? A score by code, critical questions, a held-out test part | [Score your golden set →](https://aion7891.github.io/rag-titan/golden-score/) |
+| Exact answer keys, evidence sizes, distractors, new tests from a report | [Richer answer keys →](https://aion7891.github.io/rag-titan/golden-answer-keys/) |
 | Every argument and check of the generator | [Golden generation reference →](https://aion7891.github.io/rag-titan/golden-generation/) |
 
 ## Evaluate every stage of any RAG system

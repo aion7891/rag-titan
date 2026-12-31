@@ -105,6 +105,7 @@ the chunk at rank $i$ (0 = not relevant), and $Q$ the number of queries.
 | Token Precision | `token_precision` | $\dfrac{\lvert R \cap G \rvert}{\lvert R \rvert}$ | What share of the retrieved text is evidence. |
 | Token IoU | `token_iou` | $\dfrac{\lvert R \cap G \rvert}{\lvert R \cup G \rvert}$ | Penalises missing evidence and excess context together. |
 | Complete Evidence Recall | `complete_evidence_recall` | $\dfrac{\#\text{fully recovered gold spans}}{\#\text{gold spans}}$ | Is every evidence span retrievable in one piece? |
+| Gold Above Distractors | `gold_above_distractors` | $\dfrac{\#\text{queries whose answering chunk ranks above every distractor}}{\#\text{queries with distractors}}$ | Only when golden questions have look-alikes (`related_evidence`, see [`golden distractors`](golden-answer-keys.md#distractors-on-purpose)). The whole list counts. |
 | Retrieval P95 Latency | `p95_latency_ms` | $P_{95}(t_1, \ldots, t_Q)$ | Slow-query performance, not just the mean. Also `p50_latency_ms`. |
 
 $IDCG@K$ is the DCG of the best possible order of the gold chunks. Without
@@ -128,6 +129,7 @@ Evaluate after the reranker reorders the retrieved chunks. Computed by
 | MRR Gain | `mrr_gain` | $MRR_{after} - MRR_{before}$ | Did the first relevant chunk move up? |
 | Precision Gain | `precision_gain` | $P@K_{after} - P@K_{before}$ | Did reranking bring more relevant chunks into the top K? |
 | First Relevant Rank Change | `first_relevant_rank_change` | $\text{rank}_{before} - \text{rank}_{after}$ | Places the first relevant chunk moved up, over the whole lists. Not scored. |
+| Gold Above Distractors | `gold_above_distractors` | the same share, on the reranked list | The clearest test of a reranker: does the right chunk end up above the look-alikes? Only with distractors. |
 | Candidate Set Preservation | `candidate_set_preservation_rate` | $\dfrac{\#\text{queries with the same chunk set}}{Q}$ | 1 when the reranker only reorders. A reranker that cuts the list gives 0, which can be intended. |
 
 ## 5. Augmentation (context)
@@ -163,7 +165,8 @@ $t(A)$ and $t(Y)$ their normalised token sequences.
 | Answer Token Recall | `answer_recall` | $\dfrac{\#\text{matched token occurrences}}{\lvert t(Y) \rvert}$ | How much of the reference answer is represented. |
 | Answer F1 | `answer_f1` | $\dfrac{2 P_a R_a}{P_a + R_a}$ | Balance answer token precision and recall. |
 | ROUGE-L F1 | `rouge_l_f1` | $\dfrac{2 P_{LCS} R_{LCS}}{P_{LCS} + R_{LCS}}$ | Longer answers: overlap by longest common subsequence, so word order counts. |
-| Required Fact Coverage | `required_fact_coverage` | $\dfrac{\#\text{required facts in the answer}}{\#\text{required facts}}$ | Are the mandatory facts present? Matched as whole words, ignoring case ("7 hours" is not in "37 hours"). |
+| Required Fact Coverage | `required_fact_coverage` | $\dfrac{\#\text{required facts in the answer}}{\#\text{required facts}}$ | Are the mandatory facts present? Matched as whole words, ignoring case ("7 hours" is not in "37 hours"). A fact's `fact_variants` ("one day" for "24 hours") count too. |
+| Forbidden Claim Rate | `forbidden_claim_rate` | $\dfrac{\#\text{forbidden claims in the answer}}{\#\text{forbidden claims}}$ | Only for questions with `forbidden_claims`; one found fails the answer (FORBIDDEN_CLAIM). Lower is better. See [Richer answer keys](golden-answer-keys.md). |
 | Citation Precision | `citation_precision` | $\dfrac{\#\text{correct cited ids}}{\#\text{cited ids}}$ | Do the citations point to the right sources? |
 | Citation Recall | `citation_recall` | $\dfrac{\#\text{correct cited ids}}{\#\text{expected ids}}$ | Is every expected source cited? |
 | Citation F1 | `citation_f1` | $\dfrac{2PR}{P+R}$ | Balance citation precision and recall. |

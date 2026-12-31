@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 708"
+     width="960" height="708" role="img" aria-labelledby="title desc">
+  <title id="title">rag-titan: Richer answer keys: suggest, sizes, distractors, new tests from a report</title>
+  <desc id="desc">On recipe 8's judged set, gemma4 suggests answer keys and finds look-alike passages, code sizes the evidence, and a real report's failed questions get new drafts.</desc>
+  <defs>
+    <style>
+.t { font: 14px ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre; }
+.bar { font: 600 12px system-ui, -apple-system, "Segoe UI", sans-serif;
+       fill: #94a3b8; text-anchor: middle; }
+@media (prefers-reduced-motion: reduce) {
+  .t { animation: none !important; opacity: 1; }
+  .cover { display: none; }
+}
+@keyframes l0 { 0%, 1.19% { opacity: 0; } 1.78%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l0 { animation: l0 33.8s infinite; }
+@keyframes c0 { 0%, 1.19% { transform: translateX(0); } 5.93%, 100% { transform: translateX(578px); } }
+.c0 { animation: c0 33.8s infinite steps(67, end); }
+@keyframes l1 { 0%, 5.93% { opacity: 0; } 6.52%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l1 { animation: l1 33.8s infinite; }
+@keyframes c1 { 0%, 5.93% { transform: translateX(0); } 10.67%, 100% { transform: translateX(316px); } }
+.c1 { animation: c1 33.8s infinite steps(36, end); }
+@keyframes l2 { 0%, 13.33% { opacity: 0; } 13.93%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l2 { animation: l2 33.8s infinite; }
+@keyframes l3 { 0%, 14.67% { opacity: 0; } 15.26%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l3 { animation: l3 33.8s infinite; }
+@keyframes l4 { 0%, 17.78% { opacity: 0; } 18.37%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l4 { animation: l4 33.8s infinite; }
+@keyframes c4 { 0%, 17.78% { transform: translateX(0); } 22.52%, 100% { transform: translateX(434px); } }
+.c4 { animation: c4 33.8s infinite steps(50, end); }
+@keyframes l5 { 0%, 22.52% { opacity: 0; } 23.11%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l5 { animation: l5 33.8s infinite; }
+@keyframes c5 { 0%, 22.52% { transform: translateX(0); } 27.26%, 100% { transform: translateX(418px); } }
+.c5 { animation: c5 33.8s infinite steps(48, end); }
+@keyframes l6 { 0%, 29.93% { opacity: 0; } 30.52%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l6 { animation: l6 33.8s infinite; }
+@keyframes l7 { 0%, 31.26% { opacity: 0; } 31.85%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l7 { animation: l7 33.8s infinite; }
+@keyframes l8 { 0%, 34.37% { opacity: 0; } 34.96%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l8 { animation: l8 33.8s infinite; }
+@keyframes c8 { 0%, 34.37% { transform: translateX(0); } 39.11%, 100% { transform: translateX(578px); } }
+.c8 { animation: c8 33.8s infinite steps(67, end); }
+@keyframes l9 { 0%, 39.11% { opacity: 0; } 39.70%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l9 { animation: l9 33.8s infinite; }
+@keyframes c9 { 0%, 39.11% { transform: translateX(0); } 43.85%, 100% { transform: translateX(468px); } }
+.c9 { animation: c9 33.8s infinite steps(54, end); }
+@keyframes l10 { 0%, 46.52% { opacity: 0; } 47.11%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l10 { animation: l10 33.8s infinite; }
+@keyframes l11 { 0%, 47.85% { opacity: 0; } 48.44%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l11 { animation: l11 33.8s infinite; }
+@keyframes l12 { 0%, 50.96% { opacity: 0; } 51.56%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l12 { animation: l12 33.8s infinite; }
+@keyframes c12 { 0%, 50.96% { transform: translateX(0); } 55.70%, 100% { transform: translateX(646px); } }
+.c12 { animation: c12 33.8s infinite steps(75, end); }
+@keyframes l13 { 0%, 55.70% { opacity: 0; } 56.30%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l13 { animation: l13 33.8s infinite; }
+@keyframes c13 { 0%, 55.70% { transform: translateX(0); } 60.44%, 100% { transform: translateX(401px); } }
+.c13 { animation: c13 33.8s infinite steps(46, end); }
+@keyframes l14 { 0%, 64.89% { opacity: 0; } 65.48%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l14 { animation: l14 33.8s infinite; }
+@keyframes c14 { 0%, 64.89% { transform: translateX(0); } 69.63%, 100% { transform: translateX(806px); } }
+.c14 { animation: c14 33.8s infinite steps(94, end); }
+@keyframes l15 { 0%, 69.63% { opacity: 0; } 70.22%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l15 { animation: l15 33.8s infinite; }
+@keyframes c15 { 0%, 69.63% { transform: translateX(0); } 74.37%, 100% { transform: translateX(96px); } }
+.c15 { animation: c15 33.8s infinite steps(10, end); }
+@keyframes l16 { 0%, 77.04% { opacity: 0; } 77.63%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l16 { animation: l16 33.8s infinite; }
+@keyframes l17 { 0%, 78.37% { opacity: 0; } 78.96%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l17 { animation: l17 33.8s infinite; }
+@keyframes l18 { 0%, 79.70% { opacity: 0; } 80.30%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l18 { animation: l18 33.8s infinite; }
+@keyframes l19 { 0%, 81.04% { opacity: 0; } 81.63%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l19 { animation: l19 33.8s infinite; }
+@keyframes l20 { 0%, 82.37% { opacity: 0; } 82.96%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l20 { animation: l20 33.8s infinite; }
+@keyframes l21 { 0%, 83.70% { opacity: 0; } 84.30%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l21 { animation: l21 33.8s infinite; }
+@keyframes l22 { 0%, 85.04% { opacity: 0; } 85.63%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l22 { animation: l22 33.8s infinite; }
+    </style>
+    <clipPath id="screen"><rect x="0" y="0" width="960" height="708"/></clipPath>
+  </defs>
+  <rect x="0.5" y="0.5" width="959" height="707" rx="14"
+        fill="#0f172a" stroke="#1e293b"/>
+  <rect x="0.5" y="0.5" width="959" height="40" rx="14" fill="#1e293b"/>
+  <rect x="0.5" y="26" width="959" height="15" fill="#1e293b"/>
+  <circle cx="26" cy="21" r="6" fill="#f87171"/>
+  <circle cx="46" cy="21" r="6" fill="#fbbf24"/>
+  <circle cx="66" cy="21" r="6" fill="#4ade80"/>
+  <text class="bar" x="480" y="25">rag-titan — terminal</text>
+  <text class="t l0" x="44" y="90" fill="#7dd3fc"># 1. A model suggests answer keys; you accept them in golden review</text>
+<g clip-path="url(#screen)"><rect class="cover c0" x="44.0" y="73" width="578" height="24" fill="#0f172a"/></g>
+  <text class="t l1" x="44" y="114" fill="#e2e8f0"><tspan fill="#f472b6">$ </tspan>rag-titan golden suggest golden.json</text>
+<g clip-path="url(#screen)"><rect class="cover c1" x="60.9" y="97" width="316" height="24" fill="#0f172a"/></g>
+  <text class="t l2" x="44" y="138" fill="#94a3b8">golden suggest: answer keys suggested for 7 of 7 questions (0 with nothing that passed the checks, …</text>
+  <text class="t l3" x="44" y="162" fill="#94a3b8">Accept them, all, some or none: rag-titan golden review golden.json</text>
+  <text class="t l4" x="44" y="200" fill="#7dd3fc"># 2. How big is each evidence? Code only, no model</text>
+<g clip-path="url(#screen)"><rect class="cover c4" x="44.0" y="183" width="434" height="24" fill="#0f172a"/></g>
+  <text class="t l5" x="44" y="224" fill="#e2e8f0"><tspan fill="#f472b6">$ </tspan>rag-titan golden sizes golden.json --files docs/</text>
+<g clip-path="url(#screen)"><rect class="cover c5" x="60.9" y="207" width="418" height="24" fill="#0f172a"/></g>
+  <text class="t l6" x="44" y="248" fill="#94a3b8">golden sizes: evidence of 7 questions: 7 short, 0 long, 0 crossing. Saved: golden.json</text>
+  <text class="t l7" x="44" y="272" fill="#94a3b8">Every evidence is short, which any chunker keeps whole: add questions whose evidence is a list, a t…</text>
+  <text class="t l8" x="44" y="310" fill="#7dd3fc"># 3. Look-alikes that do not answer: is the gold ranked above them?</text>
+<g clip-path="url(#screen)"><rect class="cover c8" x="44.0" y="293" width="578" height="24" fill="#0f172a"/></g>
+  <text class="t l9" x="44" y="334" fill="#e2e8f0"><tspan fill="#f472b6">$ </tspan>rag-titan golden distractors golden.json --files docs/</text>
+<g clip-path="url(#screen)"><rect class="cover c9" x="60.9" y="317" width="468" height="24" fill="#0f172a"/></g>
+  <text class="t l10" x="44" y="358" fill="#94a3b8">golden distractors: distractors added to 4 of 7 questions (3 with none found, 0 unusable replies). …</text>
+  <text class="t l11" x="44" y="382" fill="#94a3b8">Score them: rag-titan evaluate --golden golden.json --files ... shows gold_above_distractors for re…</text>
+  <text class="t l12" x="44" y="420" fill="#7dd3fc"># 4. New drafts where a real evaluation failed: gemma3 writes, qwen3 checks</text>
+<g clip-path="url(#screen)"><rect class="cover c12" x="44.0" y="403" width="646" height="24" fill="#0f172a"/></g>
+  <text class="t l13" x="44" y="444" fill="#e2e8f0"><tspan fill="#f472b6">$ </tspan>export LLM_PROVIDER=ollama LLM_MODEL=gemma3:4b</text>
+<g clip-path="url(#screen)"><rect class="cover c13" x="60.9" y="427" width="401" height="24" fill="#0f172a"/></g>
+  <text class="t l14" x="44" y="482" fill="#e2e8f0"><tspan fill="#f472b6">$ </tspan>rag-titan golden from-report golden.json --report report.json --files docs/ --verifier-model \</text>
+<g clip-path="url(#screen)"><rect class="cover c14" x="60.9" y="465" width="806" height="24" fill="#0f172a"/></g>
+  <text class="t l15" x="44" y="506" fill="#e2e8f0">    qwen3:4b</text>
+<g clip-path="url(#screen)"><rect class="cover c15" x="60.9" y="489" width="96" height="24" fill="#0f172a"/></g>
+  <text class="t l16" x="44" y="530" fill="#94a3b8">golden from-report: 3 failed questions, 2 used: 0 rewrites and 1 near miss written.</text>
+  <text class="t l17" x="44" y="554" fill="#94a3b8">1 skipped: unanswerable, or without an answer or evidence that is in --files.</text>
+  <text class="t l18" x="44" y="578" fill="#94a3b8">Drafts: golden.from-report.json (the dropped ones and why: golden.from-report.candidates.jsonl)</text>
+  <text class="t l19" x="44" y="602" fill="#94a3b8">  dropped a draft of g-0004: duplicate: g-0008 has the same wording</text>
+  <text class="t l20" x="44" y="626" fill="#94a3b8">  dropped a draft of g-0008: paraphrase: the question shares no word with its evidence</text>
+  <text class="t l21" x="44" y="650" fill="#94a3b8">  dropped a draft of g-0008: code checks: the question must end with "?" or be an instruction such …</text>
+  <text class="t l22" x="44" y="674" fill="#94a3b8">Review them: rag-titan golden review golden.from-report.json; then copy the ones to keep into your …</text>
+</svg>

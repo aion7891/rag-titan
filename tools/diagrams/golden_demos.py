@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[2]
 KIT = ROOT / "docs" / "assets" / "cookbook" / "generate"
 REPLIES = KIT / "recorded-replies.sqlite"
 MODELS = KIT / "recorded-models.json"          # the judges' digests, as /api/tags gives them
+REPORT = KIT / "recorded-report.json"          # a real `rag-titan evaluate` of recipe 8's set
 CLOSED_PORT = "http://127.0.0.1:9"
 
 COMMAND = "rag-titan golden --files docs/ --size 12 --verifier-model qwen3:4b"
@@ -96,11 +97,27 @@ DEMOS = {
          "# 3. Keep a test part aside: tune on one part, score once on the other",
          "rag-titan golden split golden.json"],
     ),
+    "golden-keys": (
+        "Richer answer keys: suggest, sizes, distractors, new tests from a report",
+        "On recipe 8's judged set, gemma4 suggests answer keys and finds look-alike passages,"
+        " code sizes the evidence, and a real report's failed questions get new drafts.",
+        ["# 1. A model suggests answer keys; you accept them in golden review",
+         "rag-titan golden suggest golden.json",
+         "# 2. How big is each evidence? Code only, no model",
+         "rag-titan golden sizes golden.json --files docs/",
+         "# 3. Look-alikes that do not answer: is the gold ranked above them?",
+         "rag-titan golden distractors golden.json --files docs/",
+         "# 4. New drafts where a real evaluation failed: gemma3 writes, qwen3 checks",
+         "export LLM_PROVIDER=ollama LLM_MODEL=gemma3:4b",
+         "rag-titan golden from-report golden.json --report report.json --files docs/ "
+         "--verifier-model qwen3:4b"],
+    ),
 }
-JUDGE_DEMOS = {"golden-judge", "golden-score"}  # they start from recipe 8's golden.json
-SCORED = {"golden-score"}                       # ... judged first, from the recording
+JUDGE_DEMOS = {"golden-judge", "golden-score", "golden-keys"}  # from recipe 8's golden.json
+SCORED = {"golden-score", "golden-keys"}        # ... judged first, from the recording
 # they ask the judge, which needs the models' digests: a stand-in Ollama gives the recorded ones
-STAND_IN = {"golden-judge", "golden-one-command", "brief-cli", "brief-python", "golden-score"}
+STAND_IN = {"golden-judge", "golden-one-command", "brief-cli", "brief-python", "golden-score",
+            "golden-keys"}
 
 
 def prepare(folder, name=None):
@@ -132,6 +149,8 @@ def prepare(folder, name=None):
         env["OLLAMA_HOST"] = recorded_ollama.start(MODELS)
     if name in SCORED:
         _replay_judge(folder, env["OLLAMA_HOST"])
+    if name == "golden-keys":
+        shutil.copy(REPORT, folder / "report.json")
     return env
 
 
