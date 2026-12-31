@@ -6,6 +6,8 @@ One golden question on the screen, and editing its answer: shared by review and 
     judge_status(record)                           # "pass", "fix", "unsure" or None
 """
 
+from rag_titan.evaluation.generate.review_keys import key_lines, prune_keys
+
 SHOWN_QUOTE = 160
 
 
@@ -24,6 +26,7 @@ def screen(record, number, total):
     else:
         lines.append(f"  Answer:   {record.get('expected_answer')}")
         lines.append(f"  Facts:    {'; '.join(record.get('required_facts') or []) or '-'}")
+        lines += key_lines(record)
     lines += _judge_lines(validation.get("judge"))
     for title, key in (("Evidence", "expected_evidence"), ("Also in", "alternative_evidence"),
                        ("Conflict", "conflicting_evidence")):
@@ -36,6 +39,7 @@ def screen(record, number, total):
 def edit_answer(record, ask, show):
     """
     Ask for a new answer and facts (Enter keeps each); return the edited record, or None.
+    Answer keys that no longer fit the new answer and facts are dropped (prune_keys).
 
     Args:
         record: an answerable golden question.
@@ -54,7 +58,7 @@ def edit_answer(record, ask, show):
         show(f"  Every required fact must be written in the answer; missing: "
              f"{', '.join(missing)}. Nothing was changed.")
         return None
-    return {**record, "expected_answer": answer, "required_facts": facts}
+    return prune_keys({**record, "expected_answer": answer, "required_facts": facts})
 
 
 def judge_status(record):

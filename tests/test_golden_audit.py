@@ -8,6 +8,7 @@ from rag_titan.evaluation import load_golden
 from rag_titan.evaluation.analysis.intervals import wilson_interval
 from rag_titan.evaluation.dataset import check_reviewed
 from rag_titan.evaluation.generate.audit import audit_golden, stratified_sample
+from rag_titan.evaluation.generate.review_files import today
 
 TYPES = ["fact"] * 30 + ["numeric"] * 20 + ["procedural"] * 8 + ["conditional"] * 2
 
@@ -63,7 +64,8 @@ def test_a_good_sample_accepts_the_batch(golden):
         "human")
     batch = next(r for r in kept.values() if r.get("validation", {}).get("method") == "batch")
     assert batch["validation"] == {"method": "batch", "batch": "b1", "error_upper": 0.0713,
-                                   "sample": result["judged"], "errors": 0, "confidence": 0.95}
+                                   "sample": result["judged"], "errors": 0, "confidence": 0.95,
+                                   "at": today()}
     assert kept["low"]["validation"]["method"] == "auto"            # not in the batch
     assert kept["queued"]["validation"]["method"] == "auto"
     usable = [r for r in kept.values() if r["id"] not in ("low", "queued")]
@@ -106,3 +108,11 @@ def test_a_rare_type_is_still_checked_and_the_order_is_mixed():
     assert "n0" in [r["id"] for r in stratified_sample(pool, 5, seed=0)]
     kinds = [r["task_type"] for r in stratified_sample(records()[:60], 20, seed=1)]
     assert kinds != sorted(kinds, key=["conditional", "fact", "numeric", "procedural"].index)
+
+
+def test_the_reviewer_name_is_kept_with_each_check_and_the_batch(golden):
+    audit_golden(golden, size=50, ask=answers(), show=lambda text: None, batch="b1", by="Asha")
+    signed = [record["validation"] for record in load_golden(golden)
+              if record.get("validation", {}).get("method") in ("human", "batch")]
+    assert {block["method"] for block in signed} == {"human", "batch"}
+    assert all(block["by"] == "Asha" and block["at"] == today() for block in signed)

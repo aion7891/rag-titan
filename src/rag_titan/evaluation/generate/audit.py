@@ -23,6 +23,7 @@ from rag_titan.evaluation.generate.review_files import (
     load_records,
     reject,
     save_records,
+    signed,
 )
 from rag_titan.evaluation.generate.review_screen import screen
 from rag_titan.evaluation.trust import AUTO_MIN, MAX_BATCH_ERROR
@@ -30,7 +31,7 @@ from rag_titan.evaluation.trust import AUTO_MIN, MAX_BATCH_ERROR
 CHOICES = "(c) correct  (w) wrong  (q) quit"
 
 
-def audit_golden(path, size=100, seed=0, ask=None, show=None, batch=None):
+def audit_golden(path, size=100, seed=0, ask=None, show=None, batch=None, by=None):
     """
     Check a stratified random sample of the accepted questions; return the outcome.
 
@@ -41,6 +42,7 @@ def audit_golden(path, size=100, seed=0, ask=None, show=None, batch=None):
         ask: a function like input() that returns the typed line; default input().
         show: a function like print(); default print().
         batch: the batch's name; default "audit-" and the date and time.
+        by: the reviewer's name, kept with each decision and the batch; None: none.
 
     Returns:
         {"judged", "wrong", "error_upper", "accepted", "batch", "marked", "pool"}.
@@ -55,14 +57,15 @@ def audit_golden(path, size=100, seed=0, ask=None, show=None, batch=None):
                          "accepted and no person validated yet")
     by_id = {record["id"]: record for record in records}
     sample = stratified_sample([by_id[record_id] for record_id in pool], size, seed)
-    judged, wrong = _judge(path, records, sample, ask, show)
+    judged, wrong = _judge(path, records, sample, ask, show, by)
     if not judged:
         show("\nNothing was checked: the batch is unchanged.")
         return {"judged": 0, "wrong": 0, "error_upper": None, "accepted": False,
                 "batch": None, "marked": 0, "pool": len(pool)}
     upper = wilson_interval(wrong, judged)[1]
     name = batch or datetime.now().strftime("audit-%Y%m%d-%H%M%S")
-    marked = _mark_batch(path, name, upper, judged, wrong) if upper <= MAX_BATCH_ERROR else 0
+    marked = _mark_batch(path, name, upper, (judged, wrong), by) if upper <= MAX_BATCH_ERROR \
+        else 0
     show(_verdict(judged, wrong, upper, marked, name))
     return {"judged": judged, "wrong": wrong, "error_upper": upper,
             "accepted": upper <= MAX_BATCH_ERROR, "batch": name if marked else None,
@@ -115,7 +118,7 @@ def _accepted_by_models(record):
         and confidence >= AUTO_MIN and record.get("decision") != "review"
 
 
-def _judge(path, records, sample, ask, show):
+def _judge(path, records, sample, ask, show, by):
     """Ask about each sampled question, saving as it goes; return (judged, wrong)."""
     judged = wrong = 0
     for number, record in enumerate(sample, start=1):
@@ -123,7 +126,7 @@ def _judge(path, records, sample, ask, show):
         choice = _choice(ask, show)
         if choice is None:
             break
-        records = [human_checked(item) if item is record else item for item in records] \
+        records = [human_checked(item, by=by) if item is record else item for item in records] \
             if choice == "c" else [item for item in records if item is not record]
         if choice != "c":
             reject(path, record, choice)
@@ -147,15 +150,16 @@ def _choice(ask, show):
             return None
 
 
-def _mark_batch(path, name, upper, judged, wrong):
+def _mark_batch(path, name, upper, counts, by):
     """Mark every question the models accepted as part of the accepted batch; return how many."""
-    records, marked = load_records(path), 0
+    (judged, wrong), records, marked = counts, load_records(path), 0
     for record in records:
         if _accepted_by_models(record):
-            record["validation"] = {"method": "batch", "batch": name,
-                                    "error_upper": round(upper, 4), "sample": judged,
-                                    "errors": wrong,
-                                    "confidence": record["validation"]["confidence"]}
+            record["validation"] = signed({"method": "batch", "batch": name,
+                                           "error_upper": round(upper, 4), "sample": judged,
+                                           "errors": wrong,
+                                           "confidence": record["validation"]["confidence"]},
+                                          by)
             marked += 1
     save_records(path, records)
     return marked

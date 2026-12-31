@@ -5,6 +5,7 @@ cli_golden_judge.py.)
 
     rag-titan golden review golden.json              # every question, one at a time
     rag-titan golden audit golden.json --size 100    # a random sample decides for the batch
+    rag-titan golden review golden.json --by "Asha"  # keep the reviewer's name and the date
 
 Both save after every answer and keep golden.original.json; wrong questions go to
 golden.rejected.jsonl. See evaluation/generate/review.py and audit.py.
@@ -12,8 +13,9 @@ golden.rejected.jsonl. See evaluation/generate/review.py and audit.py.
 
 from rag_titan.evaluation.generate.audit import audit_golden
 from rag_titan.evaluation.generate.review import review_golden
+from rag_titan.evaluation.generate.review_files import reviewer_name
 
-ACTIONS = ["review", "audit", "brief", "judge", "score", "critical", "split"]
+ACTIONS = ["review", "audit", "brief", "judge", "score", "critical", "split", "suggest"]
 DEFAULT_AUDIT_SIZE = 100
 
 
@@ -25,11 +27,22 @@ def add_review_arguments(golden):
                              "brief: write the brief that says what to test; judge: two "
                              "blind models check every question; score: how good the set "
                              "is, by code; critical: mark the questions a release must "
-                             "pass; split: keep a test part aside")
+                             "pass; split: keep a test part aside; suggest: a model "
+                             "suggests answer keys for review")
     golden.add_argument("file", nargs="?", help="the golden file to review, audit, judge, "
-                                                "score, mark or split, or "
+                                                "score, mark, split or suggest for, or "
                                                 "the brief file to write (default "
                                                 "golden-brief.md)")
+    golden.add_argument("--by", help="with `golden review` or `audit`: the reviewer's name, "
+                                     "kept with each decision (default: RAG_TITAN_REVIEWER, "
+                                     "else only the date)")
+
+
+def check_by_option(args):
+    """Stop with a clear message when --by is given without `golden review` or `audit`."""
+    if args.by is not None and args.action not in ("review", "audit"):
+        raise SystemExit("rag-titan golden: --by goes with rag-titan golden review FILE or "
+                         "audit FILE")
 
 
 def run_review(args):
@@ -44,9 +57,10 @@ def run_review(args):
         raise SystemExit("rag-titan golden review: checks every question; for a sample use "
                          "rag-titan golden audit FILE --size N")
     try:
+        by = reviewer_name(args.by)
         if args.action == "review":
-            review_golden(args.file)
+            review_golden(args.file, by=by)
         else:
-            audit_golden(args.file, size=args.size or DEFAULT_AUDIT_SIZE, seed=args.seed)
+            audit_golden(args.file, size=args.size or DEFAULT_AUDIT_SIZE, seed=args.seed, by=by)
     except (FileNotFoundError, ValueError) as error:
         raise SystemExit(f"rag-titan golden {args.action}: {error}")

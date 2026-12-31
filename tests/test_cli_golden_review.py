@@ -51,7 +51,9 @@ def test_wrong_uses_are_clear_messages(extra, words):
 def test_audit_passes_size_seed_and_the_default_size(golden, monkeypatch):
     import rag_titan.cli_golden_review as review_cli
     calls = []
+    monkeypatch.delenv("RAG_TITAN_REVIEWER", raising=False)
     monkeypatch.setattr(review_cli, "audit_golden", lambda path, **options: calls.append(options))
     cli.main(["golden", "audit", str(golden), "--seed", "7"])
-    cli.main(["golden", "audit", str(golden), "--size", "30"])
-    assert calls == [{"size": 100, "seed": 7}, {"size": 30, "seed": 0}]
+    cli.main(["golden", "audit", str(golden), "--size", "30", "--by", "Asha"])
+    assert calls == [{"size": 100, "seed": 7, "by": None},
+                     {"size": 30, "seed": 0, "by": "Asha"}]
