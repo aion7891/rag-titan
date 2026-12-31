@@ -85,3 +85,12 @@ def test_a_group_that_would_not_bring_the_share_closer_stays_in_tune():
     records = pair + [record(5)]
     for seed in range(10):                  # 30% of 3 is 1: never the pair, whatever the draw
         assert len(split_golden(records, test=0.3, seed=seed)["test"]) == 1
+
+
+def test_a_small_set_whose_groups_mix_types_still_gets_a_test_part():
+    pair = [record(1), record(2, start=120)]                            # fact + fact
+    mixed = [record(3, "numeric"), record(4, "numeric", start=320),     # numeric + numeric
+             record(5, "unanswerable", answerable=False, expected_evidence=[],
+                    provenance={"variant_of": "q03"})]                  # + its near miss
+    for seed in range(6):     # each type alone would stay as close: the total decides
+        assert ids(split_golden(pair + mixed, test=0.3, seed=seed)["test"]) == ["q01", "q02"]

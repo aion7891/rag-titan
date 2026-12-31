@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 728"
-     width="960" height="728" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 824"
+     width="960" height="824" role="img" aria-labelledby="title desc">
   <title id="title">rag-titan: Judge a golden set with two blind models</title>
   <desc id="desc">The 8 questions of recipe 8 are checked again: code first, then gemma4 and gemma3 judge each one blind, and the adjudicator settles what they disagree on.</desc>
   <defs>
@@ -11,72 +11,80 @@
   .t { animation: none !important; opacity: 1; }
   .cover { display: none; }
 }
-@keyframes l0 { 0%, 1.48% { opacity: 0; } 2.22%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.l0 { animation: l0 27.0s infinite; }
-@keyframes c0 { 0%, 1.48% { transform: translateX(0); } 7.39%, 100% { transform: translateX(604px); } }
-.c0 { animation: c0 27.0s infinite steps(70, end); }
-@keyframes l1 { 0%, 7.39% { opacity: 0; } 8.13%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.l1 { animation: l1 27.0s infinite; }
-@keyframes c1 { 0%, 7.39% { transform: translateX(0); } 13.31%, 100% { transform: translateX(418px); } }
-.c1 { animation: c1 27.0s infinite steps(48, end); }
-@keyframes l2 { 0%, 16.64% { opacity: 0; } 17.38%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.l2 { animation: l2 27.0s infinite; }
-@keyframes l3 { 0%, 18.30% { opacity: 0; } 19.04%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.l3 { animation: l3 27.0s infinite; }
-@keyframes l4 { 0%, 19.96% { opacity: 0; } 20.70%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.l4 { animation: l4 27.0s infinite; }
-@keyframes l5 { 0%, 21.63% { opacity: 0; } 22.37%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.l5 { animation: l5 27.0s infinite; }
-@keyframes l6 { 0%, 23.29% { opacity: 0; } 24.03%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.l6 { animation: l6 27.0s infinite; }
-@keyframes l7 { 0%, 24.95% { opacity: 0; } 25.69%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.l7 { animation: l7 27.0s infinite; }
-@keyframes l8 { 0%, 26.62% { opacity: 0; } 27.36%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.l8 { animation: l8 27.0s infinite; }
-@keyframes l9 { 0%, 28.28% { opacity: 0; } 29.02%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.l9 { animation: l9 27.0s infinite; }
-@keyframes l10 { 0%, 29.94% { opacity: 0; } 30.68%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.l10 { animation: l10 27.0s infinite; }
-@keyframes l11 { 0%, 33.83% { opacity: 0; } 34.57%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.l11 { animation: l11 27.0s infinite; }
-@keyframes c11 { 0%, 33.83% { transform: translateX(0); } 39.74%, 100% { transform: translateX(409px); } }
-.c11 { animation: c11 27.0s infinite steps(47, end); }
-@keyframes l12 { 0%, 39.74% { opacity: 0; } 40.48%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.l12 { animation: l12 27.0s infinite; }
-@keyframes c12 { 0%, 39.74% { transform: translateX(0); } 45.66%, 100% { transform: translateX(418px); } }
-.c12 { animation: c12 27.0s infinite steps(48, end); }
-@keyframes l13 { 0%, 48.98% { opacity: 0; } 49.72%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.l13 { animation: l13 27.0s infinite; }
-@keyframes l14 { 0%, 50.65% { opacity: 0; } 51.39%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.l14 { animation: l14 27.0s infinite; }
-@keyframes l15 { 0%, 52.31% { opacity: 0; } 53.05%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.l15 { animation: l15 27.0s infinite; }
-@keyframes l16 { 0%, 53.97% { opacity: 0; } 54.71%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.l16 { animation: l16 27.0s infinite; }
-@keyframes l17 { 0%, 55.64% { opacity: 0; } 56.38%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.l17 { animation: l17 27.0s infinite; }
-@keyframes l18 { 0%, 57.30% { opacity: 0; } 58.04%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.l18 { animation: l18 27.0s infinite; }
-@keyframes l19 { 0%, 58.96% { opacity: 0; } 59.70%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.l19 { animation: l19 27.0s infinite; }
-@keyframes l20 { 0%, 60.63% { opacity: 0; } 61.37%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.l20 { animation: l20 27.0s infinite; }
-@keyframes l21 { 0%, 62.29% { opacity: 0; } 63.03%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.l21 { animation: l21 27.0s infinite; }
-@keyframes l22 { 0%, 66.17% { opacity: 0; } 66.91%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.l22 { animation: l22 27.0s infinite; }
-@keyframes c22 { 0%, 66.17% { transform: translateX(0); } 72.09%, 100% { transform: translateX(511px); } }
-.c22 { animation: c22 27.0s infinite steps(59, end); }
-@keyframes l23 { 0%, 72.09% { opacity: 0; } 72.83%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.l23 { animation: l23 27.0s infinite; }
-@keyframes c23 { 0%, 72.09% { transform: translateX(0); } 78.00%, 100% { transform: translateX(367px); } }
-.c23 { animation: c23 27.0s infinite steps(42, end); }
-@keyframes l24 { 0%, 81.33% { opacity: 0; } 82.07%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.l24 { animation: l24 27.0s infinite; }
+@keyframes l0 { 0%, 1.39% { opacity: 0; } 2.08%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l0 { animation: l0 28.8s infinite; }
+@keyframes c0 { 0%, 1.39% { transform: translateX(0); } 6.93%, 100% { transform: translateX(604px); } }
+.c0 { animation: c0 28.8s infinite steps(70, end); }
+@keyframes l1 { 0%, 6.93% { opacity: 0; } 7.63%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l1 { animation: l1 28.8s infinite; }
+@keyframes c1 { 0%, 6.93% { transform: translateX(0); } 12.48%, 100% { transform: translateX(418px); } }
+.c1 { animation: c1 28.8s infinite steps(48, end); }
+@keyframes l2 { 0%, 15.60% { opacity: 0; } 16.29%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l2 { animation: l2 28.8s infinite; }
+@keyframes l3 { 0%, 17.16% { opacity: 0; } 17.85%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l3 { animation: l3 28.8s infinite; }
+@keyframes l4 { 0%, 18.72% { opacity: 0; } 19.41%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l4 { animation: l4 28.8s infinite; }
+@keyframes l5 { 0%, 20.28% { opacity: 0; } 20.97%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l5 { animation: l5 28.8s infinite; }
+@keyframes l6 { 0%, 21.84% { opacity: 0; } 22.53%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l6 { animation: l6 28.8s infinite; }
+@keyframes l7 { 0%, 23.40% { opacity: 0; } 24.09%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l7 { animation: l7 28.8s infinite; }
+@keyframes l8 { 0%, 24.96% { opacity: 0; } 25.65%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l8 { animation: l8 28.8s infinite; }
+@keyframes l9 { 0%, 26.52% { opacity: 0; } 27.21%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l9 { animation: l9 28.8s infinite; }
+@keyframes l10 { 0%, 28.08% { opacity: 0; } 28.77%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l10 { animation: l10 28.8s infinite; }
+@keyframes l11 { 0%, 29.64% { opacity: 0; } 30.33%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l11 { animation: l11 28.8s infinite; }
+@keyframes l12 { 0%, 31.20% { opacity: 0; } 31.89%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l12 { animation: l12 28.8s infinite; }
+@keyframes l13 { 0%, 34.84% { opacity: 0; } 35.53%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l13 { animation: l13 28.8s infinite; }
+@keyframes c13 { 0%, 34.84% { transform: translateX(0); } 40.38%, 100% { transform: translateX(409px); } }
+.c13 { animation: c13 28.8s infinite steps(47, end); }
+@keyframes l14 { 0%, 40.38% { opacity: 0; } 41.07%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l14 { animation: l14 28.8s infinite; }
+@keyframes c14 { 0%, 40.38% { transform: translateX(0); } 45.93%, 100% { transform: translateX(418px); } }
+.c14 { animation: c14 28.8s infinite steps(48, end); }
+@keyframes l15 { 0%, 49.05% { opacity: 0; } 49.74%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l15 { animation: l15 28.8s infinite; }
+@keyframes l16 { 0%, 50.61% { opacity: 0; } 51.30%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l16 { animation: l16 28.8s infinite; }
+@keyframes l17 { 0%, 52.17% { opacity: 0; } 52.86%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l17 { animation: l17 28.8s infinite; }
+@keyframes l18 { 0%, 53.73% { opacity: 0; } 54.42%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l18 { animation: l18 28.8s infinite; }
+@keyframes l19 { 0%, 55.29% { opacity: 0; } 55.98%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l19 { animation: l19 28.8s infinite; }
+@keyframes l20 { 0%, 56.85% { opacity: 0; } 57.54%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l20 { animation: l20 28.8s infinite; }
+@keyframes l21 { 0%, 58.41% { opacity: 0; } 59.10%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l21 { animation: l21 28.8s infinite; }
+@keyframes l22 { 0%, 59.97% { opacity: 0; } 60.66%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l22 { animation: l22 28.8s infinite; }
+@keyframes l23 { 0%, 61.53% { opacity: 0; } 62.22%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l23 { animation: l23 28.8s infinite; }
+@keyframes l24 { 0%, 63.08% { opacity: 0; } 63.78%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l24 { animation: l24 28.8s infinite; }
+@keyframes l25 { 0%, 64.64% { opacity: 0; } 65.34%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l25 { animation: l25 28.8s infinite; }
+@keyframes l26 { 0%, 68.28% { opacity: 0; } 68.98%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l26 { animation: l26 28.8s infinite; }
+@keyframes c26 { 0%, 68.28% { transform: translateX(0); } 73.83%, 100% { transform: translateX(511px); } }
+.c26 { animation: c26 28.8s infinite steps(59, end); }
+@keyframes l27 { 0%, 73.83% { opacity: 0; } 74.52%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l27 { animation: l27 28.8s infinite; }
+@keyframes c27 { 0%, 73.83% { transform: translateX(0); } 79.38%, 100% { transform: translateX(367px); } }
+.c27 { animation: c27 28.8s infinite steps(42, end); }
+@keyframes l28 { 0%, 82.50% { opacity: 0; } 83.19%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.l28 { animation: l28 28.8s infinite; }
     </style>
-    <clipPath id="screen"><rect x="0" y="0" width="960" height="728"/></clipPath>
+    <clipPath id="screen"><rect x="0" y="0" width="960" height="824"/></clipPath>
   </defs>
-  <rect x="0.5" y="0.5" width="959" height="727" rx="14"
+  <rect x="0.5" y="0.5" width="959" height="823" rx="14"
         fill="#0f172a" stroke="#1e293b"/>
   <rect x="0.5" y="0.5" width="959" height="40" rx="14" fill="#1e293b"/>
   <rect x="0.5" y="26" width="959" height="15" fill="#1e293b"/>
@@ -97,22 +105,26 @@
   <text class="t l8" x="44" y="282" fill="#94a3b8">  calls: gemma4:latest@eb2177adf764 0 (33 cached) · gemma3:4b@68ceab7e468a 0 (28 cached)</text>
   <text class="t l9" x="44" y="306" fill="#94a3b8">  Warning: the reviewer gemma3:4b also wrote 8 of these records: a model is kind to its own work; a…</text>
   <text class="t l10" x="44" y="330" fill="#94a3b8">Next: rag-titan golden review golden.json  (unsure and fix come first)</text>
-  <text class="t l11" x="44" y="368" fill="#7dd3fc"># 2. Nothing changed, so a rerun calls no model</text>
-<g clip-path="url(#screen)"><rect class="cover c11" x="44.0" y="351" width="409" height="24" fill="#0f172a"/></g>
-  <text class="t l12" x="44" y="392" fill="#e2e8f0"><tspan fill="#f472b6">$ </tspan>rag-titan golden judge golden.json --files docs/</text>
-<g clip-path="url(#screen)"><rect class="cover c12" x="60.9" y="375" width="418" height="24" fill="#0f172a"/></g>
-  <text class="t l13" x="44" y="416" fill="#94a3b8">Golden judge: 8 records (0 judged now, 8 unchanged)</text>
-  <text class="t l14" x="44" y="440" fill="#94a3b8">  pass 6 · fix 2 · unsure 0</text>
-  <text class="t l15" x="44" y="464" fill="#94a3b8">  decided by: code 22 · judges 33 · adjudicator 9</text>
-  <text class="t l16" x="44" y="488" fill="#94a3b8">  problems: completeness 2 · correctness 1 · evidence_fit 1 · single_answer 1</text>
-  <text class="t l17" x="44" y="512" fill="#94a3b8">  average scores: correctness 0.93 · faithfulness 1.00 · completeness 0.91 · evidence_fit 0.93 · si…</text>
-  <text class="t l18" x="44" y="536" fill="#94a3b8">  models: judge gemma4:latest@eb2177adf764, reviewer gemma3:4b@68ceab7e468a, adjudicator = judge</text>
-  <text class="t l19" x="44" y="560" fill="#94a3b8">  calls: gemma4:latest@eb2177adf764 0 (0 cached) · gemma3:4b@68ceab7e468a 0 (0 cached)</text>
-  <text class="t l20" x="44" y="584" fill="#94a3b8">  Warning: the reviewer gemma3:4b also wrote 8 of these records: a model is kind to its own work; a…</text>
-  <text class="t l21" x="44" y="608" fill="#94a3b8">Next: rag-titan golden review golden.json  (unsure and fix come first)</text>
-  <text class="t l22" x="44" y="646" fill="#7dd3fc"># 3. In CI: is every verdict up to date? No model is needed</text>
-<g clip-path="url(#screen)"><rect class="cover c22" x="44.0" y="629" width="511" height="24" fill="#0f172a"/></g>
-  <text class="t l23" x="44" y="670" fill="#e2e8f0"><tspan fill="#f472b6">$ </tspan>rag-titan golden judge golden.json --check</text>
-<g clip-path="url(#screen)"><rect class="cover c23" x="60.9" y="653" width="367" height="24" fill="#0f172a"/></g>
-  <text class="t l24" x="44" y="694" fill="#94a3b8">golden judge --check: all 8 verdicts are up to date.</text>
+  <text class="t l11" x="44" y="354" fill="#94a3b8"></text>
+  <text class="t l12" x="44" y="378" fill="#94a3b8">Golden set score: 58/100 (C 25 · S 33 · V 75 · E 100 · R n/a). Details: rag-titan golden score gold…</text>
+  <text class="t l13" x="44" y="416" fill="#7dd3fc"># 2. Nothing changed, so a rerun calls no model</text>
+<g clip-path="url(#screen)"><rect class="cover c13" x="44.0" y="399" width="409" height="24" fill="#0f172a"/></g>
+  <text class="t l14" x="44" y="440" fill="#e2e8f0"><tspan fill="#f472b6">$ </tspan>rag-titan golden judge golden.json --files docs/</text>
+<g clip-path="url(#screen)"><rect class="cover c14" x="60.9" y="423" width="418" height="24" fill="#0f172a"/></g>
+  <text class="t l15" x="44" y="464" fill="#94a3b8">Golden judge: 8 records (0 judged now, 8 unchanged)</text>
+  <text class="t l16" x="44" y="488" fill="#94a3b8">  pass 6 · fix 2 · unsure 0</text>
+  <text class="t l17" x="44" y="512" fill="#94a3b8">  decided by: code 22 · judges 33 · adjudicator 9</text>
+  <text class="t l18" x="44" y="536" fill="#94a3b8">  problems: completeness 2 · correctness 1 · evidence_fit 1 · single_answer 1</text>
+  <text class="t l19" x="44" y="560" fill="#94a3b8">  average scores: correctness 0.93 · faithfulness 1.00 · completeness 0.91 · evidence_fit 0.93 · si…</text>
+  <text class="t l20" x="44" y="584" fill="#94a3b8">  models: judge gemma4:latest@eb2177adf764, reviewer gemma3:4b@68ceab7e468a, adjudicator = judge</text>
+  <text class="t l21" x="44" y="608" fill="#94a3b8">  calls: gemma4:latest@eb2177adf764 0 (0 cached) · gemma3:4b@68ceab7e468a 0 (0 cached)</text>
+  <text class="t l22" x="44" y="632" fill="#94a3b8">  Warning: the reviewer gemma3:4b also wrote 8 of these records: a model is kind to its own work; a…</text>
+  <text class="t l23" x="44" y="656" fill="#94a3b8">Next: rag-titan golden review golden.json  (unsure and fix come first)</text>
+  <text class="t l24" x="44" y="680" fill="#94a3b8"></text>
+  <text class="t l25" x="44" y="704" fill="#94a3b8">Golden set score: 58/100 (C 25 · S 33 · V 75 · E 100 · R n/a). Details: rag-titan golden score gold…</text>
+  <text class="t l26" x="44" y="742" fill="#7dd3fc"># 3. In CI: is every verdict up to date? No model is needed</text>
+<g clip-path="url(#screen)"><rect class="cover c26" x="44.0" y="725" width="511" height="24" fill="#0f172a"/></g>
+  <text class="t l27" x="44" y="766" fill="#e2e8f0"><tspan fill="#f472b6">$ </tspan>rag-titan golden judge golden.json --check</text>
+<g clip-path="url(#screen)"><rect class="cover c27" x="60.9" y="749" width="367" height="24" fill="#0f172a"/></g>
+  <text class="t l28" x="44" y="790" fill="#94a3b8">golden judge --check: all 8 verdicts are up to date.</text>
 </svg>

@@ -71,6 +71,11 @@ recorded replies; `tests/test_golden_brief_replay.py` checks the replay and the 
 `docs/golden-brief.md` quotes. To record them again, run the two commands of `brief-cli` with
 Ollama in a copy of the kit, and copy its cache over `recorded-replies.sqlite`.
 
+The score demo (`golden-score.svg`) judges recipe 8's set from the same recording (the judge
+demo's replies), then runs `golden score`, `golden critical --from-risks` and `golden split`,
+which use no model; `tests/test_golden_diagrams.py` checks the numbers
+`docs/golden-score.md` quotes.
+
 **Record them all again in one go** after a prompt of the generator or the judge changes:
 
 ```bash
@@ -114,9 +119,12 @@ judges → a person reviews → evaluate. `make_judge_flow.py` draws
 code checks, judge A and B, the comparison, the adjudicator and the status, with a real fix.
 `make_auto_flow.py` draws `docs/assets/images/auto-flow.svg` for the command line page, the
 README, the home page and recipe 8: `rag-titan evaluate --auto --judge`, with the trust line
-that command prints for recipe 8 (the RAG's own score is not drawn).
+that command prints for recipe 8 (the RAG's own score is not drawn). `make_score_flow.py`
+draws `docs/assets/images/score-flow.svg` for [Score your golden set](../../docs/golden-score.md):
+the five parts of `rag-titan golden score`, the score, stage readiness, critical questions
+and the split, for recipe 8's judged set with the kit's brief.
 
-All three get their numbers from `golden_replay.py`, which **replays recipe 8's recorded run**
+All four get their numbers from `golden_replay.py`, which **replays recipe 8's recorded run**
 (generation, then the judge, as in the terminal demos), so every count is real and no model
 runs. `golden_flow_parts.py` holds the shared cards, chips and arrows.
 
@@ -126,6 +134,7 @@ python tools/diagrams/make_judge_flow.py
 python tools/diagrams/make_golden_flow.py --check   # fail if one is out of date
 python tools/diagrams/make_judge_flow.py --check
 python tools/diagrams/make_auto_flow.py             # and --check
+python tools/diagrams/make_score_flow.py            # and --check
 ```
 
 # Complete guide: the step diagram and its terminal

@@ -76,7 +76,9 @@ def split_lines(split, path, tune_path, test_path, total):
         test_path: the test file written.
         total: how many questions the golden file has.
     """
-    both = f", with the {split['critical']} critical ones in both" if split["critical"] else ""
+    count = split["critical"]
+    both = "" if not count else (", with the critical one in both" if count == 1 else
+                                 f", with the {count} critical ones in both")
     lines = [f"Split {path} ({total} questions){both}:",
              f"  {tune_path}  {len(split['tune'])} questions: tune your settings on these",
              f"  {test_path}  {len(split['test'])} questions: score on these once, at the end"]

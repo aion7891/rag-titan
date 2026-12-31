@@ -62,8 +62,8 @@ def run_critical(args):
     for risk, ids in result["risks"].items():
         print(f"  risk \"{risk}\": {', '.join(ids) if ids else 'no question covers it'}")
     word = "Unmarked" if args.unmark else "Marked"
-    print(f"{word} {len(result['changed'])} questions in {args.file}; "
-          f"{len(result['critical'])} are critical now.")
+    print(f"{word} {_questions(len(result['changed']))} in {args.file}; "
+          f"{_critical_now(len(result['critical']))}.")
     if result["critical"] and not args.unmark:
         print("Gate a release on them: rag-titan evaluate --files docs/ --golden "
               f"{args.file} --fail-on-critical")
@@ -72,7 +72,18 @@ def run_critical(args):
 def _list(records):
     """Print the ids of the critical questions with their question."""
     ids = set(critical_ids(records))
-    print(f"{len(ids)} of {len(records)} questions are critical.")
+    print(f"{len(ids)} of {_questions(len(records))} {'is' if len(ids) == 1 else 'are'} "
+          "critical.")
     for record in records:
         if record["id"] in ids:
             print(f"  {record['id']}: {record['question']}")
+
+
+def _questions(count):
+    """A count of questions in words: 1 question, 2 questions."""
+    return f"{count} question" + ("" if count == 1 else "s")
+
+
+def _critical_now(count):
+    """How many are critical now, in words: 1 is critical now, 6 are critical now."""
+    return f"{count} {'is' if count == 1 else 'are'} critical now"

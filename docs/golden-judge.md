@@ -30,6 +30,9 @@ Both records marked "fix" are real mistakes. They ask what to do before a busine
 the expected answer leaves out that **trips abroad also need the finance office's approval**.
 The model that checked them while writing (qwen3:4b) had let them through.
 
+The run then ends with the set's score, by code (rag-titan 0.16.7 or later): is it good
+enough to trust a score made with it? See [Score your golden set](golden-score.md).
+
 ## How a record is judged
 
 ![How the golden judge checks a record: code checks first, then judge A (gemma4:latest) and judge B (gemma3:4b) label it blind from the same message; code compares them, an adjudicator settles what they disagree on, and each record ends pass, fix or unsure](assets/images/judge-flow.svg)

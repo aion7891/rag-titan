@@ -524,6 +524,26 @@ the document (`Warning: the documents changed since golden.json was written: cha
 leave.md.`); `--regenerate` writes `golden-v2.json` and uses it. See the
 [command line](../cli.md#from-documents-to-a-score-in-one-command) for every option.
 
+## 9. Is the set good enough? Score it, mark critical questions, split it
+
+With rag-titan 0.16.7 or later, code tells you whether the set is good enough to trust a score
+made with it, with no model:
+
+```bash
+rag-titan golden score golden.json --files docs/ --brief golden-brief.md
+rag-titan golden critical golden.json --from-risks --brief golden-brief.md
+rag-titan golden split golden.json
+```
+
+![The three commands on this recipe's judged set: a score of 57/100 with what to add, one critical question from the brief's Risks, and a split into 6 to tune and 3 to test](../assets/images/eval-terminal/golden-score.svg)
+
+The 8 questions score 57/100: the answer keys are complete (E 100) and the judge passed 6 of
+8 (V 75), but they are of two types only (C 25) and most slices have fewer than 5 questions
+(S 33). Asking for 12 questions makes a set to learn with; for a release decision, write more
+(`--size 50`) and score again. The question on the brief's "Wrong deadlines" is now critical,
+and `rag-titan evaluate ... --fail-on-critical` stops a release when it fails. See
+[Score your golden set](../golden-score.md).
+
 ## How good are the labels?
 
 Two benchmarks test the generator. [B1](../golden-generation.md#benchmark-b1) uses 120 made-up

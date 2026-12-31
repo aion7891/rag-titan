@@ -172,6 +172,10 @@ word. In the real run above the judges caught a record whose answer left out tha
 also need the finance office's approval. The model that checked it while writing had let it
 through. Tell it what matters with a brief: `rag-titan golden brief --files docs/` writes one to
 edit (who asks, what to focus on, what to skip), and `--brief golden-brief.md` uses it.
+`rag-titan golden score golden.json` then says, by code, whether the set is good enough to
+trust a score (question types, slice sizes, judged share, answer keys, the brief's risks) and
+what to add; `golden critical` marks the questions a release must pass
+(`evaluate --fail-on-critical`), and `golden split` keeps a test part aside.
 
 | See it run | Read |
 |---|---|
@@ -179,6 +183,7 @@ edit (who asks, what to focus on, what to skip), and `--brief golden-brief.md` u
 | Generate a golden set in 3 steps, from the command line or Python | [Recipe 8: Generate a golden set →](https://aion7891.github.io/rag-titan/cookbook/generate-golden/) |
 | Two blind models judge every record, and how accurate they are | [Judge your golden set →](https://aion7891.github.io/rag-titan/golden-judge/) |
 | Steer what is asked: who asks, focus, skip, out of scope | [Write a brief →](https://aion7891.github.io/rag-titan/golden-brief/) |
+| Is the set good enough? A score by code, critical questions, a held-out test part | [Score your golden set →](https://aion7891.github.io/rag-titan/golden-score/) |
 | Every argument and check of the generator | [Golden generation reference →](https://aion7891.github.io/rag-titan/golden-generation/) |
 
 ## Evaluate every stage of any RAG system

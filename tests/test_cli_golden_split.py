@@ -33,7 +33,7 @@ def test_both_parts_are_written_and_described(folder, capsys):
     assert "q0" in tune and "q0" in test
     records = json.loads((folder / "golden.json").read_text(encoding="utf-8"))
     assert test == [r["id"] for r in split_golden(records, test=0.4, seed=2)["test"]]
-    assert "Split golden.json (10 questions), with the 1 critical ones in both:" in out
+    assert "Split golden.json (10 questions), with the critical one in both:" in out
     assert "by type (tune/test): fact 5/4" in out                  # 9 not critical, 40%: 4
     assert "Then: rag-titan evaluate --files docs/ --golden golden.test.json" in out
 

@@ -93,6 +93,7 @@ def test_readiness_says_ready_thin_or_missing():
     assert rows["chunking"]["status"] == "ready" and rows["chunking"]["count"] == 6
     assert rows["unanswerable"]["status"] == "thin" and "answerable" in rows["unanswerable"]["note"]
     assert rows["multi_hop"]["count"] == 1
+    assert rows["multi_hop"]["note"].startswith("1 question whose answer")    # not "questions"
     only_ids = [{"id": "q1", "question": "Leave?", "expected_chunk_ids": ["c1"]}]
     rows = {row["stage"]: row for row in stage_readiness(only_ids)}
     assert rows["chunking"]["status"] == "missing" and rows["retrieval"]["count"] == 1

@@ -34,13 +34,13 @@ def saved(folder):
 def test_mark_list_and_unmark(folder, capsys):
     cli.main(["golden", "critical", "golden.json", "--ids", "q2"])
     out = capsys.readouterr().out
-    assert "Marked 1 questions in golden.json; 1 are critical now." in out
+    assert "Marked 1 question in golden.json; 1 is critical now." in out
     assert "--golden golden.json --fail-on-critical" in out and saved(folder) == ["q2"]
     cli.main(["golden", "critical", "golden.json"])
-    assert capsys.readouterr().out == ("1 of 2 questions are critical.\n"
+    assert capsys.readouterr().out == ("1 of 2 questions is critical.\n"
                                        "  q2: How many leave days?\n")
     cli.main(["golden", "critical", "golden.json", "--unmark"])
-    assert "Unmarked 1 questions" in capsys.readouterr().out and saved(folder) == []
+    assert "Unmarked 1 question in" in capsys.readouterr().out and saved(folder) == []
 
 
 def test_from_risks_says_which_risk_marked_what(folder, capsys):

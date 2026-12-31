@@ -1,9 +1,10 @@
 """Tests that the golden diagrams of the README and docs show recipe 8's real numbers.
 
 golden-flow.svg (generate, check, judge, review, evaluate), judge-flow.svg (how one record
-is judged) and auto-flow.svg (evaluate --auto) replay the recorded runs, with no model. If the
-generator or the judge changes, redraw them: python tools/diagrams/make_golden_flow.py,
-make_judge_flow.py and make_auto_flow.py.
+is judged), auto-flow.svg (evaluate --auto) and score-flow.svg (golden score) replay the
+recorded runs, with no model. If the generator or the judge changes, redraw them:
+python tools/diagrams/make_golden_flow.py, make_judge_flow.py, make_auto_flow.py and
+make_score_flow.py.
 """
 
 import importlib.util
@@ -29,7 +30,8 @@ def load_script(monkeypatch, name):
     return module
 
 
-@pytest.mark.parametrize("name", ["make_golden_flow", "make_judge_flow", "make_auto_flow"])
+@pytest.mark.parametrize("name", ["make_golden_flow", "make_judge_flow", "make_auto_flow",
+                                  "make_score_flow"])
 def test_the_golden_diagrams_are_up_to_date(monkeypatch, name):
     """If this fails, the generator or the judge changed: run the script to redraw it."""
     monkeypatch.setattr(sys, "argv", [f"{name}.py", "--check"])
@@ -67,7 +69,20 @@ def test_the_one_command_diagram_shows_the_trust_line_evaluate_auto_prints(monke
 
 
 def test_both_images_move_but_stand_still_for_reduced_motion():
-    for name in ("golden-flow.svg", "judge-flow.svg", "auto-flow.svg"):
+    for name in ("golden-flow.svg", "judge-flow.svg", "auto-flow.svg", "score-flow.svg"):
         svg = (ROOT / "docs" / "assets" / "images" / name).read_text(encoding="utf-8")
         assert "@keyframes" in svg and "prefers-reduced-motion: reduce" in svg
         assert "<title" in svg and "<desc" in svg
+
+
+def test_the_score_diagram_and_page_show_the_real_score(monkeypatch):
+    numbers = load_script(monkeypatch, "make_score_flow").score_numbers()
+    assert numbers["questions"] == 8 and numbers["score"] == 57 and numbers["passed"] == 6
+    assert {letter: round(100 * part[1]) for letter, part in numbers["parts"].items()} == \
+        {"C": 25, "S": 33, "V": 75, "E": 100, "R": 50}
+    assert numbers["risks"] == {"Wrong deadlines": ["g-0007"], "amounts of money": []}
+    assert (numbers["tune"], numbers["test"]) == (6, 3)
+    page = (ROOT / "docs" / "golden-score.md").read_text(encoding="utf-8")
+    assert "Golden set score: 57/100 (C 25 · S 33 · V 75 · E 100 · R 50)" in page
+    demo = (ROOT / "docs" / "assets" / "images" / "eval-terminal" / "golden-score.svg")
+    assert "Golden set score: 57/100" in demo.read_text(encoding="utf-8")

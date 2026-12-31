@@ -55,6 +55,8 @@ def stage_readiness(records):
 def _row(stage, count):
     """One readiness row, with the note for its status."""
     needs, add = NEEDS[stage]
+    if count == 1:                                   # "1 question with ...", not "1 questions"
+        needs = needs.replace("questions", "question", 1)
     if count >= READY_AT:
         return {"stage": stage, "status": "ready", "count": count, "note": f"{count} {needs}"}
     status = "thin" if count else "missing"
