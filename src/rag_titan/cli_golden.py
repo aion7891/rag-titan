@@ -13,6 +13,7 @@
     rag-titan golden critical golden.json --ids g-0003          # a release must pass it
     rag-titan golden split golden.json --test 0.3               # keep a test part aside
     rag-titan golden suggest golden.json                        # answer keys to accept in review
+    rag-titan golden sizes golden.json --files docs/            # short, long, crossing evidence
 
 questions.txt holds one question per line (a JSON list of texts works too).
 With --files, every question gets a suggested evidence sentence from them. With --size or
@@ -33,7 +34,8 @@ RUNNERS = {"score": ("cli_golden_score", "run_score"),
            "brief": ("cli_golden_brief", "run_brief"),
            "review": ("cli_golden_review", "run_review"),
            "audit": ("cli_golden_review", "run_review"),
-           "suggest": ("cli_golden_suggest", "run_suggest")}
+           "suggest": ("cli_golden_suggest", "run_suggest"),
+           "sizes": ("cli_golden_sizes", "run_sizes")}
 
 
 def add_golden_command(commands):
@@ -109,7 +111,7 @@ def run_golden(args):
 
 
 def _run_action(args):
-    """Run `golden score`, `critical`, `split`, `brief`, `review`, `audit` or `suggest`."""
+    """Run `golden score`, `critical`, `split`, `brief`, `review`, `audit`, `suggest`, `sizes`."""
     module_name, function = RUNNERS[args.action]
     getattr(importlib.import_module(f"rag_titan.{module_name}"), function)(args)
 

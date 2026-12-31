@@ -19,6 +19,7 @@ from rag_titan.evaluation.generate.outputs import free_path, write_outputs
 from rag_titan.evaluation.generate.passages import split_passages
 from rag_titan.evaluation.generate.prompts import EVIDENCE
 from rag_titan.evaluation.generate.run_context import make_context, model_calls, waves
+from rag_titan.evaluation.golden_sizes import with_size
 from rag_titan.evaluation.runtime import ModelReplyError, ask_json
 from rag_titan.evaluation.verify.cascade import verify_question
 
@@ -48,6 +49,8 @@ def golden_from_questions(questions, files=None, documents=None, llm=None, verif
                     lambda item: _candidate(item[1].strip(), item[0], context), 1,
                     lambda item: True, candidates.append)
     kept = [c for c in candidates if c["decision"] in ("accept", "review")]
+    for candidate in kept:                    # short, long or crossing evidence, by code
+        candidate["record"] = with_size(candidate["record"], texts)
     records = [dict(c["record"], decision=c["decision"], **({"note": c["note"]} if c.get("note")
                                                             else {})) for c in kept]
     counts = {d: sum(c["decision"] == d for c in candidates) for d in ("accept", "review", "drop")}

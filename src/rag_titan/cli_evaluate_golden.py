@@ -22,6 +22,7 @@ import re
 from pathlib import Path
 
 from rag_titan.app import RAGTitan
+from rag_titan.cli_evaluate_blocks import blocks_lines, with_blocks
 from rag_titan.evaluation import RAGEvaluator, analyze, collect_dataset, load_golden
 from rag_titan.evaluation.critical import critical_ids, critical_lines, gate_blocks
 from rag_titan.evaluation.dataset import check_reviewed
@@ -95,7 +96,8 @@ def run_evaluate_golden(args, setups):
 def evaluate_setup(args, setup, many):
     """Run one setup, analyse and save its report, print its summary."""
     rag = RAGTitan(rag_type=setup["rag_type"], settings=setup["settings"])
-    dataset = collect_dataset(rag, args.files, args.golden, include_embeddings=True)
+    dataset = with_blocks(args, collect_dataset(rag, args.files, args.golden,
+                                                include_embeddings=True))
     report = RAGEvaluator(k=args.k).evaluate(**dataset)
     report["analysis"] = analyze(report, dataset, args.golden, k=args.k)
     manager = ReportManager()
@@ -109,7 +111,8 @@ def evaluate_setup(args, setup, many):
     print(f"\n=== {setup['name']} ===" if many else "")
     print(f"Reports saved: {path} and {path.with_suffix('.md')}")
     print(report["analysis"]["summary"])
-    for line in baseline_lines(report) + critical_report_lines(report):
+    for line in blocks_lines(dataset, report) + baseline_lines(report) + \
+            critical_report_lines(report):
         print(line)
     return {"name": setup["name"], "report": report}
 
