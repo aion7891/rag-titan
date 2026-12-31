@@ -116,6 +116,7 @@ def advice(parts):
         if letter == "V":
             lines.append(hints["V"].format(len(missing)))
             continue
-        shown = ", ".join(map(str, missing[:3])) + (" ..." if len(missing) > 3 else "")
+        items = [f'"{item}"' if letter == "R" else str(item) for item in missing[:3]]
+        shown = ", ".join(items) + (" ..." if len(missing) > 3 else "")
         lines.append(hints[letter].format(shown))
     return lines

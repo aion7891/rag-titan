@@ -40,7 +40,9 @@ def test_the_new_set_is_written_then_judged(project, capsys):
     folder, chosen = project
     generate("--judge", "--reviewer-model", "qwen3:4b")
     out = capsys.readouterr().out
-    assert out.index("Golden set:") < out.index("Golden judge:")
+    assert out.index("Golden set:") < out.index("Golden judge:") < out.index("Golden set score:")
+    assert out.count("Golden set score:") == 1                    # once, after the judge
+    assert "Details: rag-titan golden score golden.json --files docs" in out
     records = json.loads((folder / "golden.json").read_text(encoding="utf-8"))
     assert records and all(r["validation"]["judge"]["status"] in ("pass", "fix", "unsure")
                            for r in records)
@@ -59,10 +61,11 @@ def test_an_existing_golden_file_is_kept_and_the_new_one_is_judged(project, caps
     assert (folder / "golden-v2.judge.json").is_file()
 
 
-def test_without_judge_nothing_is_judged(project):
+def test_without_judge_nothing_is_judged(project, capsys):
     folder, chosen = project
     generate()
     assert chosen == [] and not (folder / "golden.judge.json").exists()
+    assert "Golden set score:" in capsys.readouterr().out         # V is 0: nothing judged
 
 
 def test_a_judge_that_stops_says_how_to_go_on_without_writing_a_new_set(project, monkeypatch):
